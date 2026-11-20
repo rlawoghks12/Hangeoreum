@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[e-Advisor] 한걸음</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#14215a;--navy2:#24358a;--lime:#c6f432;--lime2:#effbc9;
+  --bg:#f4f5f9;--card:#fff;--line:#e3e6ef;--text:#1b1f2e;--sub:#636a80;
+  --red:#e5484d;--orange:#e8890c;--green:#1f9d62;
+  --t-base:#3b5bdb;--t-major:#14215a;--t-track:#7c3aed;--t-msel:#5c6bc0;--t-gyo:#0e9f6e;--t-free:#8a8fa3;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--navy2)}
+header{background:var(--navy);color:#fff;padding:22px 20px 0}
+.wrap{max-width:1120px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand .tag{background:var(--lime);color:var(--navy);font-weight:900;padding:2px 10px;border-radius:6px;font-size:14px}
+.brand h1{margin:0;font-size:26px;font-weight:900;letter-spacing:-.5px}
+.brand .team{margin-left:auto;font-size:12px;color:#b9c1e6;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 10px}
+.brand p{margin:2px 0 0;color:#b9c1e6;font-size:13px;width:100%}
+nav.steps{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+nav.steps a{color:#b9c1e6;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:700;font-size:14px;white-space:nowrap}
+nav.steps a .n{display:inline-block;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.15);text-align:center;line-height:20px;font-size:12px;margin-right:6px}
+nav.steps a.on{background:var(--bg);color:var(--navy)}
+nav.steps a.on .n{background:var(--lime);color:var(--navy)}
+main{max-width:1120px;margin:0 auto;padding:22px 20px 60px}
+.notice{background:#fff8e1;border:1px solid #f1d27a;color:#6f5300;font-size:13px;padding:8px 12px;border-radius:8px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:18px;letter-spacing:-.3px}
+.card h3{margin:0 0 6px;font-size:15px}
+.card .desc{color:var(--sub);font-size:13px;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid2.g4{grid-template-columns:1fr 1fr 1fr 2fr}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
+input[type=text],input[type=number],select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--navy2);outline-offset:-1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chgrp{font-size:12px;font-weight:700;color:var(--sub);margin:12px 0 6px}
+.chgrp:first-of-type{margin-top:0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;transition:.15s}
+.chip:hover{border-color:var(--navy2)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip.on::before{content:"✓ ";color:var(--lime)}
+.y1{display:grid;grid-template-columns:1fr 120px;gap:8px;margin-bottom:8px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;background:var(--navy);color:#fff;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--navy2)}
+.btn.lime{background:var(--lime);color:var(--navy)}
+.btn.lime:hover{background:#b6e61f}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--navy2)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:8px}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #f3c2c3}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.right{margin-left:auto}
+.err{color:var(--red);font-size:13px;font-weight:700}
+.muted{color:var(--sub);font-size:13px}
+.empty{text-align:center;padding:50px 20px}
+.empty h2{margin-bottom:8px}
+
+/* 분석 방식 */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:2px;transition:.15s}
+.mode:hover{border-color:var(--navy2)}
+.mode b{font-size:17px;color:var(--navy)}
+.mode span{font-size:12px;font-weight:700;color:var(--sub)}
+.mode small{font-size:13px;color:var(--sub);margin-top:4px}
+.mode.on{border-color:var(--navy);background:linear-gradient(180deg,var(--lime2),#fff 80%)}
+.mode.on b::after{content:" ✓";color:var(--green)}
+.q{margin-bottom:18px}
+.q label{display:block;font-weight:700;font-size:15px;margin-bottom:2px}
+.q .hint{font-size:13px;color:var(--sub);margin-bottom:6px}
+.q textarea{width:100%;min-height:86px;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;line-height:1.6}
+.q textarea:focus{outline:2px solid var(--navy2);outline-offset:-1px}
+.q .cnt{text-align:right;font-size:12px;color:var(--sub)}
+.q.neg label{color:#8a4b00}
+.tip li{margin:6px 0;font-size:14px}
+.busy{opacity:.7;pointer-events:none}
+.ev{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ev span{font-size:12px;background:#f6f7fb;border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--text)}
+.ev span::before{content:"“";color:var(--sub)}
+.ev span::after{content:"”";color:var(--sub)}
+.modetag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--navy);color:var(--lime)}
+.stale{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff4e5;color:#7a4500;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px;font-weight:700}
+
+/* 학과 정보 */
+.uinfo{margin-top:14px;background:#f6f7fb;border-radius:12px;padding:14px 16px}
+.uinfo .uh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.uinfo .uh b{font-size:16px}
+.pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e4e7f3;color:var(--navy)}
+.pill.new{background:#dcf5e8;color:#11663f}
+.pill.chg{background:#ffe9cc;color:#8a4b00}
+.pill.end{background:#fde2e3;color:#a12a2e}
+.pill.aud{background:#efe9fd;color:#5b2bc0}
+.cnote{font-size:13px;color:#8a4b00;margin:4px 0}
+.cnote::before{content:"● ";font-size:9px;vertical-align:2px}
+.tlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tlist span{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+.tlist span.chg{border-color:#f6c98a;background:#fff8ee}
+.tlist span.end{border-color:#f3c2c3;background:#fff5f5;color:#a12a2e}
+table.chg{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+table.chg th,table.chg td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+table.chg th{color:var(--sub);font-weight:700;background:#f6f7fb}
+details.more{margin-top:4px}
+details.more summary{cursor:pointer;font-weight:700;color:var(--navy);padding:6px 0}
+
+/* 추천 */
+.bars .b{display:grid;grid-template-columns:120px 1fr 40px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.bars .tr{height:10px;background:#eef0f6;border-radius:6px;overflow:hidden}
+.bars .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--navy2),#6a7fe0);border-radius:6px}
+.ai{border:2px solid var(--lime);background:linear-gradient(180deg,var(--lime2),#fff 70%)}
+.ai .who{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--navy);margin-bottom:6px;flex-wrap:wrap}
+.ai .who .dot{width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--lime);display:grid;place-items:center;font-size:13px}
+.ai .who small{font-weight:500;color:var(--sub);font-size:12px}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px;flex-wrap:wrap}
+.sec-h h2{margin:0;font-size:19px}
+.tcard{position:relative;display:flex;flex-direction:column}
+.tcard.first{border:2px solid var(--navy)}
+.rank{align-self:flex-start;display:inline-block;font-size:12px;font-weight:900;padding:2px 9px;border-radius:999px;background:#eef0f6;color:var(--navy);margin-bottom:8px}
+.tcard.first .rank{background:var(--lime)}
+.tcard .unitn{font-size:12px;color:var(--sub);margin-top:-2px}
+.fit{font-size:30px;font-weight:900;color:var(--navy);letter-spacing:-1px}
+.fit small{font-size:13px;color:var(--sub);font-weight:500;margin-left:4px;letter-spacing:0}
+.meter{height:8px;background:#eef0f6;border-radius:6px;overflow:hidden;margin:4px 0 12px}
+.meter i{display:block;height:100%;background:var(--navy)}
+.tcard ul{padding-left:18px;margin:6px 0 12px;font-size:14px}
+.tcard ul li{margin:4px 0}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.mini span{font-size:12px;background:#f1effd;color:var(--t-track);padding:3px 8px;border-radius:6px}
+.tcard .btn{margin-top:auto;text-align:center}
+.alt{display:flex;flex-direction:column;gap:8px}
+.alt div{display:flex;align-items:center;gap:10px;background:#f6f7fb;border-radius:10px;padding:10px 12px;font-size:14px}
+.alt div b{font-size:15px}
+.alt div .pct{margin-left:auto;font-weight:900;color:var(--navy)}
+
+/* 로드맵 */
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--sub)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:#f6f7fb;border-radius:10px;padding:8px 14px;font-size:13px;color:var(--sub)}
+.stat b{display:block;font-size:18px;color:var(--text)}
+.stat.warn b{color:var(--orange)}
+.stat.ok b{color:var(--green)}
+.rmhead b.tn{font-size:18px}
+.semgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sem{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;min-height:160px;transition:.15s}
+.sem.done{background:#fafbfd}
+.sem.now{border:2px solid var(--navy2)}
+.sem.over{outline:2px dashed var(--navy2);outline-offset:2px;background:#f2f4ff}
+.semh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.semh b{font-size:15px}
+.semh small{color:var(--sub);font-size:12px}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eef0f6;color:var(--sub)}
+.badge.now{background:var(--navy);color:#fff}
+.badge.plan{background:var(--lime2);color:#4a5e00}
+.semh .cr{margin-left:auto;font-size:13px;font-weight:700;color:var(--sub)}
+.semh .cr.hi{color:var(--red)}
+.items{display:flex;flex-direction:column;gap:6px;flex:1}
+.it{display:flex;align-items:center;gap:8px;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:7px 10px;font-size:14px}
+.it:hover{border-color:var(--navy2);border-left-color:var(--c)}
+.it[draggable=true]{cursor:grab}
+.it .nm{flex:1;min-width:0}
+.it .nm small{display:block;font-size:11px;color:var(--orange)}
+.it .cr{font-size:12px;color:var(--sub);white-space:nowrap}
+.it .st{font-size:11px;font-weight:700;white-space:nowrap}
+.it .st.done{color:var(--green)}
+.it .st.now{color:var(--navy2)}
+.it.filler .nm{color:var(--sub)}
+.t-base{--c:var(--t-base)}.t-major{--c:var(--t-major)}.t-track{--c:var(--t-track)}.t-msel{--c:var(--t-msel)}.t-gyo{--c:var(--t-gyo)}.t-free{--c:var(--t-free)}
+.addc{margin-top:8px;border:1px dashed #c7cbe0;background:transparent;border-radius:8px;padding:6px;font-size:13px;color:var(--sub)}
+.addc:hover{border-color:var(--navy2);color:var(--navy)}
+.ex{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ex .exl{font-size:12px;font-weight:700;color:var(--sub);margin-right:2px}
+.exc{display:inline-flex;align-items:center;gap:4px;font-size:12px;border:1px solid #d9ef8f;background:var(--lime2);color:#3f5000;border-radius:999px;padding:3px 6px 3px 10px;cursor:pointer}
+.exc.done{background:#4a5e00;color:#fff;border-color:#4a5e00}
+.exc.done::before{content:"✓"}
+.exc .x{opacity:.55;padding:0 4px;border-radius:50%}
+.exc .x:hover{opacity:1;background:rgba(0,0,0,.1)}
+.exadd{font-size:12px;border:1px dashed #c7cbe0;background:none;border-radius:999px;padding:3px 10px;color:var(--sub)}
+
+/* 졸업요건 */
+.verdict{display:flex;gap:14px;align-items:center;border-radius:14px;padding:18px 20px;margin-bottom:16px;font-weight:700}
+.verdict.ok{background:#e6f6ee;color:#145c3b}
+.verdict.no{background:#fff4e5;color:#7a4500}
+.verdict .ic{font-size:26px}
+.req{margin:14px 0}
+.req .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;gap:8px}
+.req .top b{font-weight:700}
+.req .bar{position:relative;height:12px;background:#eef0f6;border-radius:7px;overflow:hidden}
+.req .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.req .bar i.p{background:#b9c3f0}
+.req .bar i.d{background:var(--navy)}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.chk li:last-child{border-bottom:0}
+.chk .o{color:var(--green);font-weight:900}
+.chk .x{color:var(--red);font-weight:900}
+.chk .w{color:var(--orange);font-weight:900}
+
+/* 모달 */
+.mbg{position:fixed;inset:0;background:rgba(15,20,45,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.mbg.on{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:480px;width:100%;max-height:85vh;overflow:auto;padding:22px}
+.modal h3{margin:0 0 4px;font-size:18px}
+.modal .meta{color:var(--sub);font-size:13px;margin-bottom:14px}
+.modal .sect{margin:14px 0}
+.lib{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+.lib button{display:flex;justify-content:space-between;gap:8px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;font-size:14px}
+.lib button:hover{border-color:var(--navy2)}
+.lib button span{color:var(--sub);font-size:12px;white-space:nowrap}
+footer{text-align:center;color:var(--sub);font-size:12px;padding:0 20px 30px}
+
+@media (max-width:820px){
+  .grid2,.grid2.g4,.grid3,.semgrid,.modes{grid-template-columns:1fr}
+  .bars .b{grid-template-columns:100px 1fr 34px}
+  .brand .team{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <span class="tag">[e-Advisor]</span>
+      <h1>한걸음</h1>
+      <span class="team">팀 영원환</span>
+      <p>한성대 신입생을 위한 전공·진로 로드맵. 내 학업 데이터로 트랙을 추천받고, 졸업까지 한 걸음씩 설계해요.</p>
+    </div>
+    <nav class="steps" id="nav"></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer>[e-Advisor] 한걸음 · 팀 영원환 · HSU 진로로드맵 e-Advisor 웹앱 개발 공모전 출품작 (프로토타입)</footer>
+<div class="mbg" id="mbg"><div class="modal" id="modal"></div></div>
+
+<script>
+/* =====================================================================
+   1. 한성대학교 학사구조 데이터
+   출처: 한성대 홈페이지 '대학전체'(hansung/6081), '2027 학사구조 개편'(hansung/7573),
+        2027학년도 정시모집요강, 미래플러스대학 학과 안내 (2026년 11월 확인)
+   트랙별 tags는 추천 계산용으로 팀이 분류한 값이에요.
+   ===================================================================== */
+const YEARS = [2026, 2027];
+const COL = {
+  hum:{2026:'크리에이티브인문예술대학',2027:'크리에이티브인문예술대학'},
+  soc:{2026:'미래융합사회과학대학',2027:'미래융합사회과학대학'},
+  des:{2026:'디자인대학',2027:'AI디자인대학'},
+  it:{2026:'IT공과대학',2027:'IT공과대학'},
+  cc:{2026:'창의융합대학',2027:'AI융합대학'},
+  glo:{2026:'글로벌인재대학',2027:'글로벌인재대학'},
+  fp:{2026:'미래플러스대학',2027:'미래플러스대학'},
+};
+const COL_ORDER = ['hum','soc','des','it','cc','glo','fp'];
+const POOL_COLS = ['hum','soc','des','it','cc'];
+const T = (id, name, tags, o) => Object.assign({id, name, tags}, o || {});
+const FP_CHG = '2027학년도부터 미래플러스대학이 학과제에서 AI디지털융합인재학부(4개 트랙) 체제로 바뀌어요. 2027학년도 신입생은 새 학부로 들어와요.';
+const ME_MERGE = '2027학년도부터 신설되는 AI기계로봇공학과로 통합·계승돼요. 재학생의 트랙 선택 가능 여부는 학부에 확인하세요.';
+
+const UNITS = [
+  {id:'hum_h', col:'hum', kind:'학부', name:'크리에이티브인문학부', tracks:[
+    T('h1','영미문화콘텐츠',['lang','content','media']), T('h2','영미언어정보',['lang','data','content']),
+    T('h3','한국어교육',['edu','lang','content']), T('h4','역사문화큐레이션',['history','content','edu']),
+    T('h5','역사콘텐츠',['history','content','media']), T('h6','지식정보문화',['data','content','history']),
+    T('h7','디지털인문정보학',['data','programming','content'])]},
+  {id:'hum_art', col:'hum', kind:'학부', name:'예술학부', word:'전공', noPool:true,
+    note:'실기전형으로 전공별 모집하는 학부라, 전공 간 이동 조건은 학부에 꼭 확인하세요.', tracks:[
+    T('a1','동양화',['art','history']), T('a2','서양화',['art','design']), T('a3','한국무용',['dance','history']),
+    T('a4','현대무용',['dance','media']), T('a5','발레',['dance'])]},
+  {id:'soc', col:'soc', kind:'학부', name:'사회과학부', tracks:[
+    T('s1','국제무역',['biz','lang','econ']), T('s2','글로벌비즈니스',['biz','lang','startup']),
+    T('s3','기업·경제분석',['econ','data','biz']), T('s4','경제금융투자',['econ','math','data']),
+    T('s5','공공행정',['law','urban']), T('s6','법&정책',['law','content']), T('s7','부동산',['urban','econ','law']),
+    T('s8','스마트도시·교통계획',['urban','mobility','data']), T('s9','기업경영',['biz','startup','econ']),
+    T('s10','비즈니스애널리틱스',['data','biz','programming']), T('s11','회계·재무경영',['econ','biz','math'])]},
+  {id:'des_f', col:'des', kind:'학부', name:{2026:'글로벌패션산업학부',2027:'AI패션학부'},
+    change:'2027학년도부터 AI패션학부로 개편돼요.', tracks:[
+    T('f1','패션마케팅',['fashion','biz','media']), T('f2','패션디자인',['fashion','art','design']),
+    T('f3','패션크리에이티브디렉션',['fashion','media','content'])]},
+  {id:'des_i', col:'des', kind:'학부', name:{2026:'ICT디자인학부',2027:'AI융합디자인학부'},
+    change:'2027학년도부터 AI융합디자인학부로 개편돼요. ICT디자인학부(야) 모집은 2027학년도부터 폐지돼요.', tracks:[
+    T('i1','미디어디자인',['design','media','web']), T('i2','시각디자인',['design','art']),
+    T('i3','영상·애니메이션디자인',['media','graphics','art']), T('i4','UX/UI디자인',['design','web','mobile']),
+    T('i5','인테리어디자인',['space','design']), T('i6','VMD·전시디자인',['space','fashion','design']),
+    T('i7','게임그래픽디자인',['graphics','design','art'],{note:'야간에 개설되던 트랙이에요. 2027학년도부터 야간 모집이 폐지되니 운영 방식을 확인하세요.'})]},
+  {id:'des_b', col:'des', kind:'학과', name:{2026:'뷰티디자인매니지먼트학과',2027:'AI뷰티디자인학과'},
+    tags:['beauty','biz','design'], change:'2027학년도부터 AI뷰티디자인학과로 개편돼요.', tracks:[]},
+  {id:'cse', col:'it', kind:'학부', name:'컴퓨터공학부', detailed:true,
+    change:'IT공과대학(야) 모집은 2027학년도부터 폐지돼요.', tracks:[
+    T('mobile','모바일소프트웨어',['mobile','programming','design']),
+    T('data','빅데이터',['data','ai','math']),
+    T('vr',{2026:'디지털콘텐츠·가상현실',2027:'지능형실감미디어공학'},['xr','graphics','ai'],
+      {note:'2027년 11월 트랙 선택부터 지능형실감미디어공학트랙으로 이름이 바뀌어요.'}),
+    T('web','웹공학',['web','programming','security'])]},
+  {id:'me', col:'it', kind:'학부', name:{2026:'기계전자공학부',2027:'전기전자공학부'},
+    change:'2027학년도부터 전기전자공학부로 개편돼요. 기계 계열 두 트랙은 AI기계로봇공학과로 통합·계승돼요.', tracks:[
+    T('e1','전자',['elec','programming','math']), T('e2','시스템반도체',['elec','math']),
+    T('e3','기계시스템디자인',['mech','design','math'],{y:[2026],note:ME_MERGE}),
+    T('e4','AI로봇융합',['mech','ai','elec'],{y:[2026],note:ME_MERGE})]},
+  {id:'ise', col:'it', kind:'학부', name:'산업시스템공학부', tracks:[
+    T('n1','산업공학',['industrial','data','biz']), T('n2','응용산업데이터공학',['data','industrial','ai'])]},
+  {id:'cc_free', col:'cc', kind:'자율전공', name:'상상력인재학부',
+    note:'2학년 진학 때 단과대학·학부·트랙을 자유롭게 고르는 자율전공학부예요. 그래서 학교 전체 트랙 중에서 추천해 드려요.', tracks:[]},
+  {id:'cc_lit', col:'cc', kind:'학과', name:'문학문화콘텐츠학과', tags:['content','media','history'],
+    change:'2027학년도부터 AI융합대학 AI융합학부 소속이 돼요. 문학문화콘텐츠학과(야) 모집은 2027학년도부터 폐지돼요.', tracks:[]},
+  {id:'cc_ai', col:'cc', kind:'학과', name:'AI응용학과', tags:['ai','programming','data'],
+    change:'2027학년도부터 AI융합대학 AI학부 소속이 돼요. AI응용학과(야) 모집은 2027학년도부터 폐지돼요.', tracks:[]},
+  {id:'cc_sec', col:'cc', kind:'학과', name:'융합보안학과', tags:['security','programming','web'],
+    change:'2027학년도부터 AI융합대학 AI학부 소속이 돼요.', tracks:[]},
+  {id:'cc_mob', col:'cc', kind:'학과', name:'미래모빌리티학과', tags:['mobility','mech','elec'],
+    change:'2027학년도부터 AI융합대학 AI융합학부 소속이 돼요.', tracks:[]},
+  {id:'cc_robot', col:'cc', kind:'학과', name:'AI기계로봇공학과', tags:['mech','ai','elec'], y:[2027], isNew:true,
+    change:'2027학년도에 신설되는 AI융합학부 소속 학과예요. 기계시스템디자인트랙과 AI로봇융합트랙을 통합·계승해요.', tracks:[]},
+
+  {id:'g_kor', col:'glo', kind:'학과', aud:'외국인 유학생', name:'한국언어문화교육학과', tags:['edu','lang','content'], tracks:[]},
+  {id:'g_biz', col:'glo', kind:'학과', aud:'외국인 유학생', name:'글로벌K비즈니스학과', tags:['biz','lang','startup'], tracks:[]},
+  {id:'g_ent', col:'glo', kind:'학과', aud:'외국인 유학생', name:{2026:'영상엔터테인먼트학과',2027:'K-영상콘텐츠학과'}, tags:['media','content'],
+    change:'2027학년도부터 K-영상콘텐츠학과로 이름이 바뀌어요.', tracks:[]},
+  {id:'g_fb', col:'glo', kind:'학과', aud:'외국인 유학생', name:'패션뷰티크리에이션학과', tags:['fashion','beauty','media'], tracks:[]},
+  {id:'g_sw', col:'glo', kind:'학과', aud:'외국인 유학생', name:'SW융합학과', tags:['programming','web','ai'], tracks:[]},
+  {id:'g_ven', col:'glo', kind:'학과', aud:'외국인 유학생', name:'글로벌벤처창업학과', tags:['startup','biz'], tracks:[]},
+  {id:'g_pol', col:'glo', kind:'학과', aud:'외국인 유학생', name:'글로벌정책학과', tags:['law','lang','econ'], y:[2027], isNew:true,
+    change:'2027학년도에 신설되는 학과예요.', tracks:[]},
+
+  {id:'fp_adm', col:'fp', kind:'학과', aud:'성인학습자·재직자', name:'융합행정학과', tags:['law','data'], y:[2026], change:FP_CHG, tracks:[]},
+  {id:'fp_hotel', col:'fp', kind:'학과', aud:'성인학습자·재직자', name:'호텔외식경영학과', tags:['biz','startup'], y:[2026], change:FP_CHG, tracks:[]},
+  {id:'fp_beauty', col:'fp', kind:'학과', aud:'성인학습자·재직자', name:'뷰티디자인학과', tags:['beauty','design'], y:[2026], change:FP_CHG, tracks:[]},
+  {id:'fp_cons', col:'fp', kind:'학과', aud:'성인학습자·재직자', name:'비즈니스컨설팅학과', tags:['biz','startup','data'], y:[2026], change:FP_CHG, tracks:[]},
+  {id:'fp_ict', col:'fp', kind:'학과', aud:'성인학습자·재직자', name:'ICT융합디자인학과', tags:['design','media','web'], y:[2026], change:FP_CHG, tracks:[]},
+  {id:'fp_aisw', col:'fp', kind:'학과', aud:'성인학습자·재직자', name:'AI·소프트웨어학과', tags:['ai','programming','web'], y:[2026], change:FP_CHG, tracks:[]},
+  {id:'fp_new', col:'fp', kind:'학부', aud:'성인학습자·재직자', name:'AI디지털융합인재학부', y:[2027], isNew:true,
+    change:'2027학년도에 미래플러스대학 학과들을 개편해 만든 학부예요.', tracks:[
+    T('p1','AX디자인',['design','ai','media']), T('p2','AI법행정융합',['law','ai','data']),
+    T('p3','AI경영컨설팅',['biz','ai','startup']), T('p4','AI디지털융합',['ai','programming','data'])]},
+  {id:'fp_c1', col:'fp', kind:'학과', aud:'계약학과', name:'뷰티매니지먼트학과', tags:['beauty','biz'], tracks:[]},
+  {id:'fp_c2', col:'fp', kind:'학과', aud:'계약학과', name:'디지털콘텐츠디자인학과', tags:['media','design','graphics'], tracks:[]},
+  {id:'fp_c3', col:'fp', kind:'학과', aud:'계약학과', name:'인테리어디자인학과', tags:['space','design'], tracks:[]},
+  {id:'fp_c4', col:'fp', kind:'학과', aud:'계약학과', name:'스마트제조혁신컨설팅학과', tags:['industrial','data'], y:[2026],
+    change:'2027학년도 미래플러스대학 학과 안내에는 빠져 있어요. 운영 여부를 학과에 확인하세요.', tracks:[]},
+];
+const EXTRA_POOL = [{key:'cc_startup', name:'창업트랙', unitLabel:{2026:'창의융합대학',2027:'AI융합대학'}, tags:['startup','biz']}];
+
+const CHANGES = [
+  ['단과대학','창의융합대학','AI융합대학','개편'],
+  ['단과대학','디자인대학','AI디자인대학','개편'],
+  ['학부','글로벌패션산업학부','AI패션학부','개편'],
+  ['학부','ICT디자인학부','AI융합디자인학부','개편'],
+  ['학과','뷰티디자인매니지먼트학과','AI뷰티디자인학과','개편'],
+  ['학부','기계전자공학부','전기전자공학부','개편'],
+  ['학과','–','AI기계로봇공학과','신설 (기계시스템디자인·AI로봇융합트랙 통합·계승)'],
+  ['학과','영상엔터테인먼트학과','K-영상콘텐츠학과','학과명 변경'],
+  ['학과','–','글로벌정책학과','신설'],
+  ['미래플러스대학','학과제','AI디지털융합인재학부 (4개 트랙)','학과제 → 학부·트랙제'],
+  ['트랙','디지털콘텐츠·가상현실트랙','지능형실감미디어공학트랙','트랙명 변경 (2027년 11월 트랙 선택부터)'],
+  ['소속','문학문화콘텐츠학과 · 미래모빌리티학과','AI융합대학 AI융합학부','소속 변경'],
+  ['소속','AI응용학과 · 융합보안학과','AI융합대학 AI학부','소속 변경'],
+  ['모집 폐지','ICT디자인학부(야) · IT공과대학(야) · AI응용학과(야) · 문학문화콘텐츠학과(야)','–','2027학년도 야간 모집 폐지'],
+];
+
+/* ===== 추천용 분류 ===== */
+const TAGS = {web:'웹',mobile:'모바일 앱',data:'데이터',ai:'인공지능',programming:'프로그래밍',security:'정보보안',graphics:'게임·그래픽',
+  xr:'실감미디어(XR)',elec:'전자·반도체',mech:'기계·로봇',mobility:'모빌리티',industrial:'산업·생산 시스템',math:'수학적 사고',
+  design:'시각·UX디자인',space:'공간디자인',media:'영상·미디어',fashion:'패션',beauty:'뷰티',art:'순수미술',dance:'무용·공연',
+  content:'콘텐츠 기획',lang:'외국어·언어',history:'역사·문화',edu:'교육',biz:'경영·마케팅',econ:'경제·금융',law:'법·행정·정책',
+  urban:'도시·부동산',startup:'창업'};
+const INTERESTS = [
+  {g:'IT·공학', items:[['웹사이트 만들기',['web']],['앱 만들기',['mobile']],['데이터 분석',['data']],['인공지능',['ai']],['해킹·보안',['security']],
+    ['게임·그래픽',['graphics']],['VR·AR',['xr']],['전자·반도체',['elec']],['기계·로봇',['mech']],['자동차·모빌리티',['mobility']],
+    ['일하는 방식 효율화',['industrial']],['수학·논리 문제',['math']]]},
+  {g:'디자인·예술', items:[['UX/UI·시각디자인',['design']],['인테리어·공간',['space']],['영상·애니메이션',['media']],['패션',['fashion']],
+    ['뷰티·메이크업',['beauty']],['그림 그리기',['art']],['무용·공연',['dance']]]},
+  {g:'인문·사회', items:[['글쓰기·콘텐츠 기획',['content']],['영어·외국어',['lang']],['역사·문화유산',['history']],['가르치기',['edu']],
+    ['경영·마케팅',['biz']],['경제·투자',['econ']],['법·행정·정책',['law']],['도시·부동산',['urban']],['창업',['startup']]]},
+];
+const INT_FLAT = INTERESTS.flatMap(g => g.items.map(([l,t]) => ({l, t})));
+const HS = [['국어',['content','history']],['영어',['lang']],['수학',['math','data']],['과학',['elec','mech','ai']],['사회',['law','econ','urban']],
+  ['역사',['history']],['정보',['programming','web']],['미술',['design','art']],['음악·체육',['dance','media']]].map(([l,t]) => ({l, t}));
+const CAREERS = [
+  {g:'IT·공학', items:[['웹 개발자',['web']],['앱 개발자',['mobile']],['데이터 분석가',['data']],['AI 엔지니어',['ai']],['보안 전문가',['security']],
+    ['게임 개발자',['graphics']],['XR 콘텐츠 개발자',['xr']],['반도체·전자 엔지니어',['elec']],['로봇·기계 엔지니어',['mech']],['모빌리티 엔지니어',['mobility']]]},
+  {g:'디자인·예술', items:[['UX/UI 디자이너',['design']],['공간·전시 디자이너',['space']],['영상 PD·크리에이터',['media']],['패션 디자이너·MD',['fashion']],
+    ['뷰티 전문가',['beauty']],['작가·화가',['art']],['무용가',['dance']]]},
+  {g:'인문·사회', items:[['콘텐츠 기획자',['content']],['통번역·해외영업',['lang']],['큐레이터·학예사',['history']],['한국어 교사',['edu']],
+    ['마케터',['biz']],['금융·회계 전문가',['econ']],['공무원·공공기관',['law']],['도시계획가',['urban']],['창업가',['startup']]]},
+  {g:'', items:[['아직 모르겠어요',[]]]},
+];
+const CAR_FLAT = CAREERS.flatMap(g => g.items.map(([l,t]) => ({l, t})));
+
+/* ===== 컴퓨터공학부 과목 예시 (나머지 학부는 실제 교육과정 입력 전까지 빈 칸으로 생성) ===== */
+const COURSES = {
+  c1:{name:'C언어프로그래밍',cr:3,type:'전공기초',sem:0,tags:['programming']},
+  c2:{name:'컴퓨터개론',cr:3,type:'전공기초',sem:0,tags:['programming','security']},
+  c3:{name:'이산수학',cr:3,type:'전공기초',sem:1,tags:['math']},
+  c4:{name:'객체지향프로그래밍',cr:3,type:'전공기초',sem:1,tags:['programming','mobile']},
+  c5:{name:'자료구조',cr:3,type:'전공',sem:2,tags:[],pre:['c1']},
+  c6:{name:'컴퓨터구조',cr:3,type:'전공',sem:2,tags:[]},
+  c7:{name:'알고리즘',cr:3,type:'전공',sem:3,tags:[],pre:['c5']},
+  c8:{name:'데이터베이스',cr:3,type:'전공',sem:3,tags:[]},
+  c9:{name:'운영체제',cr:3,type:'전공',sem:4,tags:[],pre:['c6']},
+  c10:{name:'캡스톤디자인',cr:3,type:'전공',sem:6,tags:[]},
+  w1:{name:'웹프로그래밍',cr:3,type:'전공',sem:2},
+  w2:{name:'서버프로그래밍',cr:3,type:'전공',sem:3,pre:['w1']},
+  w3:{name:'웹프레임워크',cr:3,type:'전공',sem:4,pre:['w2']},
+  w4:{name:'클라우드컴퓨팅',cr:3,type:'전공',sem:5},
+  w5:{name:'웹서비스설계',cr:3,type:'전공',sem:6},
+  m1:{name:'UX디자인',cr:3,type:'전공',sem:2},
+  m2:{name:'모바일프로그래밍',cr:3,type:'전공',sem:3,pre:['c4']},
+  m3:{name:'안드로이드프로그래밍',cr:3,type:'전공',sem:4,pre:['m2']},
+  m4:{name:'iOS프로그래밍',cr:3,type:'전공',sem:5,pre:['m2']},
+  m5:{name:'모바일서비스프로젝트',cr:3,type:'전공',sem:6},
+  d1:{name:'확률및통계',cr:3,type:'전공',sem:2},
+  d2:{name:'데이터분석프로그래밍',cr:3,type:'전공',sem:3},
+  d3:{name:'머신러닝',cr:3,type:'전공',sem:4,pre:['c3']},
+  d4:{name:'빅데이터처리',cr:3,type:'전공',sem:5,pre:['d2']},
+  d5:{name:'데이터시각화',cr:3,type:'전공',sem:6},
+  g1:{name:'3D모델링',cr:3,type:'전공',sem:2},
+  g2:{name:'컴퓨터그래픽스',cr:3,type:'전공',sem:3},
+  g3:{name:'게임프로그래밍',cr:3,type:'전공',sem:4,pre:['g2']},
+  g4:{name:'가상현실',cr:3,type:'전공',sem:5,pre:['g3']},
+  g5:{name:'인터랙티브콘텐츠',cr:3,type:'전공',sem:6},
+};
+const CSE_REQ = ['c5','c6','c7','c8','c9','c10'];
+const CSE_TRACK = {web:['w1','w2','w3','w4','w5'], mobile:['m1','m2','m3','m4','m5'], data:['d1','d2','d3','d4','d5'], vr:['g1','g2','g3','g4','g5']};
+const CSE_EX = {web:[[3,'웹 해커톤'],[4,'오픈소스 컨트리뷰션 캠프']], mobile:[[3,'UX 리서치 워크숍'],[4,'앱 개발 공모전']],
+  data:[[3,'데이터 분석 스터디'],[4,'공공데이터 활용 경진대회']], vr:[[3,'게임잼'],[5,'XR 콘텐츠 전시회']]};
+const COMMON_EX = [[1,'전공 탐색 멘토링'],[2,'방학 집중 캠프'],[5,'현장실습'],[6,'캡스톤 경진대회'],[7,'취업 역량 특강']];
+
+const SEMS = 8;
+const TARGET = [17, 17, 17, 17, 16, 16, 15, 15];
+const REQ = { total: 130, major: 66, gyo: 30, extra: 4 };
+const GRADES = ['A+','A0','B+','B0','C+','C0','D+','D0','F'];
+const GP = {'A+':4.5,'A0':4,'B+':3.5,'B0':3,'C+':2.5,'C0':2,'D+':1.5,'D0':1,'F':0};
+const TYPECLS = {'전공기초':'base','전공':'major','트랙':'track','전공선택':'msel','교양':'gyo','일반선택':'free'};
+const MAJOR_T = ['전공기초','전공','트랙','전공선택'];
+
+/* ===================== 데이터 도우미 ===================== */
+const nm = (v, yr) => (v && typeof v === 'object') ? (v[yr] || null) : v;
+const avail = (o, yr) => !o.y || o.y.includes(+yr);
+const unitById = id => UNITS.find(u => u.id === id);
+const uname = (u, yr) => nm(u.name, yr) || nm(u.name, 2026) || nm(u.name, 2027);
+const word = u => u.word || '트랙';
+const tname = (u, t, yr) => `${nm(t.name, yr) || nm(t.name, 2026)}${word(u)}`;
+const renamed = v => v && typeof v === 'object' && v[2026] && v[2027] && v[2026] !== v[2027];
+function y1Default(u){
+  if(u.detailed) return ['c1','c2','c3','c4'].map(c => ({cid:c, name:COURSES[c].name, grade:''}));
+  const w = u.kind === '자율전공' ? '1학년 탐색 과목' : '1학년 전공기초';
+  return [0,1,2,3].map(i => ({cid:'Y' + i, name:`${w} ${i + 1}`, grade:''}));
+}
+function unitTags(u){ if(u.tags) return u.tags; const s = new Set(); u.tracks.forEach(t => t.tags.forEach(x => s.add(x))); return [...s]; }
+
+/* 추천 후보: 같은 학부 트랙 / 학교 전체 풀 */
+function poolCands(yr){
+  const out = [];
+  UNITS.forEach(u => {
+    if(!POOL_COLS.includes(u.col) || u.noPool || u.kind === '자율전공' || !avail(u, yr)) return;
+    if(u.tracks.length) u.tracks.filter(t => avail(t, yr)).forEach(t => out.push({key:`${u.id}:${t.id}`, name:tname(u, t, yr), unit:u, track:t, tags:t.tags}));
+    else out.push({key:u.id, name:uname(u, yr), unit:u, track:null, tags:u.tags});
+  });
+  EXTRA_POOL.forEach(e => out.push({key:e.key, name:e.name, unit:null, unitLabel:e.unitLabel[yr], track:null, tags:e.tags}));
+  return out;
+}
+function ownCands(u, yr){
+  if(u.kind === '자율전공') return poolCands(yr);
+  if(u.tracks.length) return u.tracks.filter(t => avail(t, yr)).map(t => ({key:`${u.id}:${t.id}`, name:tname(u, t, yr), unit:u, track:t, tags:t.tags}));
+  return [{key:u.id, name:uname(u, yr), unit:u, track:null, tags:unitTags(u)}];
+}
+function findCand(key, yr){
+  const [uid, tid] = key.split(':'); const u = unitById(uid);
+  if(!u){ const e = EXTRA_POOL.find(x => x.key === key); return e ? {key, name:e.name, unit:null, unitLabel:e.unitLabel[yr], track:null, tags:e.tags} : null; }
+  if(tid){ const t = u.tracks.find(x => x.id === tid); return t ? {key, name:tname(u, t, yr), unit:u, track:t, tags:t.tags} : null; }
+  return {key, name:uname(u, yr), unit:u, track:null, tags:unitTags(u)};
+}
+const candUnitLabel = (c, yr) => c.unit ? `${COL[c.unit.col][yr]} · ${uname(c.unit, yr)}` : `${c.unitLabel} · 융합트랙`;
+
+/* ===================== 상태 ===================== */
+const KEY = 'hansung-hangeoreum-v2';
+const DETAIL_Q = [
+  {k:'like', q:'요즘 관심 있거나 재미있게 하는 것', hint:'유튜브에서 자주 보는 것, 시간 가는 줄 모르고 하는 일 등 편하게 적어 주세요.', ph:'예: 요즘 간단한 홈페이지를 만들어 보면서 예쁜 웹사이트 디자인을 구경하는 게 재밌어요.'},
+  {k:'good', q:'잘한다고 생각하는 것 · 자신 있는 과목', hint:'칭찬을 들었던 일이나 남들보다 빨리 했던 일도 좋아요.', ph:'예: 고등학교 때 정보 과목이 제일 재밌었고, 코딩 과제는 빨리 끝내는 편이었어요.'},
+  {k:'exp', q:'해 본 경험', hint:'동아리, 프로젝트, 대회, 봉사, 아르바이트 등 무엇이든 괜찮아요.', ph:'예: 학교 축제 홍보 페이지를 친구들과 만들었고, 동아리 포스터 디자인을 맡았어요.'},
+  {k:'goal', q:'되고 싶은 모습 · 희망 진로', hint:'구체적인 직업이 없어도 괜찮아요. 어떤 일을 하며 살고 싶은지 적어 주세요.', ph:'예: 사람들이 매일 쓰는 서비스를 직접 만드는 개발자가 되고 싶어요.'},
+  {k:'avoid', q:'나와 잘 안 맞는 것 · 피하고 싶은 것', hint:'이 내용은 추천에서 점수를 낮추는 데 쓰여요.', ph:'예: 회로나 하드웨어 쪽은 잘 안 맞는 것 같아요.', neg:true},
+];
+const DETAIL_DEMO = {
+  like:'요즘 유튜브를 보면서 간단한 홈페이지를 직접 만들어 보고 있어요. 예쁜 웹사이트나 앱 화면 디자인을 구경하는 것도 좋아해요.',
+  good:'고등학교 때 정보 과목이 제일 재밌었고, C언어 과제는 남들보다 빨리 끝내는 편이었어요. 친구들이 발표 자료 디자인을 자주 부탁해요.',
+  exp:'고등학교 축제 때 친구들과 홍보 페이지를 만들어 봤고, 동아리에서는 포스터 디자인을 맡았어요.',
+  goal:'사람들이 매일 쓰는 서비스를 직접 만드는 개발자가 되고 싶어요. 디자인 감각도 같이 살릴 수 있으면 좋겠어요.',
+  avoid:'회로나 하드웨어 쪽은 잘 안 맞는 것 같아요. 복잡한 통계 계산도 자신이 없어요.',
+};
+const emptyDetail = () => ({like:'', good:'', exp:'', goal:'', avoid:''});
+function fresh(){
+  const u = unitById('cse');
+  return {profile:{name:'', entry:2026, unit:'cse', cur:1, y1:y1Default(u), gyo:0, interests:[], hs:[], careers:[], mode:'simple', detail:emptyDetail()},
+    analyzed:false, analysis:null, rm:null, seq:1};
+}
+function load(){ try{ const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+let st = load() || fresh();
+if(!unitById(st.profile.unit)) st = fresh();
+if(!st.profile.mode) st.profile.mode = 'simple';
+if(!st.profile.detail) st.profile.detail = emptyDetail();
+let ui = {err:'', busy:false};
+
+/* ===================== 유틸 ===================== */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function josa(word, a, b){ const ch = word.charCodeAt(word.length - 1) - 0xAC00; if(ch < 0 || ch > 11171) return b; return ch % 28 ? a : b; }
+const sum = arr => arr.reduce((s, x) => s + x.cr, 0);
+const semLabel = i => `${(i >> 1) + 1}학년 ${i % 2 + 1}학기`;
+const semYear = i => `${+st.profile.entry + (i >> 1)}년 ${i % 2 + 1}학기`;
+
+/* ===================== 분석 / 추천 ===================== */
+function weights(tags){ const w = {}; tags.forEach((t, i) => w[t] = [3, 2, 1][i] || 1); return w; }
+function analyze(p){
+  const yr = +p.entry, u = unitById(p.unit);
+  const tag = {}; Object.keys(TAGS).forEach(k => tag[k] = 0);
+  const det = detailResult(p);
+  if(det){
+    for(const k in det.tags) tag[k] += det.tags[k] * 0.6;
+    det.avoid.forEach(k => tag[k] -= 4);
+  } else {
+    p.interests.forEach(l => { const it = INT_FLAT.find(x => x.l === l); it && it.t.forEach(t => tag[t] += 3); });
+    p.hs.forEach(l => { const it = HS.find(x => x.l === l); it && it.t.forEach(t => tag[t] += 1.5); });
+  }
+  const graded = p.y1.filter(r => r.grade && r.grade !== 'now');
+  const gradeTags = r => (COURSES[r.cid] && COURSES[r.cid].tags) ? COURSES[r.cid].tags : unitTags(u).slice(0, 2);
+  graded.forEach(r => gradeTags(r).forEach(t => tag[t] += (GP[r.grade] - 2.5) * 0.8));
+
+  const score = c => {
+    const w = weights(c.tags); let sc = 0; for(const t in w) sc += w[t] * tag[t];
+    const r = [];
+    if(det){
+      if(det.reasons[c.key]) r.push(det.reasons[c.key]);
+      else {
+        const hit = c.tags.filter(t => (det.tags[t] || 0) >= 5);
+        if(hit.length) r.push(`작성한 글에서 ${hit.map(t => TAGS[t]).join('·')} 쪽 관심이 뚜렷하게 보여요.`);
+      }
+      const bad = c.tags.filter(t => det.avoid.includes(t));
+      if(bad.length && !det.reasons[c.key]) r.push(`다만 잘 안 맞는다고 쓴 ${bad.map(t => TAGS[t]).join('·')} 분야가 섞여 있어요.`);
+    } else {
+      const careerHit = p.careers.filter(l => { const x = CAR_FLAT.find(y => y.l === l); return x && x.t.some(t => w[t]); });
+      careerHit.forEach(l => { const x = CAR_FLAT.find(y => y.l === l); sc += x.t.includes(c.tags[0]) ? 8 : 4; });
+      if(careerHit.length) r.push(`희망 진로로 고른 '${careerHit.join("', '")}'${josa(careerHit[careerHit.length-1],'과','와')} 가까운 분야예요.`);
+      const ints = p.interests.filter(l => INT_FLAT.find(x => x.l === l).t.some(t => w[t]));
+      if(ints.length) r.push(`관심 분야 '${ints.join("', '")}'${josa(ints[ints.length-1],'과','와')} 직접 연결돼요.`);
+    }
+    const best = graded.filter(g => GP[g.grade] >= 3.5 && gradeTags(g).some(t => w[t])).sort((a,b) => GP[b.grade] - GP[a.grade])[0];
+    if(best){ const t = gradeTags(best).find(t => w[t]); r.push(`'${best.name}' ${best.grade} 성적을 보면 ${TAGS[t]} 쪽 기초가 탄탄한 편이에요.`); }
+    const hsHit = det ? [] : p.hs.filter(l => HS.find(x => x.l === l).t.some(t => w[t]));
+    if(hsHit.length) r.push(`고등학교 때 좋아한 ${hsHit.join('·')} 과목의 성향과도 잘 맞아요.`);
+    if(!r.length) r.push('직접 연결되는 입력은 적지만, 1학년 기초 과목으로 충분히 준비할 수 있어요.');
+    return Object.assign({}, c, {sc, r});
+  };
+  const fitOf = (list, max) => list.forEach(x => x.fit = max > 0 ? Math.round(52 + 43 * Math.max(0, x.sc) / max) : 50);
+
+  const own = ownCands(u, yr).map(score).sort((a,b) => b.sc - a.sc);
+  const ownKeys = new Set(own.map(x => x.key));
+  const others = u.kind === '자율전공' ? [] : poolCands(yr).filter(c => !ownKeys.has(c.key) && c.unit !== u).map(score).sort((a,b) => b.sc - a.sc);
+  const max = Math.max(own.length ? own[0].sc : 0, others.length ? others[0].sc : 0);
+  fitOf(own, max); fitOf(others, max);
+  return {tag, own, others};
+}
+
+/* ===================== 상세 분석 (직접 작성한 글) ===================== */
+const KW = {
+  web:['웹','홈페이지','사이트','html','css','자바스크립트','javascript','프론트','백엔드'],
+  mobile:['앱','어플','안드로이드','ios','아이폰','모바일'],
+  data:['데이터','통계','엑셀','분석','그래프','빅데이터'],
+  ai:['인공지능','ai','챗gpt','gpt','머신러닝','딥러닝','챗봇'],
+  programming:['코딩','프로그래밍','파이썬','python','c언어','자바','java','알고리즘','개발'],
+  security:['보안','해킹','해커','암호','개인정보'],
+  graphics:['게임','그래픽','3d','캐릭터','유니티','언리얼'],
+  xr:['vr','ar','메타버스','가상현실','증강현실','실감'],
+  elec:['반도체','회로','전자','전기','납땜','아두이노'],
+  mech:['로봇','기계','드론','설계','cad','자동화'],
+  mobility:['자동차','모빌리티','자율주행','전기차','교통수단'],
+  industrial:['공정','효율','물류','생산','품질','최적화'],
+  math:['수학','논리','퍼즐','계산','증명'],
+  design:['디자인','ui','ux','포스터','로고','타이포','시각'],
+  space:['인테리어','공간','건축','전시','매장','팝업'],
+  media:['영상','유튜브','편집','애니메이션','영화','촬영','브이로그','방송'],
+  fashion:['패션','옷','코디','스타일링','의류'],
+  beauty:['뷰티','메이크업','화장','헤어','네일','피부'],
+  art:['그림','미술','드로잉','회화','일러스트','수채화'],
+  dance:['춤','무용','발레','공연','안무','댄스'],
+  content:['글쓰기','작가','기획','콘텐츠','책','소설','블로그','웹툰'],
+  lang:['영어','외국어','일본어','중국어','번역','통역','회화'],
+  history:['역사','문화재','박물관','전통','유적'],
+  edu:['가르치','교육','멘토','과외','선생님','교사','튜터'],
+  biz:['경영','마케팅','브랜드','광고','홍보','판매','장사'],
+  econ:['경제','주식','투자','금융','회계','재테크','은행'],
+  law:['법','행정','정책','공무원','사회문제','토론'],
+  urban:['도시','부동산','지도','교통'],
+  startup:['창업','사업','스타트업','ceo','대표'],
+};
+function hitWords(text, words){ const t = text.toLowerCase(); return words.filter(w => t.includes(w)); }
+function keywordAnalyze(d){
+  const pos = [d.like, d.good, d.exp, d.goal].join(' '), neg = d.avoid || '';
+  const tags = {}, avoid = [], ev = [];
+  for(const k in KW){
+    const h = hitWords(pos, KW[k]); if(h.length){ tags[k] = Math.min(10, 4 + h.length * 3); ev.push(...h); }
+    if(hitWords(neg, KW[k]).length) avoid.push(k);
+  }
+  avoid.forEach(k => { if(tags[k]) tags[k] = Math.max(0, tags[k] - 6); });
+  const top = Object.entries(tags).sort((a,b) => b[1] - a[1]).slice(0, 2).map(([k]) => TAGS[k]);
+  return {mode:'detail', source:'keyword', tags, avoid, reasons:{},
+    evidence:[...new Set(ev)].slice(0, 6),
+    summary: top.length ? `작성한 글에서 ${top.join(', ')} 관련 표현이 가장 많이 보였어요. 경험을 조금 더 구체적으로 적어 주면 더 정확해져요.`
+                        : '작성한 글에서 뚜렷한 분야 키워드를 찾지 못했어요. 좋아하는 활동이나 경험을 조금 더 구체적으로 적어 주세요.'};
+}
+function detailResult(p){ return p.mode === 'detail' && st.analysis && st.analysis.mode === 'detail' ? st.analysis : null; }
+let samplerP = null;
+function getSampler(){
+  if(!samplerP) samplerP = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
+  return samplerP;
+}
+/* 상세 분석 프롬프트: 서버(netlify/functions/analyze.mjs)의 buildPrompt와 같은 내용이에요. */
+function buildPrompt(x){
+  return `너는 한성대학교 신입생의 전공·진로 어드바이저야. 학생이 직접 쓴 글을 읽고, 아래 형식의 JSON 하나만 출력해. 다른 말은 쓰지 마.
+
+[분야 목록] (키: 이름)
+${Object.entries(x.tags).map(([k,v]) => `${k}: ${v}`).join('\n')}
+
+[추천 후보] (key | 이름 | 소속 | 관련 분야 키)
+${x.cands.map(c => `${c.key} | ${c.name} | ${c.unit} | ${c.tags.join(',')}`).join('\n')}
+
+[학생 정보]
+소속: ${x.student.unit} (${x.student.entry}학번, ${x.student.sem})
+1학년 과목 성적: ${x.student.grades}
+
+[학생이 쓴 글]
+1) 관심 있거나 재미있게 하는 것: ${x.detail.like || '(비어 있음)'}
+2) 잘하는 것·자신 있는 과목: ${x.detail.good || '(비어 있음)'}
+3) 해 본 경험: ${x.detail.exp || '(비어 있음)'}
+4) 되고 싶은 모습·희망 진로: ${x.detail.goal || '(비어 있음)'}
+5) 잘 안 맞거나 피하고 싶은 것: ${x.detail.avoid || '(비어 있음)'}
+
+[출력 형식]
+{"tags":{"분야키":0~10 정수},"avoid":["분야키"],"summary":"학생에게 직접 말하듯 해요체로 2~3문장. 글에서 드러난 강점과 추천 방향","evidence":["학생 글에서 근거가 된 짧은 구절(20자 이내)"],"reasons":{"후보key":"이 후보가 학생에게 맞는(또는 덜 맞는) 이유 한 문장, 해요체, 학생 글의 구체적 내용을 근거로"}}
+
+규칙: tags에는 글과 관련 있는 분야만 넣어. avoid에는 5번에 쓴 분야만 넣어. evidence는 최대 4개. reasons는 위 후보 key를 모두 다뤄. 학생 글에 없는 사실을 지어내지 마.`;
+}
+function sanitizeAI(out, cands, kw){
+  const tags = {};
+  if(out && out.tags) for(const k in out.tags){ if(TAGS[k]){ const v = Math.max(0, Math.min(10, Math.round(+out.tags[k] || 0))); if(v) tags[k] = v; } }
+  const reasons = {}, keys = new Set(cands.map(c => c.key));
+  if(out && out.reasons) for(const k in out.reasons) if(keys.has(k) && typeof out.reasons[k] === 'string') reasons[k] = out.reasons[k].slice(0, 160);
+  return {
+    mode:'detail', source:'ai',
+    tags: Object.keys(tags).length ? tags : kw.tags,
+    avoid: Array.isArray(out && out.avoid) ? out.avoid.filter(k => TAGS[k]) : kw.avoid,
+    summary: typeof (out && out.summary) === 'string' ? out.summary.slice(0, 400) : kw.summary,
+    evidence: Array.isArray(out && out.evidence) ? out.evidence.filter(x => typeof x === 'string').slice(0, 4).map(x => x.slice(0, 40)) : kw.evidence,
+    reasons,
+  };
+}
+/* 배포한 사이트에서 AI 분석을 맡는 서버 주소 */
+const API_URL = '/api/analyze';
+async function callServer(payload){
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+  try{
+    const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload), signal:ctrl.signal});
+    const data = await r.json().catch(() => null);
+    if(!r.ok || !data || data.error) throw {code: (data && data.error) || ('http_' + r.status)};
+    return data;
+  } finally { clearTimeout(timer); }
+}
+async function detailAnalyze(){
+  const p = st.profile, yr = +p.entry, u = unitById(p.unit), d = p.detail;
+  const kw = keywordAnalyze(d);
+  const cands = ownCands(u, yr).slice(0, 60);
+  const payload = {
+    tags: TAGS,
+    cands: cands.map(c => ({key:c.key, name:c.name, unit:candUnitLabel(c, yr), tags:c.tags})),
+    student: {unit:`${COL[u.col][yr]} ${uname(u, yr)}`, entry:yr, sem:semLabel(+p.cur),
+      grades: p.y1.filter(r => r.grade).map(r => `${r.name}: ${r.grade === 'now' ? '수강 중' : r.grade}`).join(', ') || '없음'},
+    detail: d,
+  };
+  // 1) claude.ai 안에서 열었을 때: Claude에게 직접 요청
+  const sample = await getSampler();
+  if(sample){
+    try{ return sanitizeAI(await sample.json(buildPrompt(payload), {modelTier:'default'}), cands, kw); }
+    catch(e){ if(e && e.code === 'rate_limited') return Object.assign(kw, {why:'AI 요청이 많아 잠시 키워드로 분석했어요. 조금 뒤 다시 시도해 보세요.'}); }
+  }
+  // 2) 배포한 사이트에서 열었을 때: 우리 서버(/api/analyze)가 AI API를 호출
+  try{ return sanitizeAI(await callServer(payload), cands, kw); }
+  catch(e){
+    const c = e && e.code;
+    const why = c === 'no_key' ? '서버에 AI API 키가 설정되지 않아 키워드로 분석했어요.'
+      : c === 'rate_limited' || c === 'http_429' ? 'AI 요청이 많아 잠시 키워드로 분석했어요. 조금 뒤 다시 시도해 보세요.'
+      : location.protocol === 'file:' ? '파일로 직접 열면 AI 서버가 없어 키워드로 분석했어요.'
+      : 'AI 서버에 연결하지 못해 키워드로 분석했어요.';
+    return Object.assign(kw, {why});
+  }
+}
+const detailLen = d => Object.values(d).join('').replace(/\s/g, '').length;
+
+/* ===================== 로드맵 생성 ===================== */
+function mk(o){ return Object.assign({uid: st.seq++, status:'plan', grade:'', moved:false, filler:false}, o); }
+function filler(k){ return mk({name:k, cr:3, type: k === '교양선택' ? '교양' : k, filler:true}); }
+function generate(key){
+  const p = st.profile, yr = +p.entry, cur = +p.cur, c = findCand(key, yr);
+  const items = Array.from({length:SEMS}, () => []), extras = Array.from({length:SEMS}, () => []);
+  const core = {}, req = {};
+  const detailed = c.unit && c.unit.detailed && c.track && CSE_TRACK[c.track.id];
+
+  p.y1.forEach((r, idx) => {
+    const s0 = idx < 2 ? 0 : 1; let s = s0, status = 'plan', grade = '', moved = false;
+    if(r.grade && r.grade !== 'now'){ status = 'done'; grade = r.grade; s = Math.min(s0, cur); }
+    else if(r.grade === 'now'){ status = 'now'; s = cur; }
+    else if(s0 <= cur){ s = Math.min(cur + 1, SEMS - 1); moved = true; }
+    req[r.cid] = r.name;
+    items[s].push(mk({cid:r.cid, name:r.name || `1학년 과목 ${idx + 1}`, cr:3, type:'전공기초', status, grade, moved}));
+  });
+  if(detailed){
+    CSE_REQ.forEach(k => { req[k] = COURSES[k].name; items[COURSES[k].sem].push(mk({cid:k, name:COURSES[k].name, cr:3, type:'전공'})); });
+    CSE_TRACK[c.track.id].forEach(k => { core[k] = COURSES[k].name; items[COURSES[k].sem].push(mk({cid:k, name:COURSES[k].name, cr:3, type:'트랙'})); });
+  } else {
+    const base = c.unit ? uname(c.unit, yr) : c.name;
+    const short = c.name;
+    [2, 2, 3, 3].forEach((s, i) => { const k = 'P' + i, n = `${base} 공통 전공 ${i + 1}`; req[k] = n; items[s].push(mk({cid:k, name:n, cr:3, type:'전공', generic:true})); });
+    [2, 3, 3, 4, 4, 5, 5, 6].forEach((s, i) => { const k = 'T' + i, n = `${short} 핵심 과목 ${i + 1}`; core[k] = n; items[s].push(mk({cid:k, name:n, cr:3, type:'트랙', generic:true})); });
+    req.CAP = '캡스톤디자인'; items[6].push(mk({cid:'CAP', name:'캡스톤디자인', cr:3, type:'전공'}));
+  }
+  if(+p.gyo > 0) items[0].push(mk({name:'교양 (이수·수강 중 합계)', cr:+p.gyo, type:'교양', status:'done', fixed:true}));
+
+  for(let i = cur + 1; i < SEMS; i++){
+    while(sum(items[i]) < TARGET[i]){
+      const all = items.flat();
+      const gyo = sum(all.filter(x => x.type === '교양')), maj = sum(all.filter(x => MAJOR_T.includes(x.type)));
+      const yrIdx = i >> 1, gIn = items[i].filter(x => x.type === '교양').length;
+      let k = '일반선택';
+      if(gyo < REQ.gyo && gIn < (yrIdx < 1 ? 3 : yrIdx < 2 ? 2 : 1)) k = '교양선택';
+      else if(maj < REQ.major && i >= 2 && items[i].filter(x => x.type === '전공선택').length < 2) k = '전공선택';
+      items[i].push(filler(k));
+    }
+  }
+  let guard = 0;
+  while(sum(items.flat()) < REQ.total && guard++ < 20){
+    const cand = [...Array(SEMS).keys()].filter(i => i > cur && sum(items[i]) <= 18).sort((a,b) => sum(items[a]) - sum(items[b]));
+    if(!cand.length) break;
+    items[cand[0]].push(filler('일반선택'));
+  }
+  const exs = [...COMMON_EX, ...(detailed ? CSE_EX[c.track.id] : [[3, `${c.name} 전공 탐색 세미나`],[4, `${c.name} 관련 공모전·프로젝트`]])];
+  exs.forEach(([s, name]) => { if(s >= cur) extras[s].push({uid: st.seq++, name, done:false}); });
+  return {key, name:c.name, unitLabel:candUnitLabel(c, yr), detailed:!!detailed, note:c.track && c.track.note, items, extras, core, req};
+}
+function findItem(uid){
+  for(let i = 0; i < SEMS; i++){ const j = st.rm.items[i].findIndex(x => x.uid === uid); if(j > -1) return {i, j, it: st.rm.items[i][j]}; }
+  return null;
+}
+
+/* ===================== 졸업요건 계산 ===================== */
+function check(){
+  const rm = st.rm, cur = +st.profile.cur;
+  const all = rm.items.flatMap((arr, i) => arr.map(x => Object.assign({sem:i}, x)));
+  const done = all.filter(x => x.status === 'done');
+  const total = sum(all), totalD = sum(done);
+  const major = sum(all.filter(x => MAJOR_T.includes(x.type))), majorD = sum(done.filter(x => MAJOR_T.includes(x.type)));
+  const gyo = sum(all.filter(x => x.type === '교양')), gyoD = sum(done.filter(x => x.type === '교양'));
+  const ex = rm.extras.flat(), exD = ex.filter(x => x.done).length;
+  const placed = new Set(all.filter(x => x.cid).map(x => x.cid));
+  const missCore = Object.keys(rm.core).filter(k => !placed.has(k));
+  const missReq = Object.keys(rm.req).filter(k => !placed.has(k));
+  const warns = [];
+  all.filter(x => x.cid && COURSES[x.cid] && COURSES[x.cid].pre).forEach(x => {
+    COURSES[x.cid].pre.forEach(pc => {
+      const p = all.find(y => y.cid === pc);
+      if(!p) warns.push(`'${x.name}'의 선수과목 '${COURSES[pc].name}'${josa(COURSES[pc].name,'이','가')} 로드맵에 없어요.`);
+      else if(p.sem >= x.sem && x.status !== 'done') warns.push(`'${x.name}'(${semLabel(x.sem)})은 선수과목 '${p.name}'(${semLabel(p.sem)})을 먼저 듣고 수강하는 게 좋아요.`);
+    });
+  });
+  rm.items.forEach((arr, i) => {
+    const c = sum(arr);
+    if(i > cur && c > 21) warns.push(`${semLabel(i)}이 ${c}학점이에요. 한 학기 최대 21학점(예시 기준)을 넘어요.`);
+    if(i > cur && c < 12) warns.push(`${semLabel(i)}이 ${c}학점이에요. 최소 12학점(예시 기준)보다 적어요.`);
+  });
+  const n = Object.keys(rm.core).length;
+  const items = [
+    {ok: total >= REQ.total, t:`총 이수 학점 ${REQ.total}학점 이상`},
+    {ok: major >= REQ.major, t:`전공(전공기초 포함) ${REQ.major}학점 이상`},
+    {ok: gyo >= REQ.gyo, t:`교양 ${REQ.gyo}학점 이상`},
+    {ok: !missReq.length, t:'공통 필수 과목 모두 포함' + (missReq.length ? ` (빠진 과목: ${missReq.map(k => rm.req[k]).join(', ')})` : '')},
+    {ok: !missCore.length, t:`${rm.name} 핵심 과목 ${n}과목 모두 포함` + (missCore.length ? ` (빠진 과목: ${missCore.map(k => rm.core[k]).join(', ')})` : '')},
+    {ok: ex.length >= REQ.extra, t:`비교과 프로그램 ${REQ.extra}개 이상 계획 (현재 ${ex.length}개, 참여 완료 ${exD}개)`},
+  ];
+  return {total, totalD, major, majorD, gyo, gyoD, ex, exD, items, warns, missCore, missReq, allOk: items.every(x => x.ok) && !warns.length};
+}
+
+/* ===================== 화면 ===================== */
+const ROUTES = [['profile','내 정보 입력'],['recommend','트랙 추천'],['roadmap','나의 로드맵'],['check','졸업요건 확인']];
+function route(){ const h = location.hash.slice(1); return ROUTES.some(r => r[0] === h) ? h : 'profile'; }
+function render(){
+  const v = route();
+  document.getElementById('nav').innerHTML = ROUTES.map(([k,l], i) => `<a href="#${k}" class="${k === v ? 'on' : ''}"><span class="n">${i+1}</span>${l}</a>`).join('');
+  document.getElementById('app').innerHTML = `<div class="notice">학부·학과·트랙 구성과 2027학년도 개편 내용은 한성대 공식 홈페이지(2026년 11월 확인)를 반영했어요. <b>과목명과 졸업요건 숫자는 아직 예시</b>라 실제 교육과정으로 바꿔 넣어야 해요.</div>` + VIEWS[v]();
+}
+const chipBtn = (group, l) => `<button class="chip ${st.profile[group].includes(l) ? 'on' : ''}" data-act="chip" data-group="${group}" data-val="${esc(l)}">${esc(l)}</button>`;
+const chipGroups = (group, groups) => groups.map(g => `${g.g ? `<div class="chgrp">${g.g}</div>` : '<div style="height:8px"></div>'}<div class="chips">${g.items.map(([l]) => chipBtn(group, l)).join('')}</div>`).join('');
+
+function unitOptionLabel(u, yr){
+  let s = uname(u, yr);
+  if(yr === 2026 && renamed(u.name)) s += ` (2027~ ${u.name[2027]})`;
+  if(yr === 2027 && renamed(u.name)) s += ` (구 ${u.name[2026]})`;
+  if(yr === 2027 && u.isNew) s += ' · 신설';
+  if(u.aud) s += ` · ${u.aud}`;
+  return s;
+}
+function unitInfo(u, yr){
+  const pills = [`<span class="pill">${u.kind}</span>`];
+  if(u.aud) pills.push(`<span class="pill aud">${u.aud}</span>`);
+  if(u.isNew) pills.push('<span class="pill new">2027 신설</span>');
+  if(renamed(u.name)) pills.push('<span class="pill chg">2027 명칭 변경</span>');
+  if(u.y && u.y.length === 1 && u.y[0] === 2026) pills.push('<span class="pill end">2027 개편 대상</span>');
+  const colChg = COL[u.col][2026] !== COL[u.col][2027] ? `<div class="cnote">단과대학이 2027학년도부터 ${COL[u.col][2027]}로 바뀌어요.</div>` : '';
+  const tracks = u.tracks.length ? `<div class="tlist">${u.tracks.filter(t => avail(t, yr)).map(t => {
+      const end = t.y && !t.y.includes(2027), chg = renamed(t.name);
+      return `<span class="${end ? 'end' : chg ? 'chg' : ''}" title="${esc(t.note || '')}">${esc(tname(u, t, yr))}${end ? ' · 2027 통합' : chg && yr === 2026 ? ' · 이름 변경 예정' : ''}</span>`;
+    }).join('')}</div>` : '';
+  const tnotes = u.tracks.filter(t => avail(t, yr) && t.note).map(t => `<div class="cnote">${esc(tname(u, t, yr))}: ${esc(t.note)}</div>`);
+  const uniq = [...new Set(tnotes)].join('');
+  return `<div class="uinfo"><div class="uh"><b>${esc(COL[u.col][yr])} · ${esc(uname(u, yr))}</b>${pills.join('')}</div>
+    ${u.change ? `<div class="cnote">${esc(u.change)}</div>` : ''}${colChg}${u.note ? `<div class="muted">${esc(u.note)}</div>` : ''}
+    ${tracks}${uniq}</div>`;
+}
+
+const VIEWS = {
+profile(){
+  const p = st.profile, yr = +p.entry, u = unitById(p.unit);
+  const groups = COL_ORDER.map(col => {
+    const us = UNITS.filter(x => x.col === col && avail(x, yr));
+    return us.length ? `<optgroup label="${COL[col][yr]}">${us.map(x => `<option value="${x.id}" ${x.id === p.unit ? 'selected' : ''}>${esc(unitOptionLabel(x, yr))}</option>`).join('')}</optgroup>` : '';
+  }).join('');
+  return `
+  <div class="card">
+    <div class="row"><div><h2>기본 정보</h2><p class="desc">입력한 내용은 이 브라우저에만 저장돼요.</p></div>
+      <button class="btn ghost sm right" data-act="demo">예시 데이터 채우기</button></div>
+    <div class="grid2 g4">
+      <div><label class="f">이름(닉네임)</label><input type="text" data-f="name" value="${esc(p.name)}" placeholder="예: 한성이"></div>
+      <div><label class="f">입학년도</label><select data-f="entry">
+        <option value="2026" ${yr === 2026 ? 'selected' : ''}>2026학번 (재학생)</option>
+        <option value="2027" ${yr === 2027 ? 'selected' : ''}>2027학번 (예비 신입생)</option></select></div>
+      <div><label class="f">현재 학기</label><select data-f="cur">
+        <option value="0" ${+p.cur === 0 ? 'selected' : ''}>1학년 1학기</option>
+        <option value="1" ${+p.cur === 1 ? 'selected' : ''}>1학년 2학기</option></select></div>
+      <div><label class="f">소속 학부(과)</label><select data-f="unit">${groups}</select></div>
+    </div>
+    ${unitInfo(u, yr)}
+    <details class="more" style="margin-top:12px"><summary>2027학년도 학사구조 개편 한눈에 보기</summary>
+      <table class="chg"><tr><th>구분</th><th>2026학년도</th><th>2027학년도</th><th>내용</th></tr>
+      ${CHANGES.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>
+      <p class="muted">출처: <a href="https://www.hansung.ac.kr/hansung/7573/subview.do">한성대 2027 학사구조 개편 안내</a>,
+        <a href="https://www.hansung.ac.kr/hansung/6081/subview.do">대학전체 학부·트랙 목록</a>, 2027학년도 정시모집요강</p>
+    </details>
+  </div>
+  <div class="card">
+    <h2>분석 방식</h2><p class="desc">편한 방식을 골라 주세요. 입력한 내용은 방식을 바꿔도 그대로 남아 있어요.</p>
+    <div class="modes">
+      <button class="mode ${p.mode === 'simple' ? 'on' : ''}" data-act="mode" data-m="simple"><b>간편 분석</b><span>보기에서 고르기 · 약 1분</span>
+        <small>관심 분야, 좋아했던 과목, 희망 진로를 골라 바로 추천받아요.</small></button>
+      <button class="mode ${p.mode === 'detail' ? 'on' : ''}" data-act="mode" data-m="detail"><b>상세 분석</b><span>직접 작성하기 · 약 5분</span>
+        <small>내 이야기를 글로 쓰면 AI가 읽고, 글 속 근거와 함께 추천해요.</small></button>
+    </div>
+  </div>
+  ${p.mode === 'detail' ? detailBlocks(p, u) : simpleBlocks(p, u)}
+  <div class="row"><span class="err">${esc(ui.err)}</span>
+    <button class="btn lime right ${ui.busy ? 'busy' : ''}" data-act="analyze">${ui.busy ? 'AI가 글을 읽고 있어요…' : p.mode === 'detail' ? '상세 분석하고 추천받기 →' : '간편 분석하고 추천받기 →'}</button></div>`;
+},
+
+recommend(){
+  if(!st.analyzed) return emptyView('아직 분석한 내용이 없어요', '1단계에서 학업 정보와 관심 분야를 입력하면 맞춤 트랙을 추천해 드려요.', 'profile', '내 정보 입력하러 가기');
+  const p = st.profile, yr = +p.entry, u = unitById(p.unit), res = analyze(p);
+  const tags = Object.entries(res.tag).filter(([k,v]) => v > 0).sort((a,b) => b[1] - a[1]).slice(0, 5);
+  const tmax = tags.length ? tags[0][1] : 1;
+  const top = res.own[0], second = res.own[1];
+  const isDept = u.kind === '학과', isFree = u.kind === '자율전공';
+  const intro = p.name ? `${esc(p.name)}님이 입력한 내용을 보면` : '입력한 내용을 보면';
+  const tA = tags[0] ? TAGS[tags[0][0]] : '', tB = tags[1] ? TAGS[tags[1][0]] : '';
+  let aiText;
+  if(!tags.length) aiText = `${intro} 아직 뚜렷한 방향이 보이지 않아요. 관심 분야를 몇 개 더 골라 주면 훨씬 정확하게 추천할 수 있어요.`;
+  else if(isDept){
+    const o = res.others[0];
+    aiText = `${intro} <b>${tA}</b>${tB ? `${josa(tA,'과','와')} <b>${tB}</b>` : ''} 쪽에 관심과 강점이 모여 있어요. 지금 소속인 ${esc(top.name)}의 적합도는 ${top.fit}%예요.${o ? ` 제2트랙이나 복수전공을 고민한다면 <b>${esc(o.name)}</b>${josa(o.name,'을','를')} 먼저 살펴보세요.` : ''}`;
+  } else {
+    aiText = `${intro} <b>${tA}</b>${tB ? `${josa(tA,'과','와')} <b>${tB}</b>` : ''} 쪽에 관심과 강점이 모여 있어요. <b>${esc(top.name)}</b>${josa(top.name,'을','를')} 1순위로 두고, 2학년 1학기 첫 트랙 과목을 들으면서 방향이 맞는지 확인해 보세요.${second && second.fit >= 80 ? ` ${esc(second.name)}도 적합도가 높으니 방학 동안 관련 비교과 프로그램에 한 번 참여해 보는 걸 추천해요.` : ''}`;
+  }
+  const det = detailResult(p);
+  if(det && tags.length) aiText = esc(det.summary);
+  const aiLabel = det ? (det.source === 'ai' ? '· 상세 분석 · AI가 글을 읽고 작성' : `· 상세 분석 · 키워드 분석${det.why ? ` (${esc(det.why)})` : ''}`) : '· 간편 분석 · 규칙 기반 문구';
+  const modeBar = `<div class="row" style="margin-bottom:14px"><span class="modetag">${det ? '상세 분석 결과' : '간편 분석 결과'}</span>
+    <span class="muted">${det ? '직접 작성한 글을 바탕으로 추천했어요.' : '선택한 관심 분야와 희망 진로를 바탕으로 추천했어요.'}</span>
+    <a class="btn ghost sm right" href="#profile">${det ? '글 고치기' : '선택 바꾸기'}</a>
+    <button class="btn ghost sm" data-act="switchMode" data-m="${det ? 'simple' : 'detail'}">${det ? '간편 분석으로 보기' : '상세 분석 해 보기'}</button></div>
+    ${det && det.stale ? `<div class="stale">작성한 글이 바뀌었어요. 다시 분석하면 추천이 새로 계산돼요.<button class="btn sm right" data-act="analyze">다시 분석하기</button></div>` : ''}`;
+  const evHtml = det && det.evidence && det.evidence.length ? `<div class="muted" style="margin-top:14px"><b>분석 근거로 쓴 표현</b></div><div class="ev">${det.evidence.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '';
+  const yearNote = yr === 2026 && +p.cur === 1 ? `<div class="cnote" style="margin-top:8px">1학년 2학기 11월은 2학년 트랙을 고르는 시기예요. 정확한 신청 기간은 학사공지를 확인하세요.</div>` : '';
+  const tcard = (x, n, buildable) => `
+    <div class="card tcard ${n === 0 ? 'first' : ''}">
+      <span class="rank">${isDept ? '내 전공 적합도' : `${n + 1}순위 추천`}</span>
+      <h2>${esc(x.name)}</h2>
+      <div class="unitn">${esc(candUnitLabel(x, yr))}</div>
+      <div class="fit">${x.fit}%<small>적합도</small></div>
+      <div class="meter"><i style="width:${x.fit}%"></i></div>
+      <div class="muted"><b>추천 이유</b></div>
+      <ul>${x.r.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+      ${x.track && x.track.note ? `<div class="cnote" style="margin-bottom:10px">${esc(x.track.note)}</div>` : ''}
+      <div class="muted"><b>관련 분야</b></div>
+      <div class="mini">${x.tags.map(t => `<span>${TAGS[t]}</span>`).join('')}</div>
+      ${buildable ? `<button class="btn ${n === 0 ? 'lime' : 'ghost'}" data-act="pick" data-key="${x.key}">이 ${x.track ? esc(word(x.unit)) : '전공'}으로 로드맵 만들기</button>` : ''}
+    </div>`;
+  const altList = list => `<div class="alt">${list.map(x => `<div><span><b>${esc(x.name)}</b><br><span class="muted">${esc(candUnitLabel(x, yr))}</span></span><span class="pct">${x.fit}%</span></div>`).join('')}</div>`;
+
+  let main;
+  if(isDept){
+    main = `<div class="sec-h"><h2>내 전공</h2><span class="muted">${esc(uname(u, yr))}은 트랙 없이 운영되는 학과예요.</span></div>
+      <div class="grid3">${tcard(top, 0, true)}<div class="card" style="grid-column:span 2"><h2>제2트랙·복수전공 후보</h2>
+      <p class="desc">다른 학부의 트랙과 학과 중 잘 맞는 곳이에요. 이수 조건은 학사 규정을 확인하세요.</p>${altList(res.others.slice(0, 5))}</div></div>`;
+  } else {
+    const label = isFree ? '학교 전체에서 추천하는 트랙·학과' : `${esc(uname(u, yr))} ${word(u)} 추천`;
+    main = `<div class="sec-h"><h2>${label}</h2>${isFree ? '<span class="muted">상상력인재학부는 2학년 때 학교 전체에서 고를 수 있어요.</span>' : ''}</div>
+      <div class="grid3">${res.own.slice(0, 3).map((x, i) => tcard(x, i, true)).join('')}</div>
+      ${res.own.length > 3 ? `<details class="more"><summary>다른 ${isFree ? '후보' : word(u)}도 보기 (${res.own.length - 3}개)</summary>
+        <div class="grid3" style="margin-top:10px">${res.own.slice(3, isFree ? 12 : 99).map((x, i) => tcard(x, i + 3, true)).join('')}</div></details>` : ''}
+      ${!isFree && res.others.length ? `<div class="card" style="margin-top:16px"><h2>다른 학부에서 잘 맞는 트랙</h2>
+        <p class="desc">제2트랙이나 복수전공을 고민할 때 참고해 보세요. 이수 조건은 학사 규정을 확인하세요.</p>${altList(res.others.slice(0, 3))}</div>` : ''}`;
+  }
+  return `${modeBar}
+  <div class="grid2">
+    <div class="card"><h2>내 강점 분석</h2><p class="desc">${det ? '작성한 글과 1학년 성적을 합쳐 계산했어요.' : '관심 분야, 성적, 고등학교 선호 과목을 합쳐 계산했어요.'}</p>
+      <div class="bars">${tags.length ? tags.map(([k,v]) => `<div class="b"><span>${TAGS[k]}</span><div class="tr"><i style="width:${Math.round(v / tmax * 100)}%"></i></div><span class="muted">${Math.round(v / tmax * 100)}</span></div>`).join('') : '<p class="muted">입력한 정보가 부족해요.</p>'}</div>
+      ${evHtml}
+    </div>
+    <div class="card ai"><div class="who"><span class="dot">AI</span>어드바이저 코멘트 <small>${aiLabel}</small></div>
+      <p style="margin:0">${aiText}</p>${yearNote}</div>
+  </div>
+  ${main}`;
+},
+
+roadmap(){
+  if(!st.rm) return emptyView('아직 로드맵이 없어요', '2단계에서 트랙을 고르면 졸업까지의 학기별 로드맵을 만들어 드려요.', st.analyzed ? 'recommend' : 'profile', st.analyzed ? '트랙 추천 보러 가기' : '내 정보 입력하러 가기');
+  const cur = +st.profile.cur, c = check(), rm = st.rm;
+  const next = rm.items[cur + 1] || [];
+  return `
+  <div class="card rmhead">
+    <div class="row">
+      <div><div class="muted">${esc(rm.unitLabel)}</div><b class="tn">${esc(rm.name)}</b>
+        ${rm.note ? `<div class="cnote">${esc(rm.note)}</div>` : ''}
+        ${rm.detailed ? '' : '<div class="muted" style="margin-top:4px">이 트랙은 아직 실제 과목 데이터가 없어서 빈 칸으로 만들었어요. 과목을 눌러 이름을 바꿀 수 있어요.</div>'}</div>
+      <div class="stats right">
+        <div class="stat ${c.total >= REQ.total ? 'ok' : 'warn'}"><b>${c.total}/${REQ.total}</b>총 학점(계획 포함)</div>
+        <div class="stat ${c.major >= REQ.major ? 'ok' : 'warn'}"><b>${c.major}/${REQ.major}</b>전공</div>
+        <div class="stat ${c.gyo >= REQ.gyo ? 'ok' : 'warn'}"><b>${c.gyo}/${REQ.gyo}</b>교양</div>
+        <div class="stat ${c.warns.length ? 'warn' : 'ok'}"><b>${c.warns.length}건</b>확인 필요</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <div class="legend">
+        <span style="--c:var(--t-base)">1학년 기초</span><span style="--c:var(--t-major)">공통 필수</span><span style="--c:var(--t-track)">트랙·전공 핵심</span>
+        <span style="--c:var(--t-msel)">전공선택</span><span style="--c:var(--t-gyo)">교양</span><span style="--c:var(--t-free)">일반선택</span>
+      </div>
+      <span class="muted right">과목을 눌러 수정하거나, 다른 학기로 끌어서 옮길 수 있어요.</span>
+    </div>
+  </div>
+  ${next.length ? `<div class="card ai"><div class="who"><span class="dot">→</span>다음 학기(${semLabel(cur + 1)} · ${semYear(cur + 1)})에 할 일</div>
+    <p style="margin:0">${next.filter(x => !x.filler).map(x => esc(x.name)).join(', ')} 수강 신청을 준비하세요. ${rm.extras[cur + 1].length ? `비교과로는 ${rm.extras[cur + 1].map(x => esc(x.name)).join(', ')}에 참여해 보세요.` : ''}</p></div>` : ''}
+  <div class="semgrid">${rm.items.map((arr, i) => semCard(arr, i, cur)).join('')}</div>
+  <div class="row" style="margin-top:16px"><button class="btn ghost sm" data-act="regen">처음 상태로 다시 만들기</button>
+    <a class="btn ghost sm" href="#recommend">다른 트랙 고르기</a>
+    <a class="btn right" href="#check">졸업요건 확인하기 →</a></div>`;
+},
+
+check(){
+  if(!st.rm) return emptyView('확인할 로드맵이 없어요', '로드맵을 먼저 만들면 졸업요건을 자동으로 점검해 드려요.', st.analyzed ? 'recommend' : 'profile', '로드맵 만들러 가기');
+  const c = check();
+  const bar = (label, d, pl, req) => `<div class="req"><div class="top"><b>${label}</b><span>이수 ${d} · 계획 포함 ${pl} / ${req}학점</span></div>
+    <div class="bar"><i class="p" style="width:${Math.min(100, pl / req * 100)}%"></i><i class="d" style="width:${Math.min(100, d / req * 100)}%"></i></div></div>`;
+  return `
+  <div class="verdict ${c.allOk ? 'ok' : 'no'}"><span class="ic">${c.allOk ? '🎓' : '⚠️'}</span>
+    <div>${c.allOk ? '지금 로드맵대로라면 졸업요건을 모두 채울 수 있어요.' : `졸업요건 중 확인이 필요한 항목이 있어요. (미충족 ${c.items.filter(x => !x.ok).length}개, 주의 ${c.warns.length}건)`}
+    <div class="muted" style="font-weight:500">${esc(st.rm.name)} 기준 · 학점 기준은 예시예요.</div></div></div>
+  <div class="grid2">
+    <div class="card"><h2>학점 현황</h2><p class="desc">진한 색은 이수 완료, 연한 색은 계획까지 포함한 학점이에요.</p>
+      ${bar('총 이수 학점', c.totalD, c.total, REQ.total)}${bar('전공', c.majorD, c.major, REQ.major)}${bar('교양', c.gyoD, c.gyo, REQ.gyo)}
+    </div>
+    <div class="card"><h2>졸업요건 체크리스트</h2><p class="desc">로드맵을 수정하면 바로 다시 계산돼요.</p>
+      <ul class="chk">${c.items.map(x => `<li><span class="${x.ok ? 'o' : 'x'}">${x.ok ? '✓' : '✗'}</span>${esc(x.t)}</li>`).join('')}</ul>
+    </div>
+  </div>
+  <div class="card"><h2>수강 순서 · 학점 주의사항</h2><p class="desc">선수과목 순서와 학기별 학점을 확인했어요.</p>
+    <ul class="chk">${c.warns.length ? c.warns.map(w => `<li><span class="w">!</span>${esc(w)}</li>`).join('') : '<li><span class="o">✓</span>문제없이 잘 짜여 있어요.</li>'}</ul>
+  </div>
+  <div class="row"><a class="btn ghost" href="#roadmap">← 로드맵 수정하기</a></div>`;
+},
+};
+
+function y1Card(p, u, withHs){
+  return `<div class="card">
+    <h2>1학년 과목</h2><p class="desc">${u.detailed ? '컴퓨터공학부 예시 과목이에요.' : '내가 들은 1학년 과목 이름을 적어 주세요.'} 들은 과목은 성적을, 지금 듣는 과목은 '수강 중'을 골라 주세요.</p>
+    ${p.y1.map((r, i) => `<div class="y1"><input type="text" data-f="y1name" data-i="${i}" value="${esc(r.name)}">
+      <select data-f="y1grade" data-i="${i}"><option value="">미수강</option><option value="now" ${r.grade === 'now' ? 'selected' : ''}>수강 중</option>
+      ${GRADES.map(g => `<option ${r.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>`).join('')}
+    <div style="margin-top:14px"><label class="f">이수(수강 중 포함)한 교양 학점</label>
+      <input type="number" min="0" max="40" data-f="gyo" value="${+p.gyo}"></div>
+    ${withHs ? `<h2 style="margin-top:22px">고등학교 때 좋아했던 과목</h2><p class="desc">이수 과목이 적은 신입생을 위한 보조 정보예요.</p>
+    <div class="chips">${HS.map(o => chipBtn('hs', o.l)).join('')}</div>` : ''}
+  </div>`;
+}
+function simpleBlocks(p, u){
+  return `<div class="grid2">${y1Card(p, u, true)}
+    <div class="card"><h2>관심 분야</h2><p class="desc">끌리는 걸 모두 골라 주세요. 추천에 가장 크게 반영돼요.</p>${chipGroups('interests', INTERESTS)}</div>
+  </div>
+  <div class="card"><h2>희망 진로</h2><p class="desc">아직 정하지 않았다면 '아직 모르겠어요'를 골라도 괜찮아요.</p>${chipGroups('careers', CAREERS)}</div>`;
+}
+function detailBlocks(p, u){
+  const n = detailLen(p.detail);
+  return `<div class="grid2">${y1Card(p, u, false)}
+    <div class="card"><h2>이렇게 쓰면 더 정확해요</h2><p class="desc">상세 분석은 AI가 글을 직접 읽고 분석해요.</p>
+      <ul class="tip">
+        <li><b>구체적인 장면</b>을 적어 주세요. "코딩이 좋아요"보다 "축제 홍보 페이지를 만들 때 밤새도 재밌었어요"가 훨씬 정확해요.</li>
+        <li><b>잘 안 맞는 것</b>도 적어 주면 추천에서 그 분야 점수를 낮춰요.</li>
+        <li>모든 칸을 다 채우지 않아도 돼요. <b>전체 30자 이상</b>이면 분석할 수 있어요.</li>
+        <li>AI 분석을 쓸 수 없는 환경에서는 글 속 <b>키워드</b>로 대신 분석해요.</li>
+      </ul>
+      <div class="row" style="margin-top:12px"><span class="muted">지금까지 <b id="dlen">${n}</b>자 작성</span>
+        <button class="btn ghost sm right" data-act="demoDetail">예시 글 넣어 보기</button></div>
+    </div>
+  </div>
+  <div class="card"><h2>나에 대해 직접 써 보기</h2><p class="desc">편하게 말하듯 적어 주세요. 맞춤법은 신경 쓰지 않아도 돼요.</p>
+    ${DETAIL_Q.map((q, i) => `<div class="q ${q.neg ? 'neg' : ''}"><label for="dq-${q.k}">${i + 1}. ${q.q}</label><div class="hint">${q.hint}</div>
+      <textarea id="dq-${q.k}" data-f="detail" data-k="${q.k}" maxlength="600" placeholder="${esc(q.ph)}">${esc(p.detail[q.k])}</textarea>
+      <div class="cnt"><span data-cnt="${q.k}">${p.detail[q.k].length}</span>/600</div></div>`).join('')}
+  </div>`;
+}
+function emptyView(t, d, go, label){
+  return `<div class="card empty"><h2>${t}</h2><p class="muted">${d}</p><a class="btn lime" style="margin-top:10px" href="#${go}">${label}</a></div>`;
+}
+function semCard(arr, i, cur){
+  const state = i < cur ? 'done' : i === cur ? 'now' : 'plan';
+  const badge = {done:'이수', now:'수강 중', plan:'계획'}[state];
+  const c = sum(arr);
+  return `<section class="sem ${state}" data-sem="${i}" ${state === 'plan' ? 'data-drop="1"' : ''}>
+    <div class="semh"><b>${semLabel(i)}</b><small>${semYear(i)}</small><span class="badge ${state}">${badge}</span><span class="cr ${c > 21 ? 'hi' : ''}">${c}학점</span></div>
+    <div class="items">${arr.map(itemHtml).join('') || '<span class="muted">등록된 과목이 없어요</span>'}</div>
+    ${state === 'plan' ? `<button class="addc" data-act="add" data-sem="${i}">+ 과목 추가</button>` : ''}
+    <div class="ex"><span class="exl">비교과</span>
+      ${st.rm.extras[i].map(e => `<span class="exc ${e.done ? 'done' : ''}" data-act="ex" data-sem="${i}" data-uid="${e.uid}" title="눌러서 참여 완료 표시">${esc(e.name)}<span class="x" data-act="delEx" data-sem="${i}" data-uid="${e.uid}">×</span></span>`).join('')}
+      <button class="exadd" data-act="addEx" data-sem="${i}">+ 추가</button></div>
+  </section>`;
+}
+function itemHtml(x){
+  const s = x.status === 'done' ? `<span class="st done">✓ ${x.grade || '이수'}</span>` : x.status === 'now' ? '<span class="st now">수강 중</span>' : '';
+  return `<button class="it t-${TYPECLS[x.type]} ${x.filler || x.generic ? 'filler' : ''}" data-act="item" data-uid="${x.uid}" ${x.status === 'plan' ? 'draggable="true"' : ''}>
+    <span class="nm">${esc(x.name)}${x.moved ? '<small>↪ 1학년 미이수 과목이라 옮겼어요</small>' : ''}</span>${s}<span class="cr">${x.cr}학점</span></button>`;
+}
+
+/* ===================== 모달 ===================== */
+function openModal(html){ document.getElementById('modal').innerHTML = html; document.getElementById('mbg').classList.add('on'); }
+function closeModal(){ document.getElementById('mbg').classList.remove('on'); }
+document.getElementById('mbg').addEventListener('click', e => { if(e.target.id === 'mbg') closeModal(); });
+
+function itemModal(uid){
+  const f = findItem(uid); if(!f) return; const x = f.it, cur = +st.profile.cur;
+  const pre = x.cid && COURSES[x.cid] && COURSES[x.cid].pre ? COURSES[x.cid].pre.map(c => COURSES[c].name).join(', ') : '';
+  let body = '';
+  if(x.status === 'done') body = `<p>이수를 마친 과목이에요${x.grade ? ` (성적 ${x.grade})` : ''}. 성적은 1단계 '내 정보 입력'에서 바꿀 수 있어요.</p>`;
+  else if(x.status === 'now') body = `<p>이번 학기에 수강 중인 과목이에요.</p>`;
+  else body = `
+    <div class="sect"><label class="f">과목명</label><div class="row"><input type="text" id="mName" value="${esc(x.name)}" style="flex:1"><button class="btn sm" data-act="saveName" data-uid="${uid}">저장</button></div></div>
+    <div class="sect"><label class="f">다른 학기로 옮기기</label><div class="row">
+      <select id="mSem" style="flex:1">${[...Array(SEMS).keys()].filter(i => i > cur).map(i => `<option value="${i}" ${i === f.i ? 'selected' : ''}>${semLabel(i)} (${semYear(i)})</option>`).join('')}</select>
+      <button class="btn sm" data-act="moveItem" data-uid="${uid}">옮기기</button></div></div>
+    <div class="sect"><button class="btn danger sm" data-act="delItem" data-uid="${uid}">로드맵에서 빼기</button></div>`;
+  openModal(`<h3>${esc(x.name)}</h3><div class="meta">${x.type} · ${x.cr}학점 · ${semLabel(f.i)}${pre ? ` · 선수과목: ${pre}` : ''}</div>${body}
+    <div class="row"><button class="btn ghost sm right" data-act="close">닫기</button></div>`);
+}
+function addModal(sem){
+  const rm = st.rm, placed = new Set(rm.items.flat().filter(x => x.cid).map(x => x.cid));
+  const missing = [...Object.entries(rm.req).map(([k,n]) => [k,n,'공통 필수']), ...Object.entries(rm.core).map(([k,n]) => [k,n,'트랙·전공 핵심'])].filter(([k]) => !placed.has(k));
+  const others = rm.detailed ? Object.keys(COURSES).filter(c => !placed.has(c) && !rm.req[c] && !rm.core[c]) : [];
+  openModal(`<h3>${semLabel(sem)}에 과목 추가</h3><div class="meta">${semYear(sem)}</div>
+    ${missing.length ? `<div class="sect"><label class="f">빠진 과목 다시 넣기</label><div class="lib">
+      ${missing.map(([k,n,g]) => `<button data-act="addBack" data-k="${k}" data-sem="${sem}">${esc(n)}<span>${g}</span></button>`).join('')}</div></div>` : ''}
+    ${others.length ? `<div class="sect"><label class="f">컴퓨터공학부 다른 트랙 과목 (전공선택)</label><div class="lib">
+      ${others.map(c => `<button data-act="addCourse" data-cid="${c}" data-sem="${sem}">${COURSES[c].name}<span>${COURSES[c].cr}학점</span></button>`).join('')}</div></div>` : ''}
+    <div class="sect"><label class="f">직접 입력</label><div class="row">
+      <input type="text" id="mNew" placeholder="과목명" style="flex:2">
+      <select id="mType" style="flex:1"><option>전공선택</option><option value="교양">교양</option><option>일반선택</option></select>
+      <button class="btn sm" data-act="addNew" data-sem="${sem}">추가</button></div></div>
+    <div class="sect"><label class="f">빈 칸으로 추가</label><div class="row">
+      ${['교양선택','전공선택','일반선택'].map(k => `<button class="btn ghost sm" data-act="addFiller" data-kind="${k}" data-sem="${sem}">${k} 3학점</button>`).join('')}</div></div>
+    <div class="row"><button class="btn ghost sm right" data-act="close">닫기</button></div>`);
+}
+function exModal(sem){
+  openModal(`<h3>${semLabel(sem)} 비교과 추가</h3><div class="meta">HSP에서 찾은 프로그램 이름을 적어 주세요.</div>
+    <div class="row"><input type="text" id="mEx" placeholder="예: 신입생 진로 캠프" style="flex:1"><button class="btn sm" data-act="saveEx" data-sem="${sem}">추가</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost sm right" data-act="close">닫기</button></div>`);
+}
+function confirmModal(text, key){
+  openModal(`<h3>로드맵을 새로 만들까요?</h3><p>${text}</p>
+    <div class="row"><button class="btn ghost sm" data-act="close">취소</button>
+    <button class="btn lime sm right" data-act="build" data-key="${key}">새로 만들기</button></div>`);
+}
+
+/* ===================== 이벤트 ===================== */
+function build(key){ st.rm = generate(key); save(); closeModal(); if(route() !== 'roadmap') location.hash = '#roadmap'; else render(); }
+function resetUnit(){ const u = unitById(st.profile.unit); st.profile.y1 = y1Default(u); st.analyzed = false; st.analysis = null; st.rm = null; }
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if(!el) return;
+  const a = el.dataset.act, sem = +el.dataset.sem, uid = +el.dataset.uid, p = st.profile;
+  switch(a){
+    case 'chip': {
+      const arr = p[el.dataset.group], v = el.dataset.val, k = arr.indexOf(v);
+      if(k > -1) arr.splice(k, 1); else arr.push(v);
+      ui.err = ''; save(); render(); break;
+    }
+    case 'demo': {
+      const u = unitById('cse');
+      st.profile = {name:'한성이', entry:2026, unit:'cse', cur:1, y1:y1Default(u), gyo:12,
+        interests:['웹사이트 만들기','UX/UI·시각디자인','해킹·보안'], hs:['정보','미술'], careers:['웹 개발자'],
+        mode: st.profile.mode || 'simple', detail:Object.assign({}, DETAIL_DEMO)};
+      st.analysis = null;
+      st.profile.y1[0].grade = 'A+'; st.profile.y1[1].grade = 'B+'; st.profile.y1[2].grade = 'now'; st.profile.y1[3].grade = 'now';
+      st.analyzed = false; st.rm = null; ui.err = ''; save(); render(); break;
+    }
+    case 'mode': p.mode = el.dataset.m; ui.err = ''; save(); render(); break;
+    case 'switchMode':
+      p.mode = el.dataset.m; ui.err = ''; save();
+      if(p.mode === 'detail' && !(st.analysis && st.analysis.mode === 'detail')){ location.hash = '#profile'; }
+      else if(p.mode === 'simple' && !p.interests.length && !p.careers.length){ location.hash = '#profile'; }
+      else render();
+      break;
+    case 'demoDetail': p.detail = Object.assign({}, DETAIL_DEMO); ui.err = ''; save(); render(); break;
+    case 'analyze': runAnalyze(); break;
+    case 'pick':
+      if(st.rm) confirmModal(`'${esc(findCand(el.dataset.key, +p.entry).name)}' 기준으로 다시 만들면 지금까지 수정한 로드맵 내용은 사라져요.`, el.dataset.key);
+      else build(el.dataset.key);
+      break;
+    case 'build': build(el.dataset.key); break;
+    case 'regen': confirmModal('처음 생성된 상태로 되돌려요. 직접 옮기거나 추가한 내용은 사라져요.', st.rm.key); break;
+    case 'item': itemModal(uid); break;
+    case 'add': addModal(sem); break;
+    case 'addBack': {
+      const k = el.dataset.k, n = st.rm.req[k] || st.rm.core[k];
+      st.rm.items[sem].push(mk({cid:k, name:n, cr:3, type: st.rm.core[k] ? '트랙' : (k.startsWith('Y') || COURSES[k] && COURSES[k].type === '전공기초' ? '전공기초' : '전공'), generic: !COURSES[k]}));
+      save(); closeModal(); render(); break;
+    }
+    case 'addCourse': { const c = el.dataset.cid; st.rm.items[sem].push(mk({cid:c, name:COURSES[c].name, cr:COURSES[c].cr, type:'전공선택'})); save(); closeModal(); render(); break; }
+    case 'addNew': {
+      const v = document.getElementById('mNew').value.trim(), t = document.getElementById('mType').value;
+      if(v){ st.rm.items[sem].push(mk({name:v, cr:3, type:t})); save(); } closeModal(); render(); break;
+    }
+    case 'addFiller': st.rm.items[sem].push(filler(el.dataset.kind)); save(); closeModal(); render(); break;
+    case 'saveName': {
+      const f = findItem(uid), v = document.getElementById('mName').value.trim();
+      if(f && v){ f.it.name = v; f.it.filler = false; f.it.generic = false; save(); } closeModal(); render(); break;
+    }
+    case 'moveItem': {
+      const f = findItem(uid), to = +document.getElementById('mSem').value;
+      if(f){ st.rm.items[f.i].splice(f.j, 1); f.it.moved = false; st.rm.items[to].push(f.it); save(); } closeModal(); render(); break;
+    }
+    case 'delItem': { const f = findItem(uid); if(f){ st.rm.items[f.i].splice(f.j, 1); save(); } closeModal(); render(); break; }
+    case 'ex': { const x = st.rm.extras[sem].find(e => e.uid === uid); if(x){ x.done = !x.done; save(); render(); } break; }
+    case 'delEx': st.rm.extras[sem] = st.rm.extras[sem].filter(e => e.uid !== uid); save(); render(); break;
+    case 'addEx': exModal(sem); setTimeout(() => { const i = document.getElementById('mEx'); i && i.focus(); }, 30); break;
+    case 'saveEx': {
+      const v = document.getElementById('mEx').value.trim();
+      if(v){ st.rm.extras[sem].push({uid: st.seq++, name: v, done: false}); save(); } closeModal(); render(); break;
+    }
+    case 'close': closeModal(); break;
+  }
+});
+document.addEventListener('input', e => {
+  const f = e.target.dataset.f; if(!f) return;
+  if(f === 'name'){ st.profile.name = e.target.value; save(); }
+  if(f === 'y1name'){ st.profile.y1[+e.target.dataset.i].name = e.target.value; save(); }
+  if(f === 'detail'){
+    const k = e.target.dataset.k; st.profile.detail[k] = e.target.value;
+    if(st.analysis && st.analysis.mode === 'detail') st.analysis.stale = true;
+    const c = document.querySelector(`[data-cnt="${k}"]`); if(c) c.textContent = e.target.value.length;
+    const t = document.getElementById('dlen'); if(t) t.textContent = detailLen(st.profile.detail);
+    save();
+  }
+});
+async function runAnalyze(){
+  const p = st.profile;
+  if(ui.busy) return;
+  if(p.mode === 'simple'){
+    if(!p.interests.length && !p.careers.length){ ui.err = '관심 분야나 희망 진로를 하나 이상 골라 주세요.'; location.hash = '#profile'; render(); return; }
+    st.analysis = {mode:'simple'};
+  } else {
+    if(detailLen(p.detail) < 30){ ui.err = '상세 분석은 전체 30자 이상 써야 해요. 한두 문장만 더 적어 주세요.'; location.hash = '#profile'; render(); return; }
+    ui.busy = true; ui.err = ''; render();
+    try{ st.analysis = await detailAnalyze(); } finally { ui.busy = false; }
+  }
+  st.analyzed = true; ui.err = ''; save();
+  if(route() === 'recommend') render(); else location.hash = '#recommend';
+}
+document.addEventListener('change', e => {
+  const f = e.target.dataset.f; if(!f || f === 'name' || f === 'y1name' || f === 'detail') return;
+  const p = st.profile;
+  if(f === 'cur') p.cur = +e.target.value;
+  else if(f === 'entry'){
+    p.entry = +e.target.value; if(p.entry === 2027) p.cur = 0;
+    const u0 = unitById(p.unit);
+    if(!avail(u0, p.entry)){
+      p.unit = u0.col === 'fp' ? (p.entry === 2027 ? 'fp_new' : 'fp_aisw') : ({cc_robot:'me', g_pol:'g_kor'}[p.unit] || 'cse');
+      resetUnit();
+    } else { st.analyzed = false; st.analysis = null; st.rm = null; }
+  }
+  else if(f === 'unit'){ p.unit = e.target.value; resetUnit(); }
+  else if(f === 'y1grade') p.y1[+e.target.dataset.i].grade = e.target.value;
+  else if(f === 'gyo') p.gyo = Math.max(0, Math.min(40, +e.target.value || 0));
+  save(); render();
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeModal();
+  const map = {mEx:'saveEx', mName:'saveName', mNew:'addNew'};
+  if(e.key === 'Enter' && map[e.target.id]){ const b = document.querySelector(`[data-act="${map[e.target.id]}"]`); b && b.click(); }
+});
+
+/* 드래그로 학기 이동 */
+let dragUid = null;
+document.addEventListener('dragstart', e => {
+  const it = e.target.closest && e.target.closest('.it[draggable="true"]');
+  if(!it) return; dragUid = +it.dataset.uid;
+  try{ e.dataTransfer.setData('text/plain', String(dragUid)); e.dataTransfer.effectAllowed = 'move'; }catch(err){}
+});
+document.addEventListener('dragover', e => {
+  const s = e.target.closest && e.target.closest('.sem[data-drop]'); if(!s || dragUid === null) return;
+  e.preventDefault(); document.querySelectorAll('.sem.over').forEach(x => x !== s && x.classList.remove('over')); s.classList.add('over');
+});
+document.addEventListener('dragleave', e => { const s = e.target.closest && e.target.closest('.sem.over'); if(s && !s.contains(e.relatedTarget)) s.classList.remove('over'); });
+document.addEventListener('drop', e => {
+  const s = e.target.closest && e.target.closest('.sem[data-drop]'); if(!s || dragUid === null) return;
+  e.preventDefault(); const f = findItem(dragUid), to = +s.dataset.sem;
+  if(f && f.i !== to){ st.rm.items[f.i].splice(f.j, 1); f.it.moved = false; st.rm.items[to].push(f.it); save(); }
+  dragUid = null; render();
+});
+document.addEventListener('dragend', () => { dragUid = null; document.querySelectorAll('.sem.over').forEach(x => x.classList.remove('over')); });
+
+window.addEventListener('hashchange', () => { closeModal(); render(); window.scrollTo(0, 0); });
+render();
+</script>
+</body>
+</html>
