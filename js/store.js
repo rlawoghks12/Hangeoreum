@@ -16,14 +16,20 @@ function fresh(){
     analysis:null, analyzed:false,
     roadmaps:[], repId:null, activeId:null,
     views:{}, imports:{}, uploads:[], log:[],
+    ui:{mode:'simple'},
   };
 }
 function load(){ try{ const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
 export let st = load() || fresh();
 if(!st || st.v !== 3) st = fresh();
+if(!st.ui) st.ui = {mode:'simple'};
+
+// 간편 모드(기본) / 상세 모드
+export const isSimple = () => st.ui.mode !== 'detail';
+export function setMode(m){ st.ui.mode = m; save(); }
 
 export function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
-export function resetAll(){ st = fresh(); save(); return st; }
+export function resetAll(){ const mode = st.ui && st.ui.mode; st = fresh(); if(mode) st.ui.mode = mode; save(); return st; }
 export const uid = () => 'u' + (st.seq++);
 export const now = () => Date.now();
 

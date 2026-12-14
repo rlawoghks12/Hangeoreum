@@ -178,7 +178,8 @@ export function combos(res, n = 3){
     const overlap = a.tags.filter(t => b.tags.includes(t)).length;
     out.push({a, b, score: a.fit * 0.6 + b.fit * 0.4 + (overlap ? 2 : 0) + (a.unit !== b.unit ? 1 : 0)});
   }
-  return out.sort((x, y) => y.score - x.score).slice(0, n);
+  const seen = new Set();
+  return out.sort((x, y) => y.score - x.score).filter(c => { const k = [c.a.key, c.b.key].sort().join('|'); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0, n);
 }
 
 export function keywordAnalyze(d){

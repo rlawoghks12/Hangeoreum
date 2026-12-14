@@ -1,6 +1,6 @@
 // 1순위 ① 진로로드맵 계획수립 보드
 // 1~4학년 8학기 × (교과목 · 비교과 · 학사제도 · 교외활동) + 졸업 후 5년
-import { st, save, active, rep, uid, touch, createRoadmap, cloneRoadmap, deleteRoadmap, logEvent } from '../store.js';
+import { st, save, active, rep, uid, touch, createRoadmap, cloneRoadmap, deleteRoadmap, logEvent, isSimple } from '../store.js';
 import { REQ, CATS, CAT_CLS, ROWS, catalogFor, courseById, EXTRAS, extraById, SYSTEMS, OUTSIDES } from '../data/catalog.js';
 import { keyName } from '../data/units.js';
 import { SEMS, termOf, semLabel, semYear, credits, points, courseItem, extraItem, freeItem, autoFill, statusFor } from '../planner.js';
@@ -8,7 +8,7 @@ import { stats } from '../metrics.js';
 import { esc, act, onChange, onInput, rerender, openModal, closeModal, toast, bar, pct, STATUS, GRADES } from '../ui.js';
 import { trackSelect } from './profile.js';
 
-const ui = {tab:'course', grp:'', cat:'', term:'', q:''};
+const ui = {tab:'course', grp:'', cat:'', term:'', q:'', year:null};
 const ROWCLS = {course:'c-base', extra:'r-extra', system:'r-system', outside:'r-outside'};
 const yr = () => +st.profile.entry;
 const cur = () => +st.profile.cur;
@@ -18,6 +18,7 @@ export function render(){
   const rm = active();
   if(!rm) return `<div class="card empty"><h2>로드맵이 아직 없어요</h2><p class="muted">내 정보에서 소속과 트랙을 정하면 초안을 만들어 드려요.</p><a class="btn lime" href="#profile">시작하기</a></div>`;
   const s = stats(rm, yr());
+  if(isSimple()) return simpleView(rm, s);
   return `
   <div class="pagehead"><h1>진로로드맵</h1><span class="phase">계획수립</span>
     <p>희망 진로와 1·2트랙에 맞춰 1~4학년 계획을 세우고, 졸업 후 5년 계획까지 적어 보세요.</p></div>
@@ -135,6 +136,78 @@ function itemHtml(x){
     <span class="t">${esc(x.name)}${meta ? `<small>${esc(meta)}${x.status === 'apply' ? ' · 신청' : x.status === 'fail' ? ' · 미이수' : ''}</small>` : ''}</span></div>`;
 }
 
+/* ---------- 간편 모드: 한 학년씩 보기 ---------- */
+function simpleView(rm, s){
+  const c = cur();
+  if(ui.year === null) ui.year = Math.min(3, c >> 1);
+  const xs = s.warns.filter(w => w.lv === 'x').length;
+  const line = (l, a, b, cls = '') => `<div class="gl"><span>${l}</span>${bar(a, b, cls)}<b>${a}<small>/${b}</small></b></div>`;
+  return `
+  <div class="card rmsimple">
+    <div class="row">
+      ${st.roadmaps.length > 1 ? `<select data-ch="rmPick" aria-label="로드맵 고르기" style="width:auto;font-weight:700">${st.roadmaps.map(r => `<option value="${r.id}" ${r.id === rm.id ? 'selected' : ''}>${r.id === st.repId ? '★ ' : ''}${esc(r.title)}</option>`).join('')}</select>`
+        : `<h1 style="margin:0;font-size:21px">${rm.id === st.repId ? '<span class="star">★</span> ' : ''}${esc(rm.title)}</h1>`}
+      <button class="btn ghost sm right" data-act="rmMenu">⋯ 로드맵 관리</button>
+    </div>
+    <p class="muted" style="margin:6px 0 10px"><span class="pill t1">1트랙</span> ${esc(keyName(rm.t1, yr()))} · <span class="pill t2">2트랙</span> ${esc(keyName(rm.t2, yr()))} · <a href="#recommend">트랙 다시 추천받기</a></p>
+    <div class="grid3">${line('졸업학점', s.total.plan, REQ.total)}${line('비교과 pt', s.pt.plan, REQ.pt, 'purple')}
+      <div class="gl"><span>확인할 것</span>${xs ? `<a href="#" data-act="rmWarns" class="w-x"><b>${xs}개 보기</b></a>` : '<b class="ok">없어요 ✓</b>'}</div></div>
+    <p class="muted" style="margin:6px 0 0">계획 기준 학점이에요. 이수 완료는 체크박스로 표시해요.</p>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+    <div class="semtabs yeartabs">${[0, 1, 2, 3].map(y => `<button class="${ui.year === y ? 'on' : ''} ${(c >> 1) === y ? 'cur' : ''}" data-act="rmYear" data-y="${y}">${y + 1}학년</button>`).join('')}
+      <button class="${ui.year === 4 ? 'on' : ''}" data-act="rmYear" data-y="4">졸업 후 5년</button></div>
+    <span class="muted right">항목을 끌어 옆 학기로 옮기거나, 눌러서 성적·메모를 입력해요.</span>
+  </div>
+  ${ui.year === 4 ? `<div class="card"><h2>졸업 후 5년 계획</h2><p class="desc">취업, 자격증, 대학원 등 졸업 후 하고 싶은 일을 해마다 한 줄씩 적어 보세요.</p>
+    <div class="a5s">${[0,1,2,3,4].map(k => `<div><label class="f" for="a5-${k}">졸업 ${k + 1}년차</label><textarea id="a5-${k}" data-in="a5" data-i="${k}" rows="2" placeholder="${['예: 웹 서비스 기업 입사','예: 클라우드 자격증 취득','예: 대학원 진학 준비','예: 이직·직무 전환 준비','예: 팀 리드로 성장'][k]}">${esc(rm.after5[k] || '')}</textarea></div>`).join('')}</div></div>`
+  : `<div class="grid2">${[ui.year * 2, ui.year * 2 + 1].map(i => semCard(rm, i, c)).join('')}</div>`}
+  <p class="muted" style="text-align:center">8학기를 한 표로 보고 드래그로 배치하려면 위쪽 <b>상세</b> 모드를 켜세요.</p>`;
+}
+function semCard(rm, i, c){
+  const sem = rm.sems[i], cr = credits(sem), pt = points(sem);
+  const part = (row, label, sub) => {
+    const items = sem.items.filter(x => x.row === row);
+    return `<div class="sp-l">${label}${sub ? `<span class="muted">${sub}</span>` : ''}</div>
+      <div class="cell scell" data-cell="${i}:${row}">${items.map(x => itemHtml(x)).join('')}
+        <button class="add2" data-act="cellAdd" data-sem="${i}" data-row="${row}">+ ${label} 추가</button></div>`;
+  };
+  return `<div class="card scard ${i === c ? 'cur' : i < c ? 'past' : ''}">
+    <div class="row"><h2 style="margin:0">${termOf(i)}학기</h2><span class="muted">${semYear(i, yr())}</span>
+      ${i === c ? '<span class="pill" style="background:var(--navy);color:#fff">지금</span>' : i < c ? '<span class="pill new">지난 학기</span>' : ''}
+      <button class="set right" data-act="semSet" data-sem="${i}" title="목표·상한 설정" aria-label="${semLabel(i)} 설정">⚙</button></div>
+    ${sem.goal ? `<p class="muted" style="margin:4px 0 0">📍 ${esc(sem.goal)}</p>` : ''}
+    ${part('course', '과목', `${cr}/${sem.cap}학점`)}
+    ${part('extra', '비교과', `${pt}/${sem.ptGoal}pt`)}
+    ${part('system', '학사제도', '')}
+    ${part('outside', '교외활동', '')}
+  </div>`;
+}
+act('rmYear', el => { ui.year = +el.dataset.y; rerender(); });
+onChange('rmPick', el => { st.activeId = el.value; save(); rerender(); });
+act('rmWarns', () => {
+  const s = stats(active(), yr());
+  openModal(`<h3>확인할 것</h3><ul class="warnlist">${s.warns.map(w => `<li class="w-${w.lv}">${esc(w.t)}</li>`).join('')}</ul>
+    <div class="row"><button class="btn ghost sm right" data-act="mClose">닫기</button></div>`);
+});
+act('rmMenu', () => {
+  const rm = active();
+  openModal(`<h3>로드맵 관리</h3><div class="meta">${esc(rm.title)}</div>
+    <div class="sect"><label class="f" for="mm-title">이름</label><input id="mm-title" type="text" data-in="rmMeta" data-k="title" value="${esc(rm.title)}"></div>
+    <div class="sect"><label class="f" for="mm-career">희망 진로</label><input id="mm-career" type="text" data-in="rmMeta" data-k="career" value="${esc(rm.career)}"></div>
+    <div class="sect grid2"><div><label class="f">1트랙</label>${trackSelectRm('t1', rm.t1, rm.t2)}</div><div><label class="f">2트랙</label>${trackSelectRm('t2', rm.t2, rm.t1)}</div></div>
+    <div class="sect"><label style="cursor:pointer"><input type="checkbox" data-ch="rmPublic" ${rm.public ? 'checked' : ''}> 선배·친구들에게 익명으로 공개</label></div>
+    <div class="mlist">
+      ${rm.id === st.repId ? '<span class="muted">★ 대표 로드맵이에요 (홈·리포트에 쓰여요)</span>' : '<button class="btn ghost sm" data-act="rmRep">★ 대표로 설정</button>'}
+      <button class="btn ghost sm" data-act="rmNew">+ 새 로드맵</button>
+      <button class="btn ghost sm" data-act="rmCopy">복제</button>
+      <button class="btn ghost sm" data-act="rmRefill">과목 자동 배치 다시 하기</button>
+      <button class="btn danger sm" data-act="rmDel">삭제</button>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn sm right" data-act="mCloseR">완료</button></div>`);
+});
+act('mCloseR', () => { closeModal(); rerender(); });
+
 /* ---------- 데이터 조작 ---------- */
 export function findItem(rm, uidv){
   for(let i = 0; i < SEMS; i++){ const j = rm.sems[i].items.findIndex(x => x.uid === uidv); if(j > -1) return {i, j, it:rm.sems[i].items[j]}; }
@@ -224,8 +297,8 @@ onChange('rmMeta', el => {
 });
 onChange('rmPublic', el => { const rm = active(); rm.public = el.checked; touch(rm); logEvent('roadmap_public', String(el.checked)); toast(el.checked ? '익명으로 공개했어요. 로드맵 탐색에 보여요.' : '공개를 껐어요.'); rerender(); });
 onInput('a5', el => { const rm = active(); rm.after5[+el.dataset.i] = el.value; touch(rm); });
-act('rmRep', () => { st.repId = active().id; save(); toast('대표 로드맵으로 설정했어요. 대시보드와 리포트에 쓰여요.', 'ok'); rerender(); });
-act('rmCopy', () => { const rm = cloneRoadmap(active(), {title: active().title + ' (복제)'}); toast(`'${rm.title}'을 만들었어요.`); rerender(); });
+act('rmRep', () => { st.repId = active().id; save(); closeModal(); toast('대표 로드맵으로 설정했어요. 대시보드와 리포트에 쓰여요.', 'ok'); rerender(); });
+act('rmCopy', () => { closeModal(); const rm = cloneRoadmap(active(), {title: active().title + ' (복제)'}); toast(`'${rm.title}'을 만들었어요.`); rerender(); });
 act('rmDel', () => openModal(`<h3>'${esc(active().title)}'을 삭제할까요?</h3><p class="muted">삭제하면 되돌릴 수 없어요.</p>
   <div class="row"><button class="btn ghost sm" data-act="mClose">취소</button><button class="btn danger sm right" data-act="rmDelGo">삭제</button></div>`));
 act('rmDelGo', () => { deleteRoadmap(active().id); closeModal(); toast('삭제했어요.'); if(!st.roadmaps.length) location.hash = '#profile'; rerender(); });

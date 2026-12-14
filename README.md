@@ -14,6 +14,12 @@
 | 2순위 | 간편 분석·상세 분석(AI)·흥미유형(RIASEC)·이수 성적 기반 학과·트랙 추천, 1·2트랙 조합 추천과 비교 | 전공·트랙 추천 |
 | 3순위 | 로드맵 데이터·사용 기록 분석, 추천 로드맵 업로드, 데이터 추출, 학사 일정 연동 계획 | 관리자 |
 
+## 간편 모드 / 상세 모드
+
+- **간편 모드(기본)**: 메뉴 4개(홈·내 로드맵·선배 로드맵·리포트), 3단계 시작하기(소속 → 관심사 3개 → 추천 1·2트랙 조합), 이번 학기 할 일 중심 홈, 한 학년씩 보는 로드맵
+- **상세 모드**: 위 표의 모든 기능 (8학기 전체 표, 드래그&드롭 카탈로그, 게이지 대시보드, 상세 추천, 관리자)
+- 오른쪽 위 `간편 | 상세` 버튼으로 언제든 바꿀 수 있고, 데이터는 두 모드가 함께 써요.
+
 ## 폴더 구성
 
 ```
@@ -28,7 +34,7 @@ js/ui.js                       공통 UI 도구
 js/data/units.js               한성대 단과대학·학부·학과·트랙 (2027 개편 반영)
 js/data/catalog.js             교과목·비교과·학사제도·교외활동·졸업요건 (⚠ 예시 데이터)
 js/data/samples.js             예시 성공 로드맵 (⚠ 시연용 가상 데이터)
-js/views/*.js                  화면별 코드 (home, roadmap, explore, report, recommend, admin, profile)
+js/views/*.js                  화면별 코드 (home, roadmap, explore, report, recommend, admin, profile, start=간편 시작하기)
 netlify/functions/analyze.mjs  상세 분석용 AI 서버 함수 (API 키를 숨겨 줌)
 netlify.toml                   Netlify 배포 설정
 ```

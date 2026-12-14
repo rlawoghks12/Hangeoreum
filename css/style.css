@@ -350,6 +350,86 @@ table.chg th{color:var(--sub);background:#f6f7fb}
 .toast.bad{background:var(--red)}
 .toast.ok{background:var(--green)}
 
+
+/* ===== 간편/상세 전환 ===== */
+.modesw{margin-left:auto;display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
+.modesw button{border:0;background:none;color:#cfd5f5;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px}
+.modesw button.on{background:var(--lime);color:var(--navy)}
+.brand .modesw + .me{margin-left:0}
+
+/* ===== 시작하기 마법사 ===== */
+.wiz{max-width:760px;margin:0 auto}
+.wiz .hero{text-align:center;padding:18px 10px 6px}
+.wiz .hero h1{margin:0 0 6px;font-size:28px;letter-spacing:-.6px}
+.wiz .hero p{margin:0;color:var(--sub)}
+.wdots{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 14px;flex-wrap:wrap}
+.wdots span{font-size:13px;font-weight:700;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.wdots span.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.wdots span.done{background:var(--lime2);color:var(--lime3);border-color:#d9ef8f}
+.wdots i{width:20px;height:2px;background:var(--line)}
+.wcard{padding:26px}
+.wcard h2{font-size:21px;margin-bottom:6px}
+.wform{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.wform .grid2{margin:6px 0}
+.wchips .chip{font-size:15px;padding:9px 16px}
+.wnav{margin-top:22px}
+.wcombo{display:flex;flex-direction:column;gap:10px}
+.wpick{text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;position:relative}
+.wpick:hover{border-color:var(--navy2);background:#f7f9ff}
+.wpick.best{border-color:var(--navy)}
+.wpick small{font-size:13px;color:var(--text)}
+.wpick small.muted{color:var(--sub)}
+.wpick .go{position:absolute;right:16px;bottom:14px;font-weight:900;color:var(--navy2);font-size:14px}
+.wpick .rank{background:var(--lime)}
+
+/* ===== 간편 홈 ===== */
+.hello h1{margin:4px 0 4px;font-size:24px;letter-spacing:-.5px}
+.hello p{margin:0 0 16px;color:var(--sub)}
+.nowc{display:flex;gap:18px;align-items:center}
+.ring{position:relative;width:132px;flex:none}
+.ring svg{width:132px;height:132px;display:block}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:26px;font-weight:900;color:var(--navy)}
+.ring span{font-size:11px;color:var(--sub)}
+.nowtxt{flex:1;min-width:0}
+.nowtxt p{margin:4px 0}
+.nowtxt input{margin-top:8px}
+.gl{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;font-size:13px;margin:9px 0}
+.gl b{font-size:15px;white-space:nowrap}
+.gl b small{font-size:12px;color:var(--sub);font-weight:500}
+.gl .ok{color:var(--green)}
+.todo.big li{font-size:15px;padding:10px 0}
+.todo.big li.dn{color:var(--sub);text-decoration:line-through}
+.todo input{width:18px;height:18px;accent-color:var(--green);flex:none;cursor:pointer}
+.kind{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:#eef0f6;color:var(--sub);white-space:nowrap}
+.k-course{background:#dbe4ff;color:#2b3fa8}.k-extra{background:#efe5ff;color:#6a2bd0}.k-system{background:#ffe8d6;color:#a8470a}.k-outside{background:#d6f5ec;color:#0b6b53}
+.quick{justify-content:center;margin-top:6px}
+
+/* ===== 간편 로드맵 ===== */
+.rmsimple .star{color:#f0b400}
+.yeartabs button{font-size:14px;padding:7px 14px}
+.scard{display:flex;flex-direction:column;gap:2px}
+.scard.cur{border:2px solid var(--navy2)}
+.scard.past{background:#fbfcfd}
+.scard .set{border:0;background:none;font-size:16px;color:var(--sub)}
+.sp-l{display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:var(--navy);margin:12px 0 4px}
+.sp-l .muted{font-weight:500}
+.scell{min-height:0;padding:0;border-radius:10px}
+.scell .bi{font-size:13px;padding:6px 8px}
+.scell.over{padding:4px}
+.add2{border:1px dashed #cfd3e3;background:transparent;border-radius:8px;font-size:12px;color:var(--sub);padding:5px;text-align:left}
+.add2:hover{border-color:var(--navy2);color:var(--navy)}
+.a5s{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.mlist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:820px){
+  .nowc{flex-direction:column;text-align:center}
+  .a5s{grid-template-columns:1fr}
+  .modesw button{padding:4px 9px}
+  .brand .team{display:none}
+  .brand .logo{font-size:20px}
+  .wcard{padding:18px}
+}
+
 /* ===== 반응형 ===== */
 @media (max-width:1080px){
   .boardwrap{grid-template-columns:1fr}

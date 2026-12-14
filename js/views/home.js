@@ -1,5 +1,5 @@
 // 1순위 ③ 학기 중 모니터링 대시보드 (계획실행)
-import { st, save, rep, touch, publicList, logEvent } from '../store.js';
+import { st, save, rep, touch, publicList, logEvent, isSimple } from '../store.js';
 import { REQ, CAT_CLS, isMajor, isGyo, courseById, countsFor } from '../data/catalog.js';
 import { keyName, findCand } from '../data/units.js';
 import { SEMS, termOf, semLabel, semYear, credits, points, statusFor } from '../planner.js';
@@ -12,6 +12,11 @@ let sel = null;   // 보고 있는 학기
 const yr = () => +st.profile.entry;
 
 export function render(){
+  if(isSimple()) return simple();
+  return detail();
+}
+
+function detail(){
   const rm = rep(), p = st.profile, cur = +p.cur;
   if(sel === null || sel >= SEMS) sel = cur;
   const s = stats(rm, yr()), r = rates(s), sem = rm.sems[sel];
@@ -106,7 +111,7 @@ function mentorCard(rm, m, i){
 
 /* ---------- 액션 ---------- */
 act('dSel', el => { sel = +el.dataset.sem; rerender(); });
-onInput('dGoal', el => { const rm = rep(); rm.sems[sel].goal = el.value; touch(rm); });
+onInput('dGoal', el => { const rm = rep(), i = isSimple() || sel === null ? +st.profile.cur : sel; rm.sems[i].goal = el.value; touch(rm); });
 const ORDER = ['plan', 'apply', 'done', 'fail'];
 act('dCycle', el => {
   const rm = rep(), f = findItem(rm, el.dataset.uid); if(!f) return;
@@ -119,3 +124,48 @@ act('dDone', el => {
   toast(`'${f.it.name}' 이수 완료!`, 'ok'); rerender();
 });
 act('dMentor', el => { openLater(el.dataset.id); });
+
+/* ---------- 간편 모드 홈: 이번 학기 할 일 중심 ---------- */
+function ring(v, label){
+  const r = 52, c = 2 * Math.PI * r;
+  return `<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--track)" stroke-width="12"/>
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--navy2)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v / 100)}" transform="rotate(-90 60 60)"/></svg>
+    <div><b>${v}%</b><span>${label}</span></div></div>`;
+}
+function simple(){
+  const rm = rep(), p = st.profile, cur = +p.cur, s = stats(rm, yr()), sem = rm.sems[cur], ss = s.sems[cur];
+  const items = sem.items, done = items.filter(x => x.status === 'done').length;
+  const list = items;  // 체크해도 순서가 바뀌지 않게 (잘못 누르는 것 방지)
+  const next = cur + 1 < SEMS ? rm.sems[cur + 1].items.filter(x => x.row === 'course').map(x => x.name) : [];
+  const line = (l, a, b, cls = '') => `<div class="gl"><span>${l}</span>${bar(a, b, cls)}<b>${a}<small>/${b}</small></b></div>`;
+  return `
+  <div class="hello"><h1>${p.name ? esc(p.name) + '님, ' : ''}${semLabel(cur)}도 한 걸음씩 가 볼까요?</h1>
+    <p>★ ${esc(rm.title)} · 1트랙 ${esc(keyName(rm.t1, yr()))} · 2트랙 ${esc(keyName(rm.t2, yr()))}</p></div>
+  <div class="grid2">
+    <div class="card nowc">
+      ${ring(pct(done, items.length), '이번 학기 완료')}
+      <div class="nowtxt"><h2>${semLabel(cur)} <span class="muted">${semYear(cur, yr())}</span></h2>
+        <p>할 일 ${items.length}개 중 <b>${done}개</b>를 끝냈어요.</p>
+        <p class="muted">신청 ${ss.cr}/${sem.cap}학점 · 비교과 ${ss.ptDone}/${sem.ptGoal}pt</p>
+        <input type="text" data-in="dGoal" value="${esc(sem.goal)}" placeholder="📍 이번 학기 목표를 한 줄로 적어 보세요" aria-label="이번 학기 목표"></div>
+    </div>
+    <div class="card"><h2>졸업까지</h2><p class="desc">이수 완료 기준이에요.</p>
+      ${line('졸업학점', s.total.done, REQ.total)}${line('1트랙', s.t1.done, REQ.track)}${line('2트랙', s.t2.done, REQ.track)}${line('비교과 pt', s.pt.done, REQ.pt, 'purple')}
+      ${s.warns.filter(w => w.lv === 'x').length ? `<p class="cnote" style="margin-top:8px">계획에서 확인할 것이 ${s.warns.filter(w => w.lv === 'x').length}개 있어요. <a href="#roadmap">로드맵에서 보기</a></p>` : ''}</div>
+  </div>
+  <div class="card"><div class="row"><h2 style="margin:0">✅ 이번 학기 할 일</h2><span class="muted">끝낸 항목을 체크하세요</span><a class="btn ghost sm right" href="#roadmap">+ 추가 · 수정</a></div>
+    ${list.length ? `<ul class="todo big">${list.map(x => `<li class="${x.status === 'done' ? 'dn' : ''}"><input type="checkbox" data-act="hToggle" data-uid="${x.uid}" ${x.status === 'done' ? 'checked' : ''} aria-label="${esc(x.name)} 완료">
+      <span class="kind k-${x.row}">${{course:'과목', extra:'비교과', system:'학사제도', outside:'교외'}[x.row]}</span> ${esc(x.name)}
+      <span class="muted right">${x.row === 'course' ? x.cr + '학점' : x.row === 'extra' ? x.pt + 'pt' : ''}</span></li>`).join('')}</ul>`
+      : '<p class="muted">이번 학기 계획이 비어 있어요. <a href="#roadmap">로드맵에서 추가</a>해 보세요.</p>'}
+  </div>
+  ${next.length ? `<div class="card"><h2>다음 학기 미리보기 <span class="muted">${semLabel(cur + 1)}</span></h2><div class="tags">${next.map(n => `<span>${esc(n)}</span>`).join('')}</div></div>` : ''}
+  <div class="row quick"><a class="btn" href="#roadmap">🗺️ 내 로드맵 열기</a><a class="btn ghost" href="#explore">👥 선배 로드맵 둘러보기</a><a class="btn ghost" href="#report">📄 상담용 리포트 만들기</a></div>`;
+}
+act('hToggle', el => {
+  const rm = rep(), f = findItem(rm, el.dataset.uid); if(!f) return;
+  f.it.status = el.checked ? 'done' : (statusFor(f.i, +st.profile.cur) === 'done' ? 'apply' : statusFor(f.i, +st.profile.cur));
+  touch(rm); logEvent('item_status', f.it.status);
+  if(el.checked) toast(`'${f.it.name}' 완료! 🎉`, 'ok');
+  rerender();
+});
