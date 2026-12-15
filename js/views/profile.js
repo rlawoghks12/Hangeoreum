@@ -1,5 +1,5 @@
 // 내 정보 · 처음 시작 화면
-import { st, save, createRoadmap, resetAll, logEvent } from '../store.js';
+import { st, save, createRoadmap, resetAll, logEvent, syncStatus } from '../store.js';
 import { COL, COL_ORDER, UNITS, CHANGES as CHG, CAR_FLAT, unitById, uname, tname, avail, renamed, selectableGroups, keyName } from '../data/units.js';
 import { semLabel, SEMS } from '../planner.js';
 import { esc, act, onChange, onInput, rerender, toast, openModal, closeModal } from '../ui.js';
@@ -85,7 +85,7 @@ export function render(){
 onChange('pf', el => {
   const p = st.profile, k = el.dataset.k, v = el.value;
   if(k === 'entry'){ p.entry = +v; if(!avail(unitById(p.unit), p.entry)) p.unit = 'cse'; }
-  else if(k === 'cur') p.cur = +v;
+  else if(k === 'cur'){ syncStatus(p.cur, +v); p.cur = +v; }
   else if(k === 'unit'){ p.unit = v; st.analyzed = false; st.analysis = null; }
   else if(k === 't1' || k === 't2') p[k] = v || null;
   save(); rerender();

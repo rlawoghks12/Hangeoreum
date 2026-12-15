@@ -302,9 +302,14 @@ act('rmCopy', () => { closeModal(); const rm = cloneRoadmap(active(), {title: ac
 act('rmDel', () => openModal(`<h3>'${esc(active().title)}'을 삭제할까요?</h3><p class="muted">삭제하면 되돌릴 수 없어요.</p>
   <div class="row"><button class="btn ghost sm" data-act="mClose">취소</button><button class="btn danger sm right" data-act="rmDelGo">삭제</button></div>`));
 act('rmDelGo', () => { deleteRoadmap(active().id); closeModal(); toast('삭제했어요.'); if(!st.roadmaps.length) location.hash = '#profile'; rerender(); });
-act('rmRefill', () => openModal(`<h3>자동 배치를 다시 할까요?</h3><p class="muted">지금 1·2트랙 기준으로 교과·비교과를 새로 배치해요. 직접 넣은 항목과 이수 체크는 사라지고, 졸업 후 5년 계획은 그대로 남아요.</p>
+act('rmRefill', () => openModal(`<h3>자동 배치를 다시 할까요?</h3><p class="muted">지금 1·2트랙 기준으로 교과·비교과를 새로 배치해요. 직접 넣은 항목과 이수 체크는 사라지고, 학기 목표·수강 상한과 졸업 후 5년 계획은 그대로 남아요.</p>
   <div class="row"><button class="btn ghost sm" data-act="mClose">취소</button><button class="btn lime sm right" data-act="rmRefillGo">다시 배치</button></div>`));
-act('rmRefillGo', () => { const rm = active(); rm.sems = autoFill({t1:rm.t1, t2:rm.t2, yr:yr(), cur:cur(), uid}); touch(rm); closeModal(); toast('새로 배치했어요.', 'ok'); rerender(); });
+act('rmRefillGo', () => {
+  const rm = active(), old = rm.sems;
+  rm.sems = autoFill({t1:rm.t1, t2:rm.t2, yr:yr(), cur:cur(), uid});
+  rm.sems.forEach((s, i) => { if(old[i]) Object.assign(s, {goal:old[i].goal, cap:old[i].cap, ptGoal:old[i].ptGoal}); });   // 학기 설정은 남겨요
+  touch(rm); closeModal(); toast('새로 배치했어요.', 'ok'); rerender();
+});
 
 act('rmNew', () => {
   const p = st.profile;
@@ -329,7 +334,7 @@ act('toggleDone', (el, e) => {
   e.stopPropagation();
   const rm = active(), f = findItem(rm, el.dataset.uid); if(!f) return;
   if(el.checked){ f.it.status = 'done'; if(f.it.row === 'course' && !f.it.grade) toast('이수 완료! 항목을 눌러 성적도 입력해 보세요.'); }
-  else f.it.status = statusFor(f.i, cur()) === 'done' ? 'apply' : statusFor(f.i, cur());
+  else f.it.status = statusFor(f.i, cur()) === 'done' ? 'fail' : statusFor(f.i, cur());
   touch(rm); logEvent('item_status', f.it.status); rerender();
 });
 

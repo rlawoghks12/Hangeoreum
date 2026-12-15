@@ -1,6 +1,6 @@
 // 간편 모드: 3단계로 시작하기 (소속 → 관심사 → 추천 1·2트랙 조합 → 로드맵 생성)
 // 로드맵이 이미 있으면 "트랙 다시 추천받기"로 쓰여요 (2단계부터).
-import { st, save, createRoadmap, logEvent } from '../store.js';
+import { st, save, createRoadmap, logEvent, syncStatus } from '../store.js';
 import { COL, COL_ORDER, UNITS, CAR_FLAT, unitById, uname, avail, keyName, candUnitLabel } from '../data/units.js';
 import { semLabel, SEMS } from '../planner.js';
 import { analyze, combos } from '../analysis.js';
@@ -85,7 +85,7 @@ function step3(){
 onChange('w1', el => {
   const p = st.profile, k = el.dataset.k;
   if(k === 'entry'){ p.entry = +el.value; if(!avail(unitById(p.unit), p.entry)) p.unit = 'cse'; }
-  else if(k === 'cur') p.cur = +el.value;
+  else if(k === 'cur'){ syncStatus(p.cur, +el.value); p.cur = +el.value; }
   else if(k === 'unit'){ p.unit = el.value; p.t1 = null; p.t2 = null; }
   save(); rerender();
 });

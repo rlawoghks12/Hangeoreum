@@ -30,7 +30,7 @@ function validate(b) {
   if (Object.values(detail).join('').replace(/\s/g, '').length < 30) return null;
   return {
     tags, cands, detail,
-    student: { unit: str(s.unit, LIMIT.text), entry: String(s.entry).slice(0, 4), sem: str(s.sem, 20), grades: str(s.grades, 300) },
+    student: { unit: str(s.unit, LIMIT.text), entry: String(s.entry ?? '').slice(0, 4), sem: str(s.sem, 20), grades: str(s.grades, 300) },
   };
 }
 

@@ -164,7 +164,7 @@ function simple(){
 }
 act('hToggle', el => {
   const rm = rep(), f = findItem(rm, el.dataset.uid); if(!f) return;
-  f.it.status = el.checked ? 'done' : (statusFor(f.i, +st.profile.cur) === 'done' ? 'apply' : statusFor(f.i, +st.profile.cur));
+  f.it.status = el.checked ? 'done' : (statusFor(f.i, +st.profile.cur) === 'done' ? 'fail' : statusFor(f.i, +st.profile.cur));
   touch(rm); logEvent('item_status', f.it.status);
   if(el.checked) toast(`'${f.it.name}' 완료! 🎉`, 'ok');
   rerender();

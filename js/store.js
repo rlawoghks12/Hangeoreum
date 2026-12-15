@@ -89,16 +89,32 @@ export function deleteRoadmap(id){
 }
 export function touch(rm){ if(rm) rm.updated = now(); save(); }
 
+/* ----- 현재 학기가 바뀌면 자동으로 정해진 상태(지난 학기=이수, 이번 학기=신청, 앞으로=계획)를 따라 바꿔요 -----
+   학생이 직접 바꾼 상태(이번 학기에 이수 체크, 미이수 등)나 성적을 넣은 항목은 그대로 둬요. */
+export function syncStatus(from, to){
+  from = +from; to = +to;
+  if(from === to) return;
+  st.roadmaps.forEach(rm => {
+    rm.sems.forEach((sem, i) => sem.items.forEach(x => {
+      if(x.grade) return;
+      if(x.status === statusFor(i, from)) x.status = statusFor(i, to);
+    }));
+    rm.updated = now();
+  });
+}
+
 /* ----- 공유 · 추천 로드맵 ----- */
-let samples = null;
+// 예시 로드맵은 학번(2026/2027)에 따라 트랙 이름·과목이 달라서 학번별로 따로 만들어 둬요.
+const samples = {};
 export function publicList(){
-  if(!samples) samples = buildSamples(+st.profile.entry);
+  const yr = +st.profile.entry;
+  if(!samples[yr]) samples[yr] = buildSamples(yr);
   const mine = st.roadmaps.filter(r => r.public).map(r => ({
     id:'me-' + r.id, mine:true, type:'재학생', career:r.career || '진로 미정', org:'익명 공개 · 나의 로드맵',
     keywords:[], gpa:null, views:0, imports:0, roadmap:r,
   }));
   const ups = st.uploads.map(u => Object.assign({uploaded:true}, u));
-  return [...ups, ...samples, ...mine].map(e => Object.assign({}, e, {
+  return [...ups, ...samples[yr], ...mine].map(e => Object.assign({}, e, {
     views:(e.views || 0) + (st.views[e.id] || 0),
     imports:(e.imports || 0) + (st.imports[e.id] || 0),
   }));
