@@ -12,7 +12,7 @@ let pending = null;
 export const openLater = id => { pending = id; };
 const yr = () => +st.profile.entry;
 const TABS = [['all','전체'],['career','희망진로'],['t1','1트랙'],['t2','2트랙'],['rec','전공추천형'],['alum','졸업동문'],['stud','재학생']];
-const ICON = {'졸업동문':'🎓', '재학생':'🙂', '전공추천형':'⭐'};
+const ICON = {'졸업동문':'졸', '재학생':'재', '전공추천형':'추'};
 
 function mine(){ const r = rep(), p = st.profile; return {career:(r && r.career) || p.career || '', t1:(r && r.t1) || p.t1, t2:(r && r.t2) || p.t2}; }
 function filtered(){
@@ -40,14 +40,17 @@ export function render(){
   <div class="pagehead"><h1>로드맵 탐색</h1><span class="phase">계획공유</span>
     <p>졸업 동문·선배의 성공 로드맵과 센터 추천 로드맵을 보고, 마음에 들면 내 로드맵으로 가져와 고쳐 쓰세요.</p></div>
   <div class="card">
-    <div class="xhead"><h2 style="margin:0">👥 성공 로드맵 · 진로 멘토 리스트</h2>
+    <div class="xhead"><h2 style="margin:0">성공 로드맵 · 진로 멘토 리스트</h2>
       <div class="xsearch right"><input type="search" data-in="xQ" value="${esc(ui.q)}" placeholder="키워드, 전공, 희망진로, 취업처 등" aria-label="로드맵 검색"></div></div>
     <div class="xtabs" role="tablist">${TABS.map(([k, l]) => `<button class="${ui.tab === k ? 'on' : ''}" data-act="xTab" data-k="${k}" role="tab">${l}</button>`).join('')}
       <select data-ch="xSort" style="width:auto;margin-left:auto;align-self:center" aria-label="정렬"><option value="views" ${ui.sort === 'views' ? 'selected' : ''}>조회수순</option><option value="imports" ${ui.sort === 'imports' ? 'selected' : ''}>가져오기순</option></select></div>
     ${tabHint ? `<p class="muted">${esc(tabHint)}</p>` : ''}
-    <div class="xhd"><span></span><span>유형</span><span>진로</span><span class="hide">소속·이력</span><span>1트랙</span><span class="hide2">2트랙</span><span class="hide">조회·가져오기</span></div>
-    <div class="xlist">${list.length ? list.map(row).join('') : '<p class="muted" style="padding:20px;text-align:center">조건에 맞는 로드맵이 없어요.</p>'}</div>
-    <p class="muted" style="margin-top:10px"><span class="pill sample">예시 데이터</span> 목록의 동문·재학생 로드맵은 시연용 가상 데이터예요. 실제 서비스에서는 관리자가 올린 로드맵과 학생들이 공개한 로드맵이 보여요.</p>
+    ${list.length ? `<div class="xhd" aria-hidden="true"><span></span><span>유형</span><span>진로</span><span class="hide">소속·이력</span><span>1트랙</span><span class="hide2">2트랙</span><span class="hide">조회·가져오기</span></div>` : ''}
+    <div class="xlist">${list.length ? list.map(row).join('')
+      : publicList().length ? '<p class="muted" style="padding:20px;text-align:center">조건에 맞는 로드맵이 없어요.</p>'
+      : `<div class="empty" style="margin-top:6px"><h2>아직 공유된 로드맵이 없어요</h2>
+          <p>학생성공·전공설계센터가 올린 추천·우수 졸업생 로드맵과, 학생들이 익명으로 공개한 로드맵이 여기에 모여요.</p>
+          <div class="row"><a class="btn sm" href="#roadmap">내 로드맵 공개하기</a><a class="btn ghost sm" href="#admin">관리자: 추천 로드맵 올리기</a></div></div>`}</div>
   </div>
   <div class="card"><h2>내 로드맵 공개 관리</h2><p class="desc">공개하면 이름 없이 진로·트랙·계획만 다른 학생에게 보여요. 프로토타입에서는 이 브라우저 안에서만 공유돼요.</p>
     ${st.roadmaps.length ? st.roadmaps.map(r => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)">
@@ -57,7 +60,7 @@ export function render(){
 }
 function row(e){
   const r = e.roadmap, cls = e.type === '졸업동문' ? 'alum' : e.type === '전공추천형' ? 'rec' : '';
-  return `<div class="xrow"><div class="av ${cls}" aria-hidden="true">${e.mine ? '🙋' : ICON[e.type]}</div>
+  return `<div class="xrow"><div class="av ${cls}" aria-hidden="true">${e.mine ? '나' : ICON[e.type] || '·'}</div>
     <a href="#" class="ty" data-act="xOpen" data-id="${e.id}">${e.mine ? '나 (공개 중)' : e.type}${e.uploaded ? ' <span class="pill new">추천</span>' : ''}</a>
     <div class="car">${esc(e.career)}</div><div class="org">${esc(e.org)}</div>
     <div class="tk"><span class="pill t1">1트랙</span><span>${esc(keyName(r.t1, yr()))}</span></div>

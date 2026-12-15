@@ -3,6 +3,7 @@
 import { st, save, createRoadmap, logEvent, syncStatus } from '../store.js';
 import { COL, COL_ORDER, UNITS, CAR_FLAT, unitById, uname, avail, keyName, candUnitLabel } from '../data/units.js';
 import { semLabel, SEMS } from '../planner.js';
+import { hasCourses } from '../data/catalog.js';
 import { analyze, combos } from '../analysis.js';
 import { esc, act, onChange, onInput, rerender, toast } from '../ui.js';
 import { trackSelect } from './profile.js';
@@ -25,7 +26,7 @@ export function render(){
   const again = st.roadmaps.length > 0;
   return `<section class="wiz">
     ${again ? `<div class="pagehead"><h1>트랙 다시 추천받기</h1><p>관심사를 고르면 잘 맞는 1·2트랙 조합을 추천하고, 새 로드맵으로 만들어 드려요. 지금 로드맵은 그대로 남아요.</p></div>`
-      : `<div class="hero"><h1>한 걸음씩, 졸업 후 5년까지</h1><p>3가지만 알려 주면 1~4학년 로드맵 초안을 바로 만들어 드려요. 약 1분 걸려요.</p></div>`}
+      : `<div class="hero"><h1>한 걸음씩,<br><em>졸업 후 5년</em>까지</h1><p>3가지만 알려 주면 나에게 맞는 1·2트랙 조합을 추천하고, 1~4학년 로드맵을 만들어 드려요. 약 1분 걸려요.</p></div>`}
     ${dots()}
     <div class="card wcard">${step === 1 ? step1() : step === 2 ? step2() : step3()}</div>
     ${!again && step === 1 ? '<p class="muted" style="text-align:center">모든 항목을 직접 정하고 싶다면 위쪽 <b>상세</b> 모드에서 시작할 수 있어요.</p>' : ''}
@@ -109,6 +110,7 @@ act('wStart', el => {
   const rm = createRoadmap({career:p.career, t1:a, t2:b});
   if(again) st.repId = rm.id;
   save(); logEvent('onboard', again ? 'again' : 'wizard');
-  toast(again ? `새 로드맵을 만들어 대표로 정했어요. 이전 로드맵도 남아 있어요.` : `${a ? keyName(a, yr()) : '트랙 미정'} 로드맵을 만들었어요!`, 'ok');
+  const empty = a && !hasCourses(a) ? ' 교과목 데이터가 아직 없어 빈 칸에서 시작해요.' : '';
+  toast((again ? `새 로드맵을 만들어 대표로 정했어요.` : `${a ? keyName(a, yr()) : '트랙 미정'} 로드맵을 만들었어요!`) + empty, 'ok');
   if(location.hash === '#home') rerender(); else location.hash = '#home';
 });

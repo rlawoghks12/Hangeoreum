@@ -2,7 +2,7 @@
 // 배포 단계에서 load/save/publicList/publish 부분만 DB(예: Supabase) 호출로 바꾸면
 // 화면 코드는 그대로 쓸 수 있도록 여기 한곳에 모아 뒀어요. (Issue #3)
 import { autoFill, emptySem, SEMS, statusFor } from './planner.js';
-import { buildSamples } from './data/samples.js';
+import { emptyData } from './data/catalog.js';
 import { keyName } from './data/units.js';
 
 const KEY = 'hangeoreum-v3';
@@ -16,20 +16,50 @@ function fresh(){
     analysis:null, analyzed:false,
     roadmaps:[], repId:null, activeId:null,
     views:{}, imports:{}, uploads:[], log:[],
-    ui:{mode:'simple'},
+    data:emptyData(),   // 관리자가 넣는 교과목·비교과·졸업요건·학사 일정 (예시 데이터 없음)
+    ui:{mode:'simple', theme:'system'},
   };
 }
 function load(){ try{ const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
-export let st = load() || fresh();
-if(!st || st.v !== 3) st = fresh();
-if(!st.ui) st.ui = {mode:'simple'};
+// 저장된 데이터를 지금 구조에 맞춰요 (빠진 칸 채우기)
+function normalize(s){
+  if(!s || s.v !== 3 || !s.profile) return fresh();
+  const f = fresh();
+  for(const k of Object.keys(f)) if(s[k] === undefined) s[k] = f[k];
+  if(!s.data || typeof s.data !== 'object') s.data = emptyData();
+  for(const k of Object.keys(f.data)) if(!s.data[k]) s.data[k] = f.data[k];
+  if(!s.ui) s.ui = {};
+  if(!s.ui.mode) s.ui.mode = 'simple';
+  if(!s.ui.theme) s.ui.theme = 'system';
+  s.roadmaps.forEach(r => { if(!r.after5) r.after5 = ['', '', '', '', '']; });
+  return s;
+}
+export let st = normalize(load());
 
 // 간편 모드(기본) / 상세 모드
 export const isSimple = () => st.ui.mode !== 'detail';
 export function setMode(m){ st.ui.mode = m; save(); }
 
 export function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
-export function resetAll(){ const mode = st.ui && st.ui.mode; st = fresh(); if(mode) st.ui.mode = mode; save(); return st; }
+// 학생 데이터만 지우고, 관리자가 넣은 데이터(교과목·비교과·졸업요건·일정)와 화면 설정은 남겨요.
+export function resetAll(){ const keep = {data:st.data, ui:st.ui}; st = Object.assign(fresh(), keep); save(); return st; }
+
+/* ----- 백업 · 복원 ----- */
+export function backupText(){ return JSON.stringify({app:'hangeoreum', kind:'backup', exported:new Date().toISOString(), state:st}, null, 2); }
+export function roadmapText(rm){ return JSON.stringify({app:'hangeoreum', kind:'roadmap', exported:new Date().toISOString(), entry:+st.profile.entry, roadmap:rm}, null, 2); }
+// 붙여 넣거나 고른 파일을 읽어요: 전체 백업이면 바꿔치기, 로드맵 하나면 새 로드맵으로 추가
+export function restoreFrom(text){
+  let d; try{ d = JSON.parse(text); }catch(e){ return {ok:false, msg:'JSON 형식이 아니에요. 한걸음에서 내보낸 파일인지 확인해 주세요.'}; }
+  if(!d || d.app !== 'hangeoreum') return {ok:false, msg:'한걸음에서 내보낸 파일이 아니에요.'};
+  if(d.kind === 'backup' && d.state && d.state.v === 3 && d.state.profile){
+    st = normalize(d.state); save(); return {ok:true, kind:'backup', msg:'백업을 불러왔어요.'};
+  }
+  if(d.kind === 'roadmap' && d.roadmap && Array.isArray(d.roadmap.sems) && d.roadmap.sems.length === SEMS){
+    const rm = cloneRoadmap(d.roadmap, {keepStatus:true, title:`${d.roadmap.title || '로드맵'} (가져옴)`});
+    return {ok:true, kind:'roadmap', msg:`'${rm.title}'을 추가했어요.`, rm};
+  }
+  return {ok:false, msg:'백업 파일이나 로드맵 파일의 내용이 올바르지 않아요.'};
+}
 export const uid = () => 'u' + (st.seq++);
 export const now = () => Date.now();
 
@@ -104,17 +134,14 @@ export function syncStatus(from, to){
 }
 
 /* ----- 공유 · 추천 로드맵 ----- */
-// 예시 로드맵은 학번(2026/2027)에 따라 트랙 이름·과목이 달라서 학번별로 따로 만들어 둬요.
-const samples = {};
+// 공유 로드맵 목록: 관리자가 올린 추천 로드맵 + 학생이 익명 공개한 로드맵 (예시 데이터 없음)
 export function publicList(){
-  const yr = +st.profile.entry;
-  if(!samples[yr]) samples[yr] = buildSamples(yr);
   const mine = st.roadmaps.filter(r => r.public).map(r => ({
     id:'me-' + r.id, mine:true, type:'재학생', career:r.career || '진로 미정', org:'익명 공개 · 나의 로드맵',
     keywords:[], gpa:null, views:0, imports:0, roadmap:r,
   }));
   const ups = st.uploads.map(u => Object.assign({uploaded:true}, u));
-  return [...ups, ...samples[yr], ...mine].map(e => Object.assign({}, e, {
+  return [...ups, ...mine].map(e => Object.assign({}, e, {
     views:(e.views || 0) + (st.views[e.id] || 0),
     imports:(e.imports || 0) + (st.imports[e.id] || 0),
   }));
@@ -140,3 +167,4 @@ export function uploadRecommended(rm, {type, career, org}){
 }
 export function removeUpload(id){ st.uploads = st.uploads.filter(u => u.id !== id); save(); }
 export const exportData = () => JSON.stringify(st, null, 2);
+export function setTheme(t){ st.ui.theme = t; save(); }

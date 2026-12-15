@@ -1,5 +1,5 @@
 // 내 정보 · 처음 시작 화면
-import { st, save, createRoadmap, resetAll, logEvent, syncStatus } from '../store.js';
+import { st, save, createRoadmap, resetAll, logEvent, syncStatus, backupText, restoreFrom, roadmapText, rep } from '../store.js';
 import { COL, COL_ORDER, UNITS, CHANGES as CHG, CAR_FLAT, unitById, uname, tname, avail, renamed, selectableGroups, keyName } from '../data/units.js';
 import { semLabel, SEMS } from '../planner.js';
 import { esc, act, onChange, onInput, rerender, toast, openModal, closeModal } from '../ui.js';
@@ -40,9 +40,9 @@ export function render(){
     <h1>한 걸음씩, 졸업 후 5년까지 내 진로를 설계해요</h1>
     <p>소속과 희망 진로, 1·2트랙만 정하면 1~4학년 교과·비교과 로드맵 초안을 바로 만들어 드려요.</p>
     <div class="steps3">
-      <div><b>① 계획수립</b>학기별 교과·비교과·학사제도·교외활동을 드래그로 배치</div>
-      <div><b>② 계획실행</b>학기 중 이수 여부·학점·포인트를 체크하며 달성률 확인</div>
-      <div><b>③ 공유·결과확인</b>성공 로드맵 가져오기, 상담용 리포트·포트폴리오 추출</div>
+      <div><b>계획수립</b>학기별 교과·비교과·학사제도·교외활동을 드래그로 배치</div>
+      <div><b>계획실행</b>학기 중 이수 여부·학점·포인트를 체크하며 달성률 확인</div>
+      <div><b>공유·결과확인</b>성공 로드맵 가져오기, 상담용 리포트·포트폴리오 추출</div>
     </div></section>` : `<div class="pagehead"><h1>내 정보</h1><p>바뀐 내용은 자동으로 저장돼요.</p></div>`}
   <div class="card">
     <h2>기본 정보</h2><p class="desc">입력한 내용은 이 브라우저에만 저장돼요.</p>
@@ -73,6 +73,7 @@ export function render(){
       <div><label class="f">2트랙</label>${trackSelect('t2', p.t2, yr, p.t1)}</div>
     </div>
   </div>
+  ${backupCard(first)}
   <div class="row">
     ${first ? `<button class="btn ghost" data-act="pfStart" data-blank="1">빈 로드맵으로 시작</button>
       <button class="btn lime right" data-act="pfStart">로드맵 초안 만들고 시작하기 →</button>`
@@ -81,6 +82,45 @@ export function render(){
        <a class="btn" href="#roadmap">내 로드맵 보기 →</a>`}
   </div>`;
 }
+
+/* ----- 백업 · 가져오기 ----- */
+function backupCard(first){
+  return `<section class="card backup" aria-labelledby="bkH"><h2 id="bkH">백업 · 가져오기</h2>
+    <p class="desc">데이터는 이 브라우저에만 저장돼요. 다른 기기로 옮기거나 지워지기 전에 백업 파일로 보관하세요. 친구에게 받은 로드맵 파일도 여기서 가져올 수 있어요.</p>
+    <div class="row">
+      ${first ? '' : `<button class="btn sm" data-act="bkAll">전체 백업 파일 받기</button><button class="btn ghost sm" data-act="bkRm">대표 로드맵만 파일로 받기</button>`}
+      <label class="btn ghost sm" style="cursor:pointer">파일에서 가져오기<input type="file" accept="application/json,.json" data-ch="bkFile" class="sr"></label>
+      <button class="btn ghost sm" data-act="bkPaste">붙여 넣어 가져오기</button>
+    </div>
+    <p class="muted" style="margin:10px 0 0">전체 백업을 가져오면 지금 데이터가 백업 내용으로 바뀌어요. 로드맵 파일은 새 로드맵으로 추가돼요.</p>
+  </section>`;
+}
+function fileName(kind){ const d = new Date(); const pad = n => String(n).padStart(2, '0'); return `hangeoreum_${kind}_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`; }
+// 다운로드가 막힌 환경(미리보기 등)에서는 복사할 수 있게 내용을 보여 줘요
+function offer(text, kind){
+  let ok = false;
+  try{
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type:'application/json'})); a.download = fileName(kind);
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0); ok = true;
+  }catch(e){}
+  openModal(`<h3>${kind === 'backup' ? '전체 백업' : '로드맵 파일'}</h3><div class="meta">${ok ? '파일 다운로드를 시작했어요. 받아지지 않았다면 아래 내용을 복사해 메모장에 .json으로 저장하세요.' : '아래 내용을 복사해 .json 파일로 저장하세요.'}</div>
+    <textarea readonly rows="8" class="csvbox" aria-label="백업 내용">${esc(text)}</textarea>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="bkCopy">내용 복사</button><button class="btn sm right" data-act="mClose">닫기</button></div>`);
+}
+function afterRestore(r){
+  if(!r.ok){ toast(r.msg, 'bad'); return; }
+  closeModal(); logEvent('restore', r.kind); toast(r.msg, 'ok');
+  if(r.kind === 'roadmap') location.hash = '#roadmap'; else rerender();
+}
+act('bkAll', () => { logEvent('backup', 'all'); offer(backupText(), 'backup'); });
+act('bkRm', () => { const r = rep(); if(r){ logEvent('backup', 'roadmap'); offer(roadmapText(r), 'roadmap'); } });
+act('bkCopy', async () => { const t = document.querySelector('#modal textarea'); try{ await navigator.clipboard.writeText(t.value); toast('복사했어요.', 'ok'); }catch(e){ t.select(); toast('복사가 막혀 있어요. 선택된 내용을 직접 복사해 주세요.', 'bad'); } });
+onChange('bkFile', el => { const f = el.files && el.files[0]; if(!f) return; const fr = new FileReader(); fr.onload = () => afterRestore(restoreFrom(String(fr.result))); fr.readAsText(f); el.value = ''; });
+act('bkPaste', () => openModal(`<h3>붙여 넣어 가져오기</h3><div class="meta">백업 파일이나 로드맵 파일의 내용을 그대로 붙여 넣어 주세요.</div>
+  <textarea id="bk-text" rows="8" class="csvbox" aria-label="가져올 내용"></textarea>
+  <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="mClose">취소</button><button class="btn sm right" data-act="bkPasteGo">가져오기</button></div>`));
+act('bkPasteGo', () => afterRestore(restoreFrom(document.getElementById('bk-text').value)));
 
 onChange('pf', el => {
   const p = st.profile, k = el.dataset.k, v = el.value;
@@ -105,7 +145,7 @@ act('pfNewRm', () => {
   toast(`'${keyName(p.t1, +p.entry)}' 기준 새 로드맵을 만들었어요.`, 'ok');
   location.hash = '#roadmap';
 });
-act('pfReset', () => openModal(`<h3>모든 데이터를 지울까요?</h3><p>내 정보, 로드맵, 분석 결과가 모두 지워져요. 되돌릴 수 없어요.</p>
+act('pfReset', () => openModal(`<h3>내 데이터를 모두 지울까요?</h3><p>내 정보, 로드맵, 분석 결과가 모두 지워져요. 되돌릴 수 없으니 먼저 백업해 두세요. (관리자가 넣은 교육과정·일정 데이터는 남아요)</p>
   <div class="row"><button class="btn ghost sm" data-act="mClose">취소</button><button class="btn danger sm right" data-act="pfResetGo">모두 지우기</button></div>`));
 act('pfResetGo', () => { resetAll(); closeModal(); location.hash = '#profile'; rerender(); toast('초기화했어요.'); });
 act('mClose', () => closeModal());

@@ -1,7 +1,7 @@
 // 2순위 학과·전공·트랙 추천 + 1·2트랙 조합 비교
 import { st, save, rep, publicList, createRoadmap, logEvent } from '../store.js';
 import { TAGS, INTERESTS, HS, CAREERS, CAR_FLAT, keyName, findCand, unitById, uname, candUnitLabel } from '../data/units.js';
-import { REQ, trackCourses } from '../data/catalog.js';
+import { REQ, rq, trackCourses } from '../data/catalog.js';
 import { analyze, combos, detailResult, detailAnalyze, detailLen, DETAIL_Q, DETAIL_DEMO, RIASEC } from '../analysis.js';
 import { esc, josa, act, onInput, rerender, toast } from '../ui.js';
 
@@ -53,7 +53,7 @@ function detailBlocks(p){
 }
 
 const careersOf = c => CAR_FLAT.filter(x => x.t.length && x.t.includes(c.tags[0])).map(x => x.l);
-const coreOf = key => { const own = trackCourses(key, yr()).filter(c => c.owner === key); const req = own.filter(c => c.cat === '전공필수'); return (req.length ? req : own).slice(0, 5).map(c => c.name); };
+const coreOf = key => { const own = trackCourses(key).filter(c => c.owner === key); const req = own.filter(c => c.cat === '전공필수'); return (req.length ? req : own).slice(0, 5).map(c => c.name); };
 const successN = (a, b) => publicList().filter(e => !e.mine && [e.roadmap.t1, e.roadmap.t2].includes(a) && (!b || [e.roadmap.t1, e.roadmap.t2].includes(b))).length;
 
 function results(){
@@ -82,9 +82,9 @@ function results(){
   <h2 style="margin:18px 0 10px">${u.kind === '자율전공' ? '학교 전체에서 추천하는 트랙·학과' : u.kind === '학과' ? '내 전공 적합도' : `${esc(uname(u, yr()))} 안에서 1트랙 추천`}</h2>
   <div class="grid3">${t1List.map((x, i) => tcard(x, i)).join('')}</div>
   <div class="card"><h2>2트랙 후보</h2><p class="desc">학교 전체 학과·트랙 중 잘 맞는 곳이에요. 이수 조건은 학사 규정을 확인하세요.</p>
-    <table class="tb"><tr><th>트랙·학과</th><th>소속</th><th>적합도</th><th>이유</th><th></th></tr>
+    <div class="scroll"><table class="tb"><tr><th>트랙·학과</th><th>소속</th><th>적합도</th><th>이유</th><th></th></tr>
     ${t2List.map(x => `<tr><td><b>${esc(x.name)}</b></td><td class="muted">${esc(candUnitLabel(x, yr()))}</td><td><b>${x.fit}%</b></td><td class="muted">${esc(x.r[0])}</td>
-      <td style="white-space:nowrap"><button class="btn ghost xs" data-act="rcSet" data-k="t2" data-key="${x.key}">2트랙으로</button></td></tr>`).join('')}</table></div>
+      <td style="white-space:nowrap"><button class="btn ghost xs" data-act="rcSet" data-k="t2" data-key="${x.key}">2트랙으로</button></td></tr>`).join('')}</table></div></div>
   <div class="card"><h2>추천 1·2트랙 조합</h2><p class="desc">1트랙 적합도 60% + 2트랙 40%에, 관련 분야가 이어지는지와 학부 간 융합 여부를 더해 골랐어요.</p>
     <div class="grid3">${cb.map((c, i) => `<div class="tile"><span class="rank">${i + 1}순위 조합</span>
       <div style="margin:4px 0"><span class="pill t1">1트랙</span> <b>${esc(c.a.name)}</b></div><div><span class="pill t2">2트랙</span> <b>${esc(c.b.name)}</b></div>
@@ -111,15 +111,15 @@ function compareCard(res){
     ['2트랙', c => c.b ? `<b>${esc(keyName(c.b, yr()))}</b> <span class="muted">${fitOf(c.b)}</span>` : '<span class="muted">미정</span>'],
     ['관련 분야', c => `<div class="tags">${[...new Set([...(findCand(c.a, yr())?.tags || []), ...(c.b ? findCand(c.b, yr())?.tags || [] : [])])].map(t => `<span>${TAGS[t]}</span>`).join('')}</div>`],
     ['졸업 후 진로', c => esc([...new Set([...careersOf(findCand(c.a, yr())), ...(c.b ? careersOf(findCand(c.b, yr())) : [])])].slice(0, 5).join(', ') || '-')],
-    ['1트랙 핵심 과목', c => esc(coreOf(c.a).join(', '))],
-    ['2트랙 핵심 과목', c => c.b ? esc(coreOf(c.b).join(', ')) : '-'],
-    ['졸업요건', () => `트랙별 전공 ${REQ.track}학점 · 교양 ${REQ.gyo}학점 · 총 ${REQ.total}학점 <span class="pill sample">예시</span>`],
+    ['1트랙 핵심 과목', c => esc(coreOf(c.a).join(', ')) || '<span class="muted">교과목 데이터 없음</span>'],
+    ['2트랙 핵심 과목', c => c.b ? esc(coreOf(c.b).join(', ')) || '<span class="muted">교과목 데이터 없음</span>' : '–'],
+    ['졸업요건', () => REQ.total || REQ.track || REQ.gyo ? `트랙별 전공 ${rq(REQ.track, '학점')} · 교양 ${rq(REQ.gyo, '학점')} · 총 ${rq(REQ.total, '학점')}` : '<span class="muted">기준 미입력</span>'],
     ['성공 로드맵', c => `${successN(c.a, c.b)}개 <a href="#explore">탐색에서 보기</a>`],
   ];
   return `<div class="card"><h2>1·2트랙 조합 비교</h2><p class="desc">교육 분야, 졸업 후 진로, 핵심 커리큘럼, 졸업요건을 나란히 비교해요. 왼쪽은 내 정보의 현재 조합이에요.</p>
-    <table class="cmp2"><tr><th></th>${cols.map((c, i) => `<th style="width:auto">${i === 0 ? '현재 조합' : '비교 조합'}</th>`).join('')}</tr>
+    <div class="scroll"><table class="cmp2" style="min-width:520px"><tr><th></th>${cols.map((c, i) => `<th style="width:auto">${i === 0 ? '현재 조합' : '비교 조합'}</th>`).join('')}</tr>
     ${rowsDef.map(([l, f]) => `<tr><th>${l}</th>${cols.map(c => `<td>${cell(c, f)}</td>`).join('')}</tr>`).join('')}
-    <tr><th></th>${cols.map((c, i) => `<td>${c ? `<button class="btn sm" data-act="rcBuild" data-a="${c.a}" data-b="${c.b || ''}">이 조합으로 로드맵 만들기</button>` : ''}</td>`).join('')}</tr></table></div>`;
+    <tr><th></th>${cols.map((c, i) => `<td>${c ? `<button class="btn sm" data-act="rcBuild" data-a="${c.a}" data-b="${c.b || ''}">이 조합으로 로드맵 만들기</button>` : ''}</td>`).join('')}</tr></table></div></div>`;
 }
 
 /* ---------- 액션 ---------- */

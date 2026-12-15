@@ -17,14 +17,23 @@ export const setRender = fn => { _render = fn; };
 export const rerender = () => _render();
 
 /* ----- 모달 ----- */
+let lastFocus = null;
 export function openModal(html, wide){
-  const m = document.getElementById('modal');
+  const m = document.getElementById('modal'), bg = document.getElementById('mbg');
+  if(!bg.classList.contains('on')) lastFocus = document.activeElement;
   m.className = 'modal' + (wide ? ' wide' : '');
   m.innerHTML = html;
-  document.getElementById('mbg').classList.add('on');
-  const f = m.querySelector('[autofocus]'); if(f) setTimeout(() => f.focus(), 30);
+  const h = m.querySelector('h3'); if(h) h.id = 'mTitle';   // 스크린리더가 모달 제목을 읽어요
+  bg.classList.add('on');
+  const f = m.querySelector('[autofocus]') || m.querySelector('input,select,textarea,button');
+  if(f) setTimeout(() => f.focus(), 30);
 }
-export function closeModal(){ document.getElementById('mbg').classList.remove('on'); }
+export function closeModal(){
+  const bg = document.getElementById('mbg'); if(!bg.classList.contains('on')) return;
+  bg.classList.remove('on');
+  if(lastFocus && document.contains(lastFocus)) try{ lastFocus.focus({preventScroll:true}); }catch(e){}
+  lastFocus = null;
+}
 
 /* ----- 토스트 ----- */
 let tt = null;
@@ -35,7 +44,7 @@ export function toast(msg, kind = ''){
 }
 
 /* ----- 반원 게이지 (SVG) ----- */
-export function gauge(value, label, sub, color = 'var(--navy2)'){
+export function gauge(value, label, sub, color = 'var(--text)'){
   const v = Math.max(0, Math.min(100, value)), r = 44, len = Math.PI * r;
   return `<div class="gauge"><svg viewBox="0 0 110 66" aria-hidden="true">
     <path d="M11 58 A44 44 0 0 1 99 58" fill="none" stroke="var(--track)" stroke-width="11" stroke-linecap="round"/>
@@ -44,7 +53,7 @@ export function gauge(value, label, sub, color = 'var(--navy2)'){
     <b>${esc(sub)}</b><span>${esc(label)}</span></div>`;
 }
 export function bar(value, max, cls = ''){
-  return `<div class="pbar ${cls}"><i style="width:${pct(value, max)}%"></i></div>`;
+  return `<div class="pbar ${cls}" role="img" aria-label="${max ? pct(value, max) + '%' : '기준 없음'}"><i style="width:${pct(value, max)}%"></i></div>`;
 }
 export const STATUS = {plan:'계획', apply:'신청', done:'이수', fail:'미이수'};
 export const STATUS_CLS = {plan:'s-plan', apply:'s-apply', done:'s-done', fail:'s-fail'};

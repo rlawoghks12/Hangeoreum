@@ -4,29 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>[e-Advisor] 한걸음</title>
-<meta name="claude:search" content="한성대 신입생을 위한 진로로드맵 웹앱 프로토타입이에요. 소속과 관심사로 1·2트랙을 추천받고, 1~4학년 8학기의 교과·비교과·학사제도·교외활동과 졸업 후 5년 계획을 세워요. 이번 학기 대시보드, 선배 로드맵 탐색, 상담용 리포트, 관리자 화면이 있는 남색·라임색 대시보드 형태예요.">
+<meta name="claude:search" content="한성대 신입생을 위한 진로로드맵 웹앱 프로토타입이에요. 소속과 관심사로 1·2트랙을 추천받고, 1~4학년 8학기의 교과·비교과·학사제도·교외활동과 졸업 후 5년 계획을 세워요. 왼쪽 메뉴의 흰 바탕·검정 글씨에 노란 강조색을 쓴 대시보드로, 다크 모드와 관리자용 교육과정·학사 일정 입력 화면이 있어요.">
 <meta name="description" content="한성대 신입생을 위한 전공·진로 로드맵 웹앱 (HSU e-Advisor 공모전 출품작)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#101418">
+<script>
+  // 화면 테마를 먼저 적용해 깜빡임을 막아요 (system / light / dark)
+  try{ const s = JSON.parse(localStorage.getItem('hangeoreum-v3') || 'null'); const t = s && s.ui && s.ui.theme;
+    if(t === 'light' || t === 'dark') document.documentElement.setAttribute('data-ui-theme', t); }catch(e){}
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
+<a class="skip" href="#app" data-act="skip">본문으로 건너뛰기</a>
+<div class="shell">
+  <aside class="side" aria-label="사이드 메뉴">
     <div class="brand">
-      <span class="tag">[e-Advisor]</span>
-      <a class="logo" href="#home">한걸음</a>
+      <a class="logo" href="#home" aria-label="한걸음 홈">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#101418" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h4v-4h4v-4h4V6h4"/></svg></span>한걸음</a>
+      <span class="tag">[e-Advisor] 진로로드맵</span>
       <span class="team">팀 영원환</span>
-      <div class="modesw" id="modeSw" role="group" aria-label="화면 모드"></div>
-      <a class="me" href="#profile" id="meLink">내 정보</a>
     </div>
     <nav class="steps" id="nav" aria-label="주요 메뉴"></nav>
-  </div>
-</header>
-<main id="app"><p class="loading">불러오는 중…</p></main>
-<footer class="foot">[e-Advisor] 한걸음 · 팀 영원환 · HSU 진로로드맵 e-Advisor 웹앱 개발 공모전 출품작 (프로토타입) · <a href="#admin">관리자</a></footer>
-<div class="mbg" id="mbg"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+    <div class="tools">
+      <span class="tlabel" id="lblMode">화면 모드</span>
+      <div class="modesw" id="modeSw" role="group" aria-labelledby="lblMode"></div>
+      <span class="tlabel" id="lblTheme">테마</span>
+      <div class="themesw" id="themeSw" role="group" aria-labelledby="lblTheme"></div>
+      <a class="me" href="#profile" id="meLink"></a>
+      <p class="foot">HSU 진로로드맵 e-Advisor 웹앱 개발 공모전 출품작 · 프로토타입</p>
+    </div>
+  </aside>
+  <main id="app" tabindex="-1"><p class="loading">불러오는 중…</p></main>
+</div>
+<div class="mbg" id="mbg"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="js/app.js"></script>
 </body>
