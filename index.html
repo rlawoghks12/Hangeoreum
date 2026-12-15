@@ -12,7 +12,7 @@
   --navy:#14215a;--navy2:#24358a;--lime:#c6f432;--lime2:#effbc9;
   --bg:#f4f5f9;--card:#fff;--line:#e3e6ef;--text:#1b1f2e;--sub:#636a80;
   --red:#e5484d;--orange:#e8890c;--green:#1f9d62;
-  --t-base:#3b5bdb;--t-major:#14215a;--t-track:#7c3aed;--t-msel:#5c6bc0;--t-gyo:#0e9f6e;--t-free:#8a8fa3;
+  --t-base:#3b5bdb;--t-major:#14215a;--t-track:#7c3aed;--t-track2:#c2410c;--t-msel:#5c6bc0;--t-gyo:#0e9f6e;--t-free:#8a8fa3;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
@@ -174,7 +174,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--navy);padding:6p
 .it .st.done{color:var(--green)}
 .it .st.now{color:var(--navy2)}
 .it.filler .nm{color:var(--sub)}
-.t-base{--c:var(--t-base)}.t-major{--c:var(--t-major)}.t-track{--c:var(--t-track)}.t-msel{--c:var(--t-msel)}.t-gyo{--c:var(--t-gyo)}.t-free{--c:var(--t-free)}
+.t-base{--c:var(--t-base)}.t-major{--c:var(--t-major)}.t-track{--c:var(--t-track)}.t-track2{--c:var(--t-track2)}.t-msel{--c:var(--t-msel)}.t-gyo{--c:var(--t-gyo)}.t-free{--c:var(--t-free)}
 .addc{margin-top:8px;border:1px dashed #c7cbe0;background:transparent;border-radius:8px;padding:6px;font-size:13px;color:var(--sub)}
 .addc:hover{border-color:var(--navy2);color:var(--navy)}
 .ex{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -205,6 +205,106 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--navy);padding:6p
 .chk .x{color:var(--red);font-weight:900}
 .chk .w{color:var(--orange);font-weight:900}
 
+/* 복수 로드맵 · 트랙 */
+.rtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.rtab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;color:var(--sub);text-decoration:none;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.rtab.add{border-style:dashed;font-weight:500}
+.rtab .star{color:#f5b301;margin-right:4px}
+.pill.rep{background:#fff4c2;color:#7a5a00}
+.tracks{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:14px}
+.tk{display:inline-block;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;margin-right:6px;color:#fff}
+.tk.t1{background:var(--t-track)}.tk.t2{background:var(--t-track2)}
+.stat.big{background:var(--navy);color:#c9d0f0}.stat.big b{color:var(--lime);font-size:22px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 14px;font-size:13px;font-weight:700;color:var(--sub)}
+.seg button.on{background:var(--navy);color:#fff}
+.sgoal{font-size:12px;color:var(--navy2);background:#f2f4ff;border-radius:8px;padding:4px 8px;margin:-4px 0 8px}
+.it .st.f{color:var(--red)}
+/* 활동 칩 (비교과·학사제도·교외활동) */
+.ac{display:inline-flex;align-items:center;gap:5px;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px 3px 4px;cursor:pointer;max-width:100%}
+.ac i{font-style:normal;font-weight:700;font-size:11px;border-radius:999px;padding:1px 7px;background:#eef0f6;color:var(--sub);white-space:nowrap}
+.ac em{font-style:normal;color:var(--sub)}
+.ac.st-apply i{background:#dbe4ff;color:#2643a8}
+.ac.st-done{border-color:#bfe8d2;background:#f0fbf5}.ac.st-done i{background:var(--green);color:#fff}
+.ac:hover{border-color:var(--navy2)}
+/* 표 보기 */
+.mx{overflow-x:auto}
+.mxt{border-collapse:collapse;width:100%;min-width:980px;font-size:12px;table-layout:fixed}
+.mxt th,.mxt td{border:1px solid var(--line);padding:6px;vertical-align:top;text-align:left}
+.mxt th{background:#f6f7fb;color:var(--navy);text-align:center}
+.mxt th.rh{width:72px;font-size:13px;vertical-align:middle}
+.mxt th.sm{font-size:12px;font-weight:700}
+.mxt th.now,.mxt td.now{background:#f2f4ff}
+.mxt .aftc{width:170px;background:#fbfcf2}
+.mi{border-left:3px solid var(--c);padding:1px 0 1px 5px;margin:2px 0;line-height:1.35;cursor:default}
+.mi[data-act]{cursor:pointer}.mi[data-act]:hover{background:#f2f4ff}
+.mi.filler{color:var(--sub)}
+.mi b{margin-right:3px}.mi b.ok{color:var(--green)}.mi b.nw{color:var(--navy2);font-size:9px;vertical-align:1px}
+.msum{margin-top:4px;font-size:11px;font-weight:700;color:var(--sub)}
+.mxt .ac{margin:3px 0;display:block;border-radius:8px;padding:3px 6px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.mxt .ac i{display:inline-block;margin:0 4px 1px 0;padding:0 5px;font-size:10px}
+.mxt .ac em{margin-left:3px;font-size:11px;white-space:nowrap}
+.mxt .exadd{padding:1px 8px}
+ol.aft{margin:0;padding-left:0;list-style:none;font-size:12px}
+ol.aft li{margin:0 0 6px}
+.after{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.after textarea{width:100%;min-height:96px;resize:vertical;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:13px}
+/* 이번 학기 대시보드 */
+.dhead .goal{display:flex;align-items:center;gap:10px;margin-top:14px;background:#f6f7fb;border-radius:12px;padding:10px 14px}
+.goal .gl{font-weight:900;color:var(--navy);white-space:nowrap}
+.goal input{border:0;background:transparent;font-weight:700}
+.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+.donut small{display:block;font-size:12px;color:var(--sub);margin-top:6px;line-height:1.35}
+.ring{--p:0%;width:92px;height:92px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--navy2) var(--p),#e9ecf5 0)}
+.ring span{width:68px;height:68px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900;font-size:17px;color:var(--navy)}
+.donut.hl .ring{background:conic-gradient(var(--red) var(--p),#e9ecf5 0)}
+.gbars .b{display:grid;grid-template-columns:96px 1fr 40px;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+.gbars .tr{height:10px;background:#eef0f6;border-radius:6px;overflow:hidden}
+.gbars .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--navy2),#6a7fe0)}
+.crow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.crow:last-child{border-bottom:0}
+.crow .ck{display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer}
+.crow .ck input{width:18px;height:18px;accent-color:var(--green)}
+.crow select{width:auto;padding:5px 8px}
+.tp{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;background:#eef0f6;color:var(--c,var(--sub));white-space:nowrap}
+.arow{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.arow:last-child{border-bottom:0}
+.alist{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.aitem{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 10px;font-size:13px}
+.aitem select{width:auto;padding:3px 6px;font-size:12px;font-weight:700}
+.aitem select.st-done{color:var(--green)}.aitem select.st-apply{color:#2643a8}
+/* 포트폴리오 */
+.pf{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pfh{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap;background:var(--navy);color:#fff;padding:24px}
+.pfh h1{margin:4px 0;font-size:28px}
+.pfh .tag{display:inline-block;background:var(--lime);color:var(--navy);font-weight:900;font-size:12px;padding:2px 10px;border-radius:6px}
+.pft{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.pfg{padding:22px 20px;border-bottom:1px solid var(--line)}
+.pfs{padding:18px 20px;border-bottom:1px solid var(--line)}
+.pfs h3{margin:0 0 10px;font-size:16px}
+.pfs.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ptab{width:100%;border-collapse:collapse;font-size:12px}
+.ptab th,.ptab td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
+.ptab th{color:var(--sub)}
+.plist{margin:0;padding-left:0;list-style:none;font-size:13px}
+.plist li{padding:4px 0;border-bottom:1px solid var(--line)}
+.plist .tp{margin-right:6px}
+.pff{padding:14px 20px;font-size:12px;color:var(--sub);background:#f6f7fb}
+@media (max-width:820px){
+  .after,.gauges,.pfs.two{grid-template-columns:1fr 1fr}
+  .arow{grid-template-columns:1fr}
+}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;font-size:12px}
+  header,footer,.notice,.noprint,.mbg{display:none!important}
+  main{max-width:none;padding:0}
+  .pf{border:0}
+  .pfh,.ring,.tk,.ac i,.ac.st-done,.pff{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mxt{min-width:0;font-size:9px}.mxt .aftc{width:120px}
+  .pfs{break-inside:avoid}
+}
 /* 모달 */
 .mbg{position:fixed;inset:0;background:rgba(15,20,45,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
 .mbg.on{display:flex}
@@ -434,11 +534,11 @@ const COMMON_EX = [[1,'전공 탐색 멘토링'],[2,'방학 집중 캠프'],[5,'
 
 const SEMS = 8;
 const TARGET = [17, 17, 17, 17, 16, 16, 15, 15];
-const REQ = { total: 130, major: 66, gyo: 30, extra: 4 };
+const REQ = { total: 130, major: 66, gyo: 30, pt: 800 };   // 졸업요건 예시 (비교과 pt: 학년당 200pt)
 const GRADES = ['A+','A0','B+','B0','C+','C0','D+','D0','F'];
 const GP = {'A+':4.5,'A0':4,'B+':3.5,'B0':3,'C+':2.5,'C0':2,'D+':1.5,'D0':1,'F':0};
-const TYPECLS = {'전공기초':'base','전공':'major','트랙':'track','전공선택':'msel','교양':'gyo','일반선택':'free'};
-const MAJOR_T = ['전공기초','전공','트랙','전공선택'];
+const TYPECLS = {'전공기초':'base','전공':'major','트랙':'track','트랙2':'track2','전공선택':'msel','교양':'gyo','일반선택':'free'};
+const MAJOR_T = ['전공기초','전공','트랙','트랙2','전공선택'];
 
 /* ===================== 데이터 도우미 ===================== */
 const nm = (v, yr) => (v && typeof v === 'object') ? (v[yr] || null) : v;
@@ -499,15 +599,44 @@ const emptyDetail = () => ({like:'', good:'', exp:'', goal:'', avoid:''});
 function fresh(){
   const u = unitById('cse');
   return {profile:{name:'', entry:2026, unit:'cse', cur:1, y1:y1Default(u), gyo:0, interests:[], hs:[], careers:[], mode:'simple', detail:emptyDetail()},
-    analyzed:false, analysis:null, rm:null, seq:1};
+    analyzed:false, analysis:null, rms:[], active:null, rep:null, seq:1};
 }
 function load(){ try{ const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
-let st = load() || fresh();
-if(!unitById(st.profile.unit)) st = fresh();
-if(!st.profile.mode) st.profile.mode = 'simple';
-if(!st.profile.detail) st.profile.detail = emptyDetail();
-let ui = {err:'', busy:false};
+/* 로드맵 한 개의 빈 칸(학사제도·교외활동·학기 목표·졸업 후 5년)을 채워요. 예전 버전에서 저장한 로드맵도 이걸로 맞춰요. */
+function normRm(rm){
+  if(!rm.id) rm.id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  if(!rm.acts){
+    const ex = (rm.extras || Array.from({length:SEMS}, () => [])).map(arr => arr.map(e => ({uid:e.uid, name:e.name, pt:e.pt || 20, status:e.status || (e.done ? 'done' : 'plan')})));
+    rm.acts = {ex, acad:Array.from({length:SEMS}, () => []), out:Array.from({length:SEMS}, () => [])};
+  }
+  delete rm.extras;
+  if(!rm.goals) rm.goals = Array(SEMS).fill('');
+  if(!rm.after) rm.after = Array(5).fill('');
+  if(!rm.core2) rm.core2 = {};
+  if(!rm.created) rm.created = Date.now();
+  return rm;
+}
+function migrate(s){
+  if(!s || !s.profile || !unitById(s.profile.unit)) return fresh();
+  if(!s.profile.mode) s.profile.mode = 'simple';
+  if(!s.profile.detail) s.profile.detail = emptyDetail();
+  if(!Array.isArray(s.rms)){ s.rms = s.rm ? [s.rm] : []; }
+  delete s.rm;
+  s.rms.forEach(normRm);
+  if(!s.rms.some(r => r.id === s.active)) s.active = s.rms[0] ? s.rms[0].id : null;
+  if(!s.rms.some(r => r.id === s.rep)) s.rep = s.active;
+  if(!s.seq) s.seq = 1;
+  return s;
+}
+let st = migrate(load());
+save();   // 예전 버전 데이터를 새 구조로 바로 저장해 둬요
+let ui = {err:'', busy:false, rmView:'card', t2:''};
+/* 지금 보고 있는 로드맵 / 대표 로드맵 */
+const RM = () => st.rms.find(r => r.id === st.active) || null;
+const REP = () => st.rms.find(r => r.id === st.rep) || RM();
+const rmTitle = rm => rm.title || (rm.name2 ? `${rm.name} + ${rm.name2}` : rm.name);
+const MAX_RMS = 5;
 
 /* ===================== 유틸 ===================== */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -707,52 +836,103 @@ async function detailAnalyze(){
 const detailLen = d => Object.values(d).join('').replace(/\s/g, '').length;
 
 /* ===================== 로드맵 생성 ===================== */
+/* 학사제도·교외활동·비교과 영역. presets는 예시 목록이에요(실제 운영 프로그램으로 바꿔 넣으세요). */
+const ACT = {
+  ex:{label:'비교과', done:'이수', pt:true, hint:'HSP에서 찾은 비교과 프로그램 이름을 적어 주세요.',
+    presets:['전공 탐색 멘토링','트랙홍보대사 소규모 멘토링','트라이앵글 전공트랙팀 상담','학습컨설팅','취업 역량 특강','진로 캠프']},
+  acad:{label:'학사제도', done:'이수', hint:'마이크로디그리, 내가그린학기처럼 학교 학사제도를 계획해요.',
+    presets:['마이크로디그리','내가그린학기','복수전공 신청','부전공 신청','현장실습학기','교환학생','계절학기']},
+  out:{label:'교외활동', done:'달성', hint:'자격증, 어학시험, 공모전, 인턴처럼 학교 밖 활동을 계획해요.',
+    presets:['공인외국어시험(TOEIC 등)','자격증 취득','공모전 참가','대외활동·서포터즈','기업 인턴','봉사활동']},
+};
+const ACT_KEYS = ['ex', 'acad', 'out'];
+const ST_LABEL = {plan:'계획', apply:'신청', done:'이수'};
+const stLabel = (kind, s) => s === 'done' ? ACT[kind].done : ST_LABEL[s];
+const AFTER_HINT = ['예: 웹 서비스 회사 프론트엔드 개발자로 취업', '예: 정보처리기사 취득, 사이드 프로젝트 출시', '예: 실무 3년 차 목표 — 팀 리드 경험 쌓기',
+  '예: 대학원 진학 또는 이직 준비', '예: 내 서비스 창업 또는 전문가로 자리 잡기'];
+
 function mk(o){ return Object.assign({uid: st.seq++, status:'plan', grade:'', moved:false, filler:false}, o); }
 function filler(k){ return mk({name:k, cr:3, type: k === '교양선택' ? '교양' : k, filler:true}); }
-function generate(key){
+const semState = (i, cur) => i < cur ? 'done' : i === cur ? 'now' : 'plan';
+
+/* 1트랙(key)과 2트랙(key2, 선택)으로 8학기 로드맵을 만들어요. */
+function generate(key, key2){
   const p = st.profile, yr = +p.entry, cur = +p.cur, c = findCand(key, yr);
-  const items = Array.from({length:SEMS}, () => []), extras = Array.from({length:SEMS}, () => []);
-  const core = {}, req = {};
-  const detailed = c.unit && c.unit.detailed && c.track && CSE_TRACK[c.track.id];
+  const c2 = key2 && key2 !== key ? findCand(key2, yr) : null;
+  const items = Array.from({length:SEMS}, () => []);
+  const acts = {ex:Array.from({length:SEMS}, () => []), acad:Array.from({length:SEMS}, () => []), out:Array.from({length:SEMS}, () => [])};
+  const core = {}, core2 = {}, req = {};
+  const cse = x => x && x.unit && x.unit.detailed && x.track && CSE_TRACK[x.track.id];
+  const detailed = cse(c), detailed2 = cse(c2);
 
   p.y1.forEach((r, idx) => {
     const y = y1Place(r, idx, cur);
     req[r.cid] = r.name;
-    items[y.s].push(mk({cid:r.cid, name:r.name || `1학년 과목 ${idx + 1}`, cr:3, type:'전공기초', status:y.status, grade:y.grade, moved:y.moved}));
+    items[y.s].push(mk({cid:r.cid, name:r.name || `1학년 과목 ${idx + 1}`, cr:3, type:'전공기초', status:y.status, grade:y.grade, moved:y.moved, y1:true}));
   });
   if(detailed){
     CSE_REQ.forEach(k => { req[k] = COURSES[k].name; items[COURSES[k].sem].push(mk({cid:k, name:COURSES[k].name, cr:3, type:'전공'})); });
     CSE_TRACK[c.track.id].forEach(k => { core[k] = COURSES[k].name; items[COURSES[k].sem].push(mk({cid:k, name:COURSES[k].name, cr:3, type:'트랙'})); });
   } else {
     const base = c.unit ? uname(c.unit, yr) : c.name;
-    const short = c.name;
     [2, 2, 3, 3].forEach((s, i) => { const k = 'P' + i, n = `${base} 공통 전공 ${i + 1}`; req[k] = n; items[s].push(mk({cid:k, name:n, cr:3, type:'전공', generic:true})); });
-    [2, 3, 3, 4, 4, 5, 5, 6].forEach((s, i) => { const k = 'T' + i, n = `${short} 핵심 과목 ${i + 1}`; core[k] = n; items[s].push(mk({cid:k, name:n, cr:3, type:'트랙', generic:true})); });
+    [2, 3, 3, 4, 4, 5, 5, 6].forEach((s, i) => { const k = 'T' + i, n = `${c.name} 핵심 과목 ${i + 1}`; core[k] = n; items[s].push(mk({cid:k, name:n, cr:3, type:'트랙', generic:true})); });
     req.CAP = '캡스톤디자인'; items[6].push(mk({cid:'CAP', name:'캡스톤디자인', cr:3, type:'전공'}));
+  }
+  if(c2){
+    if(detailed2){
+      const placed = new Set(items.flat().map(x => x.cid));
+      CSE_TRACK[c2.track.id].filter(k => !placed.has(k)).forEach(k => { core2[k] = COURSES[k].name; items[COURSES[k].sem].push(mk({cid:k, name:COURSES[k].name, cr:3, type:'트랙2'})); });
+    } else {
+      [3, 4, 4, 5, 5, 6].forEach((s, i) => { const k = 'U' + i, n = `${c2.name} 핵심 과목 ${i + 1}`; core2[k] = n; items[s].push(mk({cid:k, name:n, cr:3, type:'트랙2', generic:true})); });
+    }
   }
   if(+p.gyo > 0) items[0].push(mk({name:'교양 (이수·수강 중 합계)', cr:+p.gyo, type:'교양', status:'done', fixed:true}));
 
-  for(let i = cur + 1; i < SEMS; i++){
+  // 2학년부터 학기별 권장 학점까지 교양·전공선택·일반선택 빈 칸으로 채워요
+  for(let i = 2; i < SEMS; i++){
     while(sum(items[i]) < TARGET[i]){
       const all = items.flat();
       const gyo = sum(all.filter(x => x.type === '교양')), maj = sum(all.filter(x => MAJOR_T.includes(x.type)));
-      const yrIdx = i >> 1, gIn = items[i].filter(x => x.type === '교양').length;
+      const gIn = items[i].filter(x => x.type === '교양').length;
       let k = '일반선택';
-      if(gyo < REQ.gyo && gIn < (yrIdx < 1 ? 3 : yrIdx < 2 ? 2 : 1)) k = '교양선택';
-      else if(maj < REQ.major && i >= 2 && items[i].filter(x => x.type === '전공선택').length < 2) k = '전공선택';
+      if(gyo < REQ.gyo && gIn < (i < 4 ? 2 : 1)) k = '교양선택';
+      else if(maj < REQ.major && items[i].filter(x => x.type === '전공선택').length < 2) k = '전공선택';
       items[i].push(filler(k));
     }
   }
   let guard = 0;
   while(sum(items.flat()) < REQ.total && guard++ < 20){
-    const cand = [...Array(SEMS).keys()].filter(i => i > cur && sum(items[i]) <= 18).sort((a,b) => sum(items[a]) - sum(items[b]));
+    const cand = [...Array(SEMS).keys()].filter(i => i > Math.max(1, cur) && sum(items[i]) <= 18).sort((a,b) => sum(items[a]) - sum(items[b]));
     if(!cand.length) break;
     items[cand[0]].push(filler('일반선택'));
   }
+  // 지난 학기 과목은 '이수(성적 미입력)', 이번 학기 과목은 '수강 중'으로 시작해요
+  items.forEach((arr, i) => arr.forEach(x => { if(!x.y1 && !x.fixed) x.status = semState(i, cur); }));
+
+  // 비교과(포인트)·학사제도·교외활동 기본 계획 (예시)
   const exs = [...COMMON_EX, ...(detailed ? CSE_EX[c.track.id] : [[3, `${c.name} 전공 탐색 세미나`],[4, `${c.name} 관련 공모전·프로젝트`]])];
-  exs.forEach(([s, name]) => { if(s >= cur) extras[s].push({uid: st.seq++, name, done:false}); });
-  return {key, name:c.name, unitLabel:candUnitLabel(c, yr), detailed:!!detailed, note:c.track && c.track.note, items, extras, core, req};
+  exs.forEach(([s, name]) => { if(s >= cur) acts.ex[s].push({uid: st.seq++, name, pt:20, status:'plan'}); });
+  [[3, 'Micro Degree'], [5, '내가그린학기']].forEach(([s, name]) => { if(s >= cur) acts.acad[s].push({uid: st.seq++, name, status:'plan'}); });
+  [[2, '공인외국어시험'], [5, '산학 인턴']].forEach(([s, name]) => { if(s >= cur) acts.out[s].push({uid: st.seq++, name, status:'plan'}); });
+
+  return normRm({key, name:c.name, unitLabel:candUnitLabel(c, yr), detailed:!!detailed, note:c.track && c.track.note,
+    key2: c2 ? key2 : null, name2: c2 ? c2.name : null, unitLabel2: c2 ? candUnitLabel(c2, yr) : null,
+    items, acts, core, core2, req});
 }
+/* 같은 로드맵을 다시 만들되, 학기 목표·졸업 후 계획·활동·이름은 남겨요 (2트랙 변경, 처음 상태로 되돌리기) */
+function rebuild(rm, key2){
+  const n = generate(rm.key, key2 === undefined ? rm.key2 : key2);
+  Object.assign(n, {id:rm.id, title:rm.title, goals:rm.goals, after:rm.after, acts:rm.acts, created:rm.created});
+  return n;
+}
+function findItem(uid, rm = RM()){
+  if(!rm) return null;
+  for(let i = 0; i < SEMS; i++){ const j = rm.items[i].findIndex(x => x.uid === uid); if(j > -1) return {i, j, it: rm.items[i][j]}; }
+  return null;
+}
+function findAct(kind, sem, uid, rm = RM()){ return rm && rm.acts[kind][sem] ? rm.acts[kind][sem].find(a => a.uid === uid) : null; }
+
 /* 1학년 과목이 로드맵에서 놓일 학기·상태 (성적과 현재 학기로 결정) */
 function y1Place(r, idx, cur){
   const s0 = idx < 2 ? 0 : 1;
@@ -761,51 +941,53 @@ function y1Place(r, idx, cur){
   if(s0 <= cur) return {s: Math.min(cur + 1, SEMS - 1), status:'plan', grade:'', moved:true};
   return {s: s0, status:'plan', grade:'', moved:false};
 }
-/* 1단계에서 현재 학기·1학년 성적·과목명·교양 학점을 바꾸면, 이미 만든 로드맵에도 반영해요.
-   (직접 옮기거나 추가한 다른 과목은 그대로 둬요) */
+/* 1단계에서 현재 학기·1학년 성적·과목명·교양 학점을 바꾸면, 만든 로드맵 모두에 반영해요.
+   (직접 옮기거나 추가한 과목, 직접 입력한 이수 결과는 그대로 둬요) */
 function syncRoadmap(){
-  const rm = st.rm; if(!rm) return;
   const p = st.profile, cur = +p.cur;
-  p.y1.forEach((r, idx) => {
-    const y = y1Place(r, idx, cur), name = r.name || `1학년 과목 ${idx + 1}`;
-    rm.req[r.cid] = r.name;
-    const f = findItem(rm.items.flat().find(x => x.cid === r.cid)?.uid);
-    if(!f) return;                                   // 학생이 로드맵에서 뺀 과목은 다시 넣지 않아요
-    const x = f.it, wasPlan = x.status === 'plan';
-    Object.assign(x, {name, status:y.status, grade:y.grade});
-    // 상태가 바뀌었거나, 계획 과목이 이미 지난 학기에 남아 있으면 제자리로 옮겨요
-    const misplaced = y.status === 'plan' ? f.i <= cur : f.i !== y.s;
-    if(misplaced || (wasPlan && y.status !== 'plan')){
-      rm.items[f.i].splice(f.j, 1); rm.items[y.s].push(x); x.moved = y.moved;
-    }
+  st.rms.forEach(rm => {
+    p.y1.forEach((r, idx) => {
+      const y = y1Place(r, idx, cur), name = r.name || `1학년 과목 ${idx + 1}`;
+      rm.req[r.cid] = r.name;
+      const f = findItem(rm.items.flat().find(x => x.cid === r.cid)?.uid, rm);
+      if(!f) return;                                   // 학생이 로드맵에서 뺀 과목은 다시 넣지 않아요
+      const x = f.it, wasPlan = x.status === 'plan';
+      Object.assign(x, {name, status:y.status, grade:y.grade, y1:true});
+      const misplaced = y.status === 'plan' ? f.i <= cur : f.i !== y.s;
+      if(misplaced || (wasPlan && y.status !== 'plan')){ rm.items[f.i].splice(f.j, 1); rm.items[y.s].push(x); x.moved = y.moved; }
+    });
+    // 다른 과목: 지난 학기는 이수, 이번 학기는 수강 중, 앞으로의 학기는 계획
+    rm.items.forEach((arr, i) => arr.forEach(x => {
+      if(x.y1 || x.fixed) return;
+      const want = semState(i, cur);
+      if(want === 'plan' && x.status !== 'plan'){ x.status = 'plan'; x.grade = ''; }
+      else if(want !== 'plan' && x.status === 'plan') x.status = want;
+      else if(want === 'done' && x.status === 'now') x.status = 'done';
+      else if(want === 'now' && x.status === 'done' && !x.grade) x.status = 'now';
+    }));
+    const gi = rm.items[0].findIndex(x => x.fixed), g = +p.gyo;
+    if(gi > -1){ if(g > 0) rm.items[0][gi].cr = g; else rm.items[0].splice(gi, 1); }
+    else if(g > 0) rm.items[0].push(mk({name:'교양 (이수·수강 중 합계)', cr:g, type:'교양', status:'done', fixed:true}));
   });
-  // 그 밖에 지난 학기·이번 학기에 남은 계획 과목은 다음 학기로 옮겨요
-  for(let i = 0; i <= cur; i++){
-    const stay = [], go = [];
-    rm.items[i].forEach(x => (x.status === 'plan' ? go : stay).push(x));
-    if(go.length){ rm.items[i] = stay; go.forEach(x => { x.moved = true; rm.items[Math.min(cur + 1, SEMS - 1)].push(x); }); }
-  }
-  // 이수한 교양 학점
-  const gi = rm.items[0].findIndex(x => x.fixed), g = +p.gyo;
-  if(gi > -1){ if(g > 0) rm.items[0][gi].cr = g; else rm.items[0].splice(gi, 1); }
-  else if(g > 0) rm.items[0].push(mk({name:'교양 (이수·수강 중 합계)', cr:g, type:'교양', status:'done', fixed:true}));
-}
-function findItem(uid){
-  for(let i = 0; i < SEMS; i++){ const j = st.rm.items[i].findIndex(x => x.uid === uid); if(j > -1) return {i, j, it: st.rm.items[i][j]}; }
-  return null;
 }
 
-/* ===================== 졸업요건 계산 ===================== */
-function check(){
-  const rm = st.rm, cur = +st.profile.cur;
+/* ===================== 졸업요건·달성률 계산 ===================== */
+const earned = x => x.status === 'done' && x.grade !== 'F';
+function check(rm = RM()){
+  const cur = +st.profile.cur;
   const all = rm.items.flatMap((arr, i) => arr.map(x => Object.assign({sem:i}, x)));
-  const done = all.filter(x => x.status === 'done');
-  const total = sum(all), totalD = sum(done);
-  const major = sum(all.filter(x => MAJOR_T.includes(x.type))), majorD = sum(done.filter(x => MAJOR_T.includes(x.type)));
-  const gyo = sum(all.filter(x => x.type === '교양')), gyoD = sum(done.filter(x => x.type === '교양'));
-  const ex = rm.extras.flat(), exD = ex.filter(x => x.done).length;
-  const placed = new Set(all.filter(x => x.cid).map(x => x.cid));
+  const done = all.filter(earned);
+  const total = sum(all.filter(x => x.grade !== 'F')), totalD = sum(done);
+  const major = sum(all.filter(x => MAJOR_T.includes(x.type) && x.grade !== 'F')), majorD = sum(done.filter(x => MAJOR_T.includes(x.type)));
+  const gyo = sum(all.filter(x => x.type === '교양' && x.grade !== 'F')), gyoD = sum(done.filter(x => x.type === '교양'));
+  const ex = rm.acts.ex.flat(), pt = ex.reduce((s, x) => s + (+x.pt || 0), 0), ptD = ex.filter(x => x.status === 'done').reduce((s, x) => s + (+x.pt || 0), 0);
+  const acts = [...rm.acts.acad.flat(), ...rm.acts.out.flat()], actsD = acts.filter(x => x.status === 'done').length;
+  const graded = all.filter(x => x.status === 'done' && GP[x.grade] !== undefined && !x.fixed);
+  const gpa = graded.length ? sum(graded.map(x => ({cr: GP[x.grade] * x.cr}))) / sum(graded) : null;
+  const noGrade = all.filter(x => x.status === 'done' && !x.grade && !x.fixed);
+  const placed = new Set(all.filter(x => x.cid && x.grade !== 'F').map(x => x.cid));
   const missCore = Object.keys(rm.core).filter(k => !placed.has(k));
+  const missCore2 = Object.keys(rm.core2).filter(k => !placed.has(k));
   const missReq = Object.keys(rm.req).filter(k => !placed.has(k));
   const warns = [];
   all.filter(x => x.cid && COURSES[x.cid] && COURSES[x.cid].pre).forEach(x => {
@@ -815,25 +997,41 @@ function check(){
       else if(p.sem >= x.sem && x.status !== 'done') warns.push(`'${x.name}'(${semLabel(x.sem)})은 선수과목 '${p.name}'(${semLabel(p.sem)})을 먼저 듣고 수강하는 게 좋아요.`);
     });
   });
+  all.filter(x => x.grade === 'F').forEach(x => warns.push(`'${x.name}'(${semLabel(x.sem)}) F 학점이에요. 재수강 계획을 넣어 주세요.`));
   rm.items.forEach((arr, i) => {
     const c = sum(arr);
     if(i > cur && c > 21) warns.push(`${semLabel(i)}이 ${c}학점이에요. 한 학기 최대 21학점(예시 기준)을 넘어요.`);
     if(i > cur && c < 12) warns.push(`${semLabel(i)}이 ${c}학점이에요. 최소 12학점(예시 기준)보다 적어요.`);
   });
-  const n = Object.keys(rm.core).length;
+  const n = Object.keys(rm.core).length, n2 = Object.keys(rm.core2).length;
   const items = [
     {ok: total >= REQ.total, t:`총 이수 학점 ${REQ.total}학점 이상`},
-    {ok: major >= REQ.major, t:`전공(전공기초 포함) ${REQ.major}학점 이상`},
+    {ok: major >= REQ.major, t:`전공(전공기초·1·2트랙 포함) ${REQ.major}학점 이상`},
     {ok: gyo >= REQ.gyo, t:`교양 ${REQ.gyo}학점 이상`},
-    {ok: !missReq.length, t:'공통 필수 과목 모두 포함' + (missReq.length ? ` (빠진 과목: ${missReq.map(k => rm.req[k]).join(', ')})` : '')},
-    {ok: !missCore.length, t:`${rm.name} 핵심 과목 ${n}과목 모두 포함` + (missCore.length ? ` (빠진 과목: ${missCore.map(k => rm.core[k]).join(', ')})` : '')},
-    {ok: ex.length >= REQ.extra, t:`비교과 프로그램 ${REQ.extra}개 이상 계획 (현재 ${ex.length}개, 참여 완료 ${exD}개)`},
+    {ok: !missReq.length, t:'공통 필수 과목 모두 포함' + (missReq.length ? ` (빠진 과목: ${missReq.map(k => rm.req[k] || k).join(', ')})` : '')},
+    {ok: !missCore.length, t:`1트랙 ${rm.name} 핵심 과목 ${n}과목 모두 포함` + (missCore.length ? ` (빠진 과목: ${missCore.map(k => rm.core[k]).join(', ')})` : '')},
+    ...(rm.name2 ? [{ok: !missCore2.length, t:`2트랙 ${rm.name2} 핵심 과목 ${n2}과목 모두 포함` + (missCore2.length ? ` (빠진 과목: ${missCore2.map(k => rm.core2[k]).join(', ')})` : '')}] : []),
+    {ok: pt >= REQ.pt, t:`비교과 포인트 ${REQ.pt}pt 이상 계획 (계획 ${pt}pt, 이수 ${ptD}pt)`},
   ];
-  return {total, totalD, major, majorD, gyo, gyoD, ex, exD, items, warns, missCore, missReq, allOk: items.every(x => x.ok) && !warns.length};
+  const prog = Math.round(Math.min(1, totalD / REQ.total) * 100);
+  return {total, totalD, major, majorD, gyo, gyoD, ex, pt, ptD, acts, actsD, gpa, noGrade, items, warns, missCore, missCore2, missReq, prog,
+    allOk: items.every(x => x.ok) && !warns.length};
+}
+/* 한 학기 현황 (모니터링 대시보드용) */
+function semStat(rm, i){
+  const arr = rm.items[i].filter(x => !x.fixed), ex = rm.acts.ex[i], oth = [...rm.acts.acad[i], ...rm.acts.out[i]];
+  const graded = arr.filter(x => x.status === 'done' && GP[x.grade] !== undefined);
+  return {
+    n: arr.length, taking: arr.filter(x => x.status !== 'plan').length, done: arr.filter(x => x.status === 'done').length,
+    cr: sum(arr), crD: sum(arr.filter(earned)),
+    gpa: graded.length ? sum(graded.map(x => ({cr: GP[x.grade] * x.cr}))) / sum(graded) : null,
+    pt: ex.reduce((s, x) => s + (+x.pt || 0), 0), ptD: ex.filter(x => x.status === 'done').reduce((s, x) => s + (+x.pt || 0), 0),
+    oth: oth.length, othD: oth.filter(x => x.status === 'done').length,
+  };
 }
 
 /* ===================== 화면 ===================== */
-const ROUTES = [['profile','내 정보 입력'],['recommend','트랙 추천'],['roadmap','나의 로드맵'],['check','졸업요건 확인']];
+const ROUTES = [['profile','내 정보 입력'],['recommend','트랙 추천'],['roadmap','나의 로드맵'],['dash','이번 학기'],['check','졸업요건 확인'],['portfolio','포트폴리오']];
 function route(){ const h = location.hash.slice(1); return ROUTES.some(r => r[0] === h) ? h : 'profile'; }
 function render(){
   const v = route();
@@ -886,8 +1084,7 @@ profile(){
         <option value="2026" ${yr === 2026 ? 'selected' : ''}>2026학번 (재학생)</option>
         <option value="2027" ${yr === 2027 ? 'selected' : ''}>2027학번 (예비 신입생)</option></select></div>
       <div><label class="f">현재 학기</label><select data-f="cur">
-        <option value="0" ${+p.cur === 0 ? 'selected' : ''}>1학년 1학기</option>
-        <option value="1" ${+p.cur === 1 ? 'selected' : ''}>1학년 2학기</option></select></div>
+        ${[...Array(SEMS).keys()].map(i => `<option value="${i}" ${+p.cur === i ? 'selected' : ''}>${semLabel(i)}</option>`).join('')}</select></div>
       <div><label class="f">소속 학부(과)</label><select data-f="unit">${groups}</select></div>
     </div>
     ${unitInfo(u, yr)}
@@ -982,59 +1179,179 @@ recommend(){
 },
 
 roadmap(){
-  if(!st.rm) return emptyView('아직 로드맵이 없어요', '2단계에서 트랙을 고르면 졸업까지의 학기별 로드맵을 만들어 드려요.', st.analyzed ? 'recommend' : 'profile', st.analyzed ? '트랙 추천 보러 가기' : '내 정보 입력하러 가기');
-  const cur = +st.profile.cur, c = check(), rm = st.rm;
-  const next = rm.items[cur + 1] || [];
+  const rm = RM();
+  if(!rm) return emptyView('아직 로드맵이 없어요', '2단계에서 트랙을 고르면 졸업까지의 학기별 로드맵을 만들어 드려요.', st.analyzed ? 'recommend' : 'profile', st.analyzed ? '트랙 추천 보러 가기' : '내 정보 입력하러 가기');
+  const p = st.profile, yr = +p.entry, cur = +p.cur, c = check(rm), u = unitById(p.unit);
+  const t2opts = trackOptions(rm.key);
+  const tabs = st.rms.map(r => `<button class="rtab ${r.id === rm.id ? 'on' : ''}" data-act="selRm" data-id="${r.id}">${r.id === st.rep ? '<span class="star">★</span>' : ''}${esc(rmTitle(r))}</button>`).join('');
   return `
+  <div class="rtabs">${tabs}${st.rms.length < MAX_RMS ? `<a class="rtab add" href="#recommend">+ 다른 트랙 조합으로 만들기</a>` : ''}</div>
   <div class="card rmhead">
-    <div class="row">
-      <div><div class="muted">${esc(rm.unitLabel)}</div><b class="tn">${esc(rm.name)}</b>
+    <div class="row" style="align-items:flex-start">
+      <div style="min-width:0;flex:1">
+        <div class="row" style="gap:6px">${rm.id === st.rep ? '<span class="pill rep">★ 대표 로드맵</span>' : `<button class="btn ghost sm" data-act="setRep">★ 대표 로드맵으로 정하기</button>`}
+          <button class="btn ghost sm" data-act="renameRm">이름 바꾸기</button>
+          ${st.rms.length < MAX_RMS ? '<button class="btn ghost sm" data-act="dupRm">복제해서 비교하기</button>' : ''}
+          <button class="btn danger sm" data-act="delRm">삭제</button></div>
+        <h2 style="margin:10px 0 2px">${esc(rmTitle(rm))}</h2>
+        <div class="tracks">
+          <div><span class="tk t1">1트랙</span><b>${esc(rm.name)}</b> <span class="muted">${esc(rm.unitLabel)}</span></div>
+          <div><span class="tk t2">2트랙</span>${rm.name2 ? `<b>${esc(rm.name2)}</b> <span class="muted">${esc(rm.unitLabel2)}</span>` : '<span class="muted">아직 정하지 않았어요</span>'}</div>
+        </div>
+        <div class="row" style="margin-top:8px;gap:6px"><select data-f="t2sel" style="max-width:340px">
+          <option value="">2트랙 ${rm.name2 ? '없애기' : '고르기'}…</option>
+          ${t2opts.map(o => `<option value="${o.key}" ${o.key === (ui.t2 || rm.key2) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>
+          <button class="btn sm" data-act="applyT2">2트랙 적용</button></div>
         ${rm.note ? `<div class="cnote">${esc(rm.note)}</div>` : ''}
-        ${rm.detailed ? '' : '<div class="muted" style="margin-top:4px">이 트랙은 아직 실제 과목 데이터가 없어서 빈 칸으로 만들었어요. 과목을 눌러 이름을 바꿀 수 있어요.</div>'}</div>
-      <div class="stats right">
-        <div class="stat ${c.total >= REQ.total ? 'ok' : 'warn'}"><b>${c.total}/${REQ.total}</b>총 학점(계획 포함)</div>
-        <div class="stat ${c.major >= REQ.major ? 'ok' : 'warn'}"><b>${c.major}/${REQ.major}</b>전공</div>
-        <div class="stat ${c.gyo >= REQ.gyo ? 'ok' : 'warn'}"><b>${c.gyo}/${REQ.gyo}</b>교양</div>
+        ${rm.detailed ? '' : '<div class="muted" style="margin-top:4px">이 트랙은 아직 실제 과목 데이터가 없어서 빈 칸으로 만들었어요. 과목을 눌러 이름을 바꿀 수 있어요.</div>'}
+      </div>
+      <div class="stats">
+        <div class="stat big"><b>${c.prog}%</b>로드맵 달성률</div>
+        <div class="stat ${c.total >= REQ.total ? 'ok' : 'warn'}"><b>${c.totalD}/${c.total}</b>이수/계획 학점</div>
+        <div class="stat ${c.pt >= REQ.pt ? 'ok' : 'warn'}"><b>${c.ptD}/${c.pt}pt</b>비교과 이수/계획</div>
+        <div class="stat"><b>${c.gpa === null ? '–' : c.gpa.toFixed(2)}</b>평점(4.5)</div>
         <div class="stat ${c.warns.length ? 'warn' : 'ok'}"><b>${c.warns.length}건</b>확인 필요</div>
       </div>
     </div>
     <div class="row" style="margin-top:14px">
-      <div class="legend">
-        <span style="--c:var(--t-base)">1학년 기초</span><span style="--c:var(--t-major)">공통 필수</span><span style="--c:var(--t-track)">트랙·전공 핵심</span>
-        <span style="--c:var(--t-msel)">전공선택</span><span style="--c:var(--t-gyo)">교양</span><span style="--c:var(--t-free)">일반선택</span>
-      </div>
-      <span class="muted right">과목을 눌러 수정하거나, 다른 학기로 끌어서 옮길 수 있어요.</span>
+      <div class="seg"><button class="${ui.rmView === 'card' ? 'on' : ''}" data-act="rmView" data-v="card">학기별 카드</button><button class="${ui.rmView === 'table' ? 'on' : ''}" data-act="rmView" data-v="table">한눈에 보기(표)</button></div>
+      <div class="legend">${LEGEND}</div>
     </div>
   </div>
-  ${next.length ? `<div class="card ai"><div class="who"><span class="dot">→</span>다음 학기(${semLabel(cur + 1)} · ${semYear(cur + 1)})에 할 일</div>
-    <p style="margin:0">${next.filter(x => !x.filler).map(x => esc(x.name)).join(', ')} 수강 신청을 준비하세요. ${rm.extras[cur + 1].length ? `비교과로는 ${rm.extras[cur + 1].map(x => esc(x.name)).join(', ')}에 참여해 보세요.` : ''}</p></div>` : ''}
-  <div class="semgrid">${rm.items.map((arr, i) => semCard(arr, i, cur)).join('')}</div>
+  ${c.noGrade.length ? `<div class="stale">지난 학기 과목 ${c.noGrade.length}개의 성적이 비어 있어요. 과목을 눌러 이수 여부와 최종 학점을 입력하면 달성률과 평점이 정확해져요.</div>` : ''}
+  ${ui.rmView === 'table' ? `<div class="card">${matrix(rm, true)}</div>`
+    : `<p class="muted" style="margin:0 0 10px">과목·활동을 눌러 이수 결과를 입력하거나 수정해요. 앞으로의 과목은 다른 학기로 끌어서 옮길 수 있어요.</p>
+       <div class="semgrid">${rm.items.map((arr, i) => semCard(rm, i, cur)).join('')}</div>`}
+  <div class="card" style="margin-top:16px"><h2>졸업 후 5년 계획</h2>
+    <p class="desc">졸업 직후부터 5년 동안의 계획을 자유롭게 적어 주세요. 추가 자격증, 시험 응시, 대학원 진학, 취업 후 이직 준비 등 무엇이든 좋아요.</p>
+    <div class="after">${rm.after.map((t, i) => `<div><label class="f" for="af-${i}">졸업 후 ${i + 1}년 차 <span class="muted">(${yr + 4 + i}년)</span></label>
+      <textarea id="af-${i}" data-f="after" data-i="${i}" maxlength="300" placeholder="${esc(AFTER_HINT[i])}">${esc(t)}</textarea></div>`).join('')}</div>
+  </div>
   <div class="row" style="margin-top:16px"><button class="btn ghost sm" data-act="regen">처음 상태로 다시 만들기</button>
-    <a class="btn ghost sm" href="#recommend">다른 트랙 고르기</a>
+    <a class="btn ghost sm" href="#portfolio">포트폴리오로 내보내기</a>
     <a class="btn right" href="#check">졸업요건 확인하기 →</a></div>`;
 },
 
+dash(){
+  const rm = REP();
+  if(!rm) return emptyView('모니터링할 로드맵이 없어요', '로드맵을 만들면 이번 학기 계획과 실행 상황을 한눈에 볼 수 있어요.', st.analyzed ? 'recommend' : 'profile', '로드맵 만들러 가기');
+  const p = st.profile, cur = +p.cur, s = semStat(rm, cur), c = check(rm);
+  const arr = rm.items[cur].filter(x => !x.fixed);
+  const byType = MAJOR_T.concat(['교양', '일반선택']);
+  const course = x => `<div class="crow">
+      <label class="ck"><input type="checkbox" data-f="idone" data-uid="${x.uid}" ${x.status === 'done' ? 'checked' : ''}><span class="tp t-${TYPECLS[x.type]}">${x.type}</span>
+        <span class="nm">${esc(x.name)}</span></label><span class="muted">${x.cr}학점</span>
+      <select data-f="igrade" data-uid="${x.uid}" ${x.status === 'done' ? '' : 'disabled'} aria-label="${esc(x.name)} 최종 학점"><option value="">학점</option>${GRADES.map(g => `<option ${x.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>`;
+  const actRow = kind => `<div class="arow"><b>${ACT[kind].label}${kind === 'ex' ? ` <span class="muted">${s.ptD}/${s.pt}pt</span>` : ''}</b>
+      <div class="alist">${rm.acts[kind][cur].map(a => `<div class="aitem"><span class="nm">${esc(a.name)}${a.pt ? ` <span class="muted">${a.pt}pt</span>` : ''}</span>
+        <select data-f="astat" data-kind="${kind}" data-sem="${cur}" data-uid="${a.uid}" class="st-${a.status}">${['plan','apply','done'].map(v => `<option value="${v}" ${a.status === v ? 'selected' : ''}>${stLabel(kind, v)}</option>`).join('')}</select></div>`).join('') || '<span class="muted">이번 학기 계획이 없어요</span>'}
+        <button class="exadd" data-act="addAct" data-kind="${kind}" data-sem="${cur}">+ 추가</button></div></div>`;
+  const prev = [...Array(SEMS).keys()].filter(i => i <= cur).map(i => ({i, g: semStat(rm, i).gpa})).filter(x => x.g !== null);
+  const next = cur + 1 < SEMS ? rm.items[cur + 1].filter(x => !x.filler && !x.fixed) : [];
+  return `
+  <div class="card dhead">
+    <div class="row">
+      <div><div class="muted">계획 실행 · ${esc(rmTitle(rm))} ${rm.id === st.rep ? '<span class="pill rep">★ 대표</span>' : ''}</div>
+        <h2 style="margin:2px 0 0">${semLabel(cur)} <span class="muted" style="font-size:14px">${semYear(cur)}</span></h2></div>
+      <div class="row right" style="gap:6px">
+        ${cur > 0 ? `<button class="btn ghost sm" data-act="curMove" data-d="-1">← 이전 학기</button>` : ''}
+        ${cur + 1 < SEMS ? `<button class="btn sm" data-act="curMove" data-d="1">이번 학기 마치고 다음 학기로 →</button>` : ''}
+      </div>
+    </div>
+    <div class="goal"><span class="gl">이번 학기 목표</span><input type="text" data-f="goal" data-i="${cur}" maxlength="80" value="${esc(rm.goals[cur] || '')}" placeholder="예: K-콘텐츠 정책 전문가로 성장하기 위한 전공 기초 다지기"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>목표 달성 현황</h2><p class="desc">이번 학기에 계획한 과목과 활동이 얼마나 실행됐는지 보여 줘요.</p>
+      <div class="gauges">
+        ${donut(s.n ? s.done / s.n : 0, `${s.done}/${s.n}`, '이수 과목/계획 과목')}
+        ${donut(s.pt ? s.ptD / s.pt : 0, `${s.pt ? Math.round(s.ptD / s.pt * 100) : 0}%`, '비교과 pt 이수율')}
+        ${donut(s.oth ? s.othD / s.oth : 0, `${s.oth ? Math.round(s.othD / s.oth * 100) : 0}%`, '학사제도·교외활동 달성률')}
+        ${donut(c.prog / 100, `${c.prog}%`, '전체 로드맵 달성률', true)}
+      </div></div>
+    <div class="card"><h2>학기별 평점</h2><p class="desc">입력한 최종 학점으로 계산해요. (4.5 만점)</p>
+      ${prev.length ? `<div class="gbars">${prev.map(x => `<div class="b"><span>${semLabel(x.i)}</span><div class="tr"><i style="width:${x.g / 4.5 * 100}%"></i></div><b>${x.g.toFixed(2)}</b></div>`).join('')}</div>
+        <div class="muted" style="margin-top:8px">전체 평점 <b>${c.gpa === null ? '–' : c.gpa.toFixed(2)}</b> · 이수 학점 ${c.totalD}/${REQ.total}</div>`
+        : '<p class="muted">아직 입력한 성적이 없어요. 아래에서 과목을 이수로 체크하고 학점을 골라 주세요.</p>'}</div>
+  </div>
+  <div class="card"><h2>이번 학기 교과목</h2><p class="desc">종강 후에는 이수한 과목에 체크하고 최종 학점을 골라 주세요. 체크를 풀면 '수강 중'으로 돌아가요.</p>
+    <div class="clist">${arr.length ? byType.flatMap(t => arr.filter(x => x.type === t)).concat(arr.filter(x => !byType.includes(x.type))).map(course).join('') : '<span class="muted">이번 학기에 등록된 과목이 없어요.</span>'}</div>
+    <div class="muted" style="margin-top:8px">이번 학기 ${s.cr}학점 계획 · ${s.crD}학점 이수${s.gpa !== null ? ` · 학기 평점 ${s.gpa.toFixed(2)}` : ''}</div></div>
+  <div class="card"><h2>비교과 · 학사제도 · 교외활동</h2><p class="desc">신청했거나 마친 활동의 상태를 바꿔 주세요. 비교과는 이수하면 포인트가 쌓여요.</p>
+    ${ACT_KEYS.map(actRow).join('')}</div>
+  ${next.length || (cur + 1 < SEMS && rm.acts.ex[cur + 1].length) ? `<div class="card ai"><div class="who"><span class="dot">→</span>다음 학기(${semLabel(cur + 1)}) 준비</div>
+    <p style="margin:0">${next.length ? `${next.map(x => esc(x.name)).join(', ')} 수강 신청을 준비하세요. ` : ''}${rm.acts.ex[cur + 1].length ? `비교과로는 ${rm.acts.ex[cur + 1].map(x => esc(x.name)).join(', ')}에 참여해 보세요.` : ''}</p></div>` : ''}
+  <div class="row"><a class="btn ghost" href="#roadmap">전체 로드맵 보기</a><a class="btn ghost right" href="#portfolio">포트폴리오 보기 →</a></div>`;
+},
+
 check(){
-  if(!st.rm) return emptyView('확인할 로드맵이 없어요', '로드맵을 먼저 만들면 졸업요건을 자동으로 점검해 드려요.', st.analyzed ? 'recommend' : 'profile', '로드맵 만들러 가기');
-  const c = check();
-  const bar = (label, d, pl, req) => `<div class="req"><div class="top"><b>${label}</b><span>이수 ${d} · 계획 포함 ${pl} / ${req}학점</span></div>
+  const rm = RM();
+  if(!rm) return emptyView('확인할 로드맵이 없어요', '로드맵을 먼저 만들면 졸업요건을 자동으로 점검해 드려요.', st.analyzed ? 'recommend' : 'profile', '로드맵 만들러 가기');
+  const c = check(rm);
+  const bar = (label, d, pl, req, unit = '학점') => `<div class="req"><div class="top"><b>${label}</b><span>이수 ${d} · 계획 포함 ${pl} / ${req}${unit}</span></div>
     <div class="bar"><i class="p" style="width:${Math.min(100, pl / req * 100)}%"></i><i class="d" style="width:${Math.min(100, d / req * 100)}%"></i></div></div>`;
   return `
   <div class="verdict ${c.allOk ? 'ok' : 'no'}"><span class="ic">${c.allOk ? '🎓' : '⚠️'}</span>
     <div>${c.allOk ? '지금 로드맵대로라면 졸업요건을 모두 채울 수 있어요.' : `졸업요건 중 확인이 필요한 항목이 있어요. (미충족 ${c.items.filter(x => !x.ok).length}개, 주의 ${c.warns.length}건)`}
-    <div class="muted" style="font-weight:500">${esc(st.rm.name)} 기준 · 학점 기준은 예시예요.</div></div></div>
+    <div class="muted" style="font-weight:500">${esc(rmTitle(rm))} 기준 · 학점 기준은 예시예요.</div></div></div>
   <div class="grid2">
-    <div class="card"><h2>학점 현황</h2><p class="desc">진한 색은 이수 완료, 연한 색은 계획까지 포함한 학점이에요.</p>
-      ${bar('총 이수 학점', c.totalD, c.total, REQ.total)}${bar('전공', c.majorD, c.major, REQ.major)}${bar('교양', c.gyoD, c.gyo, REQ.gyo)}
+    <div class="card"><h2>학점 현황</h2><p class="desc">진한 색은 이수 완료, 연한 색은 계획까지 포함한 학점이에요. F 학점은 빼고 계산해요.</p>
+      ${bar('총 이수 학점', c.totalD, c.total, REQ.total)}${bar('전공', c.majorD, c.major, REQ.major)}${bar('교양', c.gyoD, c.gyo, REQ.gyo)}${bar('비교과 포인트', c.ptD, c.pt, REQ.pt, 'pt')}
+      <div class="muted">평점 ${c.gpa === null ? '–' : c.gpa.toFixed(2)} / 4.5 · 로드맵 달성률 ${c.prog}%</div>
     </div>
     <div class="card"><h2>졸업요건 체크리스트</h2><p class="desc">로드맵을 수정하면 바로 다시 계산돼요.</p>
       <ul class="chk">${c.items.map(x => `<li><span class="${x.ok ? 'o' : 'x'}">${x.ok ? '✓' : '✗'}</span>${esc(x.t)}</li>`).join('')}</ul>
     </div>
   </div>
-  <div class="card"><h2>수강 순서 · 학점 주의사항</h2><p class="desc">선수과목 순서와 학기별 학점을 확인했어요.</p>
+  <div class="card"><h2>수강 순서 · 학점 주의사항</h2><p class="desc">선수과목 순서, 학기별 학점(12~21학점), 재수강이 필요한 과목을 확인했어요.</p>
     <ul class="chk">${c.warns.length ? c.warns.map(w => `<li><span class="w">!</span>${esc(w)}</li>`).join('') : '<li><span class="o">✓</span>문제없이 잘 짜여 있어요.</li>'}</ul>
   </div>
   <div class="row"><a class="btn ghost" href="#roadmap">← 로드맵 수정하기</a></div>`;
+},
+
+portfolio(){
+  const rm = REP();
+  if(!rm) return emptyView('내보낼 로드맵이 없어요', '로드맵을 만들고 대표 로드맵으로 정하면 포트폴리오로 내보낼 수 있어요.', st.analyzed ? 'recommend' : 'profile', '로드맵 만들러 가기');
+  const p = st.profile, yr = +p.entry, u = unitById(p.unit), c = check(rm);
+  const all = rm.items.flatMap((arr, i) => arr.map(x => Object.assign({sem:i}, x)));
+  const doneC = all.filter(x => x.status === 'done' && !x.fixed);
+  const actsDone = ACT_KEYS.flatMap(k => rm.acts[k].flatMap((arr, i) => arr.filter(a => a.status === 'done').map(a => ({k, i, a}))));
+  let tags = [];
+  if(st.analyzed){ const res = analyze(p); tags = Object.entries(res.tag).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 5); }
+  const tmax = tags.length ? tags[0][1] : 1;
+  const today = new Date().toLocaleDateString('ko-KR');
+  return `
+  <div class="row noprint" style="margin-bottom:14px">
+    <span class="muted">대표 로드맵 <b>${esc(rmTitle(rm))}</b>${st.rms.length > 1 ? ' · 대표 로드맵은 로드맵 화면에서 바꿀 수 있어요.' : ''}</span>
+    <button class="btn lime right" data-act="print">PDF로 저장 · 인쇄</button>
+    <button class="btn ghost sm" data-act="exportJson">로드맵 파일 내보내기</button>
+    <label class="btn ghost sm" style="cursor:pointer">로드맵 파일 가져오기<input type="file" accept="application/json,.json" data-f="importJson" hidden></label>
+  </div>
+  <div class="pf">
+    <div class="pfh">
+      <div><div class="tag">[e-Advisor] 한걸음 · 진로 포트폴리오</div>
+        <h1>${esc(p.name || '한성대 학생')}</h1>
+        <div>${esc(COL[u.col][yr])} · ${esc(uname(u, yr))} · ${yr}학번 · 현재 ${semLabel(+p.cur)}</div></div>
+      <div class="pft"><div><span class="tk t1">1트랙</span>${esc(rm.name)}</div><div><span class="tk t2">2트랙</span>${rm.name2 ? esc(rm.name2) : '미정'}</div>
+        <div class="muted" style="color:#b9c1e6">${today} 기준</div></div>
+    </div>
+    <div class="gauges pfg">
+      ${donut(c.prog / 100, `${c.prog}%`, `졸업 학점 ${c.totalD}/${REQ.total}`, true)}
+      ${donut(c.gpa === null ? 0 : c.gpa / 4.5, c.gpa === null ? '–' : c.gpa.toFixed(2), '평점 (4.5 만점)')}
+      ${donut(Math.min(1, c.ptD / REQ.pt), `${c.ptD}pt`, `비교과 포인트 / ${REQ.pt}pt`)}
+      ${donut(c.acts.length ? c.actsD / c.acts.length : 0, `${c.actsD}/${c.acts.length}`, '학사제도·교외활동 달성')}
+    </div>
+    ${tags.length ? `<div class="pfs"><h3>나의 강점 분야</h3><div class="bars">${tags.map(([k, v]) => `<div class="b"><span>${TAGS[k]}</span><div class="tr"><i style="width:${Math.round(v / tmax * 100)}%"></i></div><span class="muted">${Math.round(v / tmax * 100)}</span></div>`).join('')}</div></div>` : ''}
+    <div class="pfs"><h3>대표 진로로드맵</h3>${matrix(rm, false)}</div>
+    <div class="pfs two">
+      <div><h3>이수 내역 <span class="muted">(${doneC.length}과목 · ${c.totalD}학점)</span></h3>
+        ${doneC.length ? `<table class="ptab"><tr><th>학기</th><th>과목</th><th>구분</th><th>학점</th><th>성적</th></tr>${doneC.map(x => `<tr><td>${semLabel(x.sem)}</td><td>${esc(x.name)}</td><td>${x.type}</td><td>${x.cr}</td><td>${x.grade || '–'}</td></tr>`).join('')}</table>` : '<p class="muted">아직 이수한 과목이 없어요.</p>'}</div>
+      <div><h3>비교과 · 학사제도 · 교외활동 실적</h3>
+        ${actsDone.length ? `<ul class="plist">${actsDone.map(({k, i, a}) => `<li><span class="tp">${ACT[k].label}</span>${esc(a.name)}${a.pt ? ` · ${a.pt}pt` : ''} <span class="muted">${semLabel(i)}</span></li>`).join('')}</ul>` : '<p class="muted">아직 마친 활동이 없어요.</p>'}</div>
+    </div>
+    <div class="pfs"><h3>졸업 후 5년 계획</h3>
+      <ol class="aft">${rm.after.map((t, i) => `<li><b>${i + 1}년 차</b> ${t ? esc(t) : '<span class="muted">–</span>'}</li>`).join('')}</ol></div>
+    <div class="pff">지도교수 상담 · 진로지도 상담 · 전공설계 상담의 기초자료로 활용할 수 있어요. 과목명과 졸업요건 숫자는 프로토타입 예시예요.</div>
+  </div>`;
 },
 };
 
@@ -1076,55 +1393,109 @@ function detailBlocks(p, u){
       <div class="cnt"><span data-cnt="${q.k}">${p.detail[q.k].length}</span>/600</div></div>`).join('')}
   </div>`;
 }
+const LEGEND = `<span style="--c:var(--t-base)">1학년 기초</span><span style="--c:var(--t-major)">공통 필수</span><span style="--c:var(--t-track)">1트랙</span><span style="--c:var(--t-track2)">2트랙</span>
+  <span style="--c:var(--t-msel)">전공선택</span><span style="--c:var(--t-gyo)">교양</span><span style="--c:var(--t-free)">일반선택</span>`;
+/* 2트랙 후보: 같은 학부 트랙 + 학교 전체 트랙·학과 */
+function trackOptions(key1){
+  const p = st.profile, yr = +p.entry, u = unitById(p.unit), seen = new Set([key1]), out = [];
+  [...ownCands(u, yr), ...poolCands(yr)].forEach(c => { if(seen.has(c.key)) return; seen.add(c.key); out.push({key:c.key, label:`${c.name} · ${candUnitLabel(c, yr)}`}); });
+  return out;
+}
+function donut(r, big, label, hl){
+  const pct = Math.max(0, Math.min(1, r || 0)) * 100;
+  return `<div class="donut ${hl ? 'hl' : ''}"><div class="ring" style="--p:${pct}%"><span>${big}</span></div><small>${label}</small></div>`;
+}
+function actChip(rm, kind, a, i, edit){
+  return `<span class="ac st-${a.status}" ${edit ? `data-act="editAct" data-kind="${kind}" data-sem="${i}" data-uid="${a.uid}" role="button" tabindex="0"` : ''}>
+    <i>${stLabel(kind, a.status)}</i>${esc(a.name)}${a.pt ? `<em>${a.pt}pt</em>` : ''}</span>`;
+}
+/* OT 예시처럼 '영역 × 학기 + 졸업 후 5년' 표로 보여 줘요. edit=true면 눌러서 수정할 수 있어요. */
+function matrix(rm, edit){
+  const cur = +st.profile.cur, yrs = [0, 1, 2, 3];
+  const cell = (i, html) => `<td class="${i === cur ? 'now' : ''}">${html}</td>`;
+  const courses = i => {
+    const arr = rm.items[i].filter(x => !x.fixed);
+    const fixed = rm.items[i].find(x => x.fixed);
+    return arr.map(x => `<div class="mi t-${TYPECLS[x.type]} ${x.filler || x.generic ? 'filler' : ''}" ${edit ? `data-act="item" data-uid="${x.uid}" role="button" tabindex="0"` : ''}>${x.status === 'done' ? `<b class="ok">${x.grade === 'F' ? 'F' : '✓'}</b>` : x.status === 'now' ? '<b class="nw">●</b>' : ''}${esc(x.name)}</div>`).join('')
+      + (fixed ? `<div class="mi t-gyo">✓ 교양 ${fixed.cr}학점</div>` : '')
+      + `<div class="msum">${sum(rm.items[i].filter(earned))} / ${sum(rm.items[i])}학점</div>`;
+  };
+  const acts = (kind, i) => rm.acts[kind][i].map(a => actChip(rm, kind, a, i, edit)).join('')
+    + (kind === 'ex' && rm.acts.ex[i].length ? `<div class="msum">${rm.acts.ex[i].filter(a => a.status === 'done').reduce((s, a) => s + (+a.pt || 0), 0)} / ${rm.acts.ex[i].reduce((s, a) => s + (+a.pt || 0), 0)}pt</div>` : '')
+    + (edit && i >= cur ? `<button class="exadd" data-act="addAct" data-kind="${kind}" data-sem="${i}">+</button>` : '');
+  const after = rm.after.some(t => t) ? `<ol class="aft">${rm.after.map((t, i) => t ? `<li value="${i + 1}"><b>${i + 1}년 차</b> ${esc(t)}</li>` : '').join('')}</ol>` : '<span class="muted">아래 칸에 적어 주세요</span>';
+  return `<div class="mx"><table class="mxt">
+    <tr><th rowspan="2"></th>${yrs.map(y => `<th colspan="2">${y + 1}학년</th>`).join('')}<th rowspan="2" class="aftc">졸업 후 5년</th></tr>
+    <tr>${[...Array(SEMS).keys()].map(i => `<th class="sm ${i === cur ? 'now' : ''}">${i % 2 + 1}학기${i === cur ? ' · 지금' : ''}</th>`).join('')}</tr>
+    <tr><th class="rh">교과목</th>${[...Array(SEMS).keys()].map(i => cell(i, courses(i))).join('')}<td rowspan="4" class="aftc">${after}</td></tr>
+    ${ACT_KEYS.map(k => `<tr><th class="rh">${ACT[k].label}</th>${[...Array(SEMS).keys()].map(i => cell(i, acts(k, i))).join('')}</tr>`).join('')}
+  </table></div>`;
+}
 function emptyView(t, d, go, label){
   return `<div class="card empty"><h2>${t}</h2><p class="muted">${d}</p><a class="btn lime" style="margin-top:10px" href="#${go}">${label}</a></div>`;
 }
-function semCard(arr, i, cur){
-  const state = i < cur ? 'done' : i === cur ? 'now' : 'plan';
-  const badge = {done:'이수', now:'수강 중', plan:'계획'}[state];
-  const c = sum(arr);
+function semCard(rm, i, cur){
+  const state = semState(i, cur);
+  const badge = {done:'지난 학기', now:'이번 학기', plan:'계획'}[state];
+  const arr = rm.items[i], c = sum(arr);
   return `<section class="sem ${state}" data-sem="${i}" ${state === 'plan' ? 'data-drop="1"' : ''}>
-    <div class="semh"><b>${semLabel(i)}</b><small>${semYear(i)}</small><span class="badge ${state}">${badge}</span><span class="cr ${c > 21 ? 'hi' : ''}">${c}학점</span></div>
+    <div class="semh"><b>${semLabel(i)}</b><small>${semYear(i)}</small><span class="badge ${state}">${badge}</span><span class="cr ${c > 21 ? 'hi' : ''}">${sum(arr.filter(earned))}/${c}학점</span></div>
+    ${rm.goals[i] ? `<div class="sgoal">목표: ${esc(rm.goals[i])}</div>` : ''}
     <div class="items">${arr.map(itemHtml).join('') || '<span class="muted">등록된 과목이 없어요</span>'}</div>
-    ${state === 'plan' ? `<button class="addc" data-act="add" data-sem="${i}">+ 과목 추가</button>` : ''}
-    <div class="ex"><span class="exl">비교과</span>
-      ${st.rm.extras[i].map(e => `<span class="exc ${e.done ? 'done' : ''}" data-act="ex" data-sem="${i}" data-uid="${e.uid}" title="눌러서 참여 완료 표시">${esc(e.name)}<span class="x" data-act="delEx" data-sem="${i}" data-uid="${e.uid}">×</span></span>`).join('')}
-      <button class="exadd" data-act="addEx" data-sem="${i}">+ 추가</button></div>
+    <button class="addc" data-act="add" data-sem="${i}">+ 과목 추가</button>
+    ${ACT_KEYS.map(k => `<div class="ex"><span class="exl">${ACT[k].label}</span>${rm.acts[k][i].map(a => actChip(rm, k, a, i, true)).join('')}
+      <button class="exadd" data-act="addAct" data-kind="${k}" data-sem="${i}">+ 추가</button></div>`).join('')}
   </section>`;
 }
 function itemHtml(x){
-  const s = x.status === 'done' ? `<span class="st done">✓ ${x.grade || '이수'}</span>` : x.status === 'now' ? '<span class="st now">수강 중</span>' : '';
+  const s = x.status === 'done' ? `<span class="st done ${x.grade === 'F' ? 'f' : ''}">✓ ${x.grade || '성적 입력'}</span>` : x.status === 'now' ? '<span class="st now">수강 중</span>' : '';
   return `<button class="it t-${TYPECLS[x.type]} ${x.filler || x.generic ? 'filler' : ''}" data-act="item" data-uid="${x.uid}" ${x.status === 'plan' ? 'draggable="true"' : ''}>
-    <span class="nm">${esc(x.name)}${x.moved ? '<small>↪ 1학년 미이수 과목이라 옮겼어요</small>' : ''}</span>${s}<span class="cr">${x.cr}학점</span></button>`;
+    <span class="nm">${esc(x.name)}${x.moved ? '<small>↪ 지난 학기에 듣지 않아 옮겼어요</small>' : ''}</span>${s}<span class="cr">${x.cr}학점</span></button>`;
 }
 
 /* ===================== 모달 ===================== */
 function openModal(html){ document.getElementById('modal').innerHTML = html; document.getElementById('mbg').classList.add('on'); }
 function closeModal(){ document.getElementById('mbg').classList.remove('on'); }
 document.getElementById('mbg').addEventListener('click', e => { if(e.target.id === 'mbg') closeModal(); });
+const gradeOpts = g => `<option value="">성적 미입력</option>${GRADES.map(x => `<option ${g === x ? 'selected' : ''}>${x}</option>`).join('')}`;
 
 function itemModal(uid){
   const f = findItem(uid); if(!f) return; const x = f.it, cur = +st.profile.cur;
   const pre = x.cid && COURSES[x.cid] && COURSES[x.cid].pre ? COURSES[x.cid].pre.map(c => COURSES[c].name).join(', ') : '';
-  let body = '';
-  if(x.status === 'done') body = `<p>이수를 마친 과목이에요${x.grade ? ` (성적 ${x.grade})` : ''}. 성적은 1단계 '내 정보 입력'에서 바꿀 수 있어요.</p>`;
-  else if(x.status === 'now') body = `<p>이번 학기에 수강 중인 과목이에요.</p>`;
-  else body = `
-    <div class="sect"><label class="f">과목명</label><div class="row"><input type="text" id="mName" value="${esc(x.name)}" style="flex:1"><button class="btn sm" data-act="saveName" data-uid="${uid}">저장</button></div></div>
-    <div class="sect"><label class="f">다른 학기로 옮기기</label><div class="row">
-      <select id="mSem" style="flex:1">${[...Array(SEMS).keys()].filter(i => i > cur).map(i => `<option value="${i}" ${i === f.i ? 'selected' : ''}>${semLabel(i)} (${semYear(i)})</option>`).join('')}</select>
-      <button class="btn sm" data-act="moveItem" data-uid="${uid}">옮기기</button></div></div>
-    <div class="sect"><button class="btn danger sm" data-act="delItem" data-uid="${uid}">로드맵에서 빼기</button></div>`;
-  openModal(`<h3>${esc(x.name)}</h3><div class="meta">${x.type} · ${x.cr}학점 · ${semLabel(f.i)}${pre ? ` · 선수과목: ${pre}` : ''}</div>${body}
-    <div class="row"><button class="btn ghost sm right" data-act="close">닫기</button></div>`);
+  const meta = `${x.type} · ${x.cr}학점 · ${semLabel(f.i)}${pre ? ` · 선수과목: ${pre}` : ''}`;
+  if(x.fixed){
+    openModal(`<h3>${esc(x.name)}</h3><div class="meta">${meta}</div><p>1단계 '내 정보 입력'에서 입력한 교양 학점이에요. 그곳에서 바꿀 수 있어요.</p>
+      <div class="row"><button class="btn ghost sm right" data-act="close">닫기</button></div>`); return;
+  }
+  const nameRow = `<div class="sect"><label class="f">과목명</label><input type="text" id="mName" value="${esc(x.name)}"></div>`;
+  let body;
+  if(f.i <= cur){
+    body = `${nameRow}
+    <div class="sect"><label class="f">이수 결과</label><div class="row" style="gap:6px">
+      <select id="mStat" style="flex:1"><option value="done" ${x.status === 'done' ? 'selected' : ''}>이수했어요</option>
+        ${f.i === cur ? `<option value="now" ${x.status === 'now' ? 'selected' : ''}>수강 중이에요</option>` : ''}
+        <option value="skip">듣지 않았어요 (다음 학기로 옮기기)</option></select>
+      <select id="mGrade" style="flex:1">${gradeOpts(x.grade)}</select></div>
+      <p class="muted">이수한 과목은 최종 학점을 골라 주세요. F는 졸업 학점에서 빠지고 재수강 알림이 떠요.</p></div>
+    <div class="row"><button class="btn danger sm" data-act="delItem" data-uid="${uid}">로드맵에서 빼기</button>
+      <button class="btn ghost sm right" data-act="close">취소</button><button class="btn sm" data-act="saveItem" data-uid="${uid}">저장</button></div>`;
+  } else {
+    body = `${nameRow}
+    <div class="sect"><label class="f">학기</label>
+      <select id="mSem">${[...Array(SEMS).keys()].filter(i => i > cur).map(i => `<option value="${i}" ${i === f.i ? 'selected' : ''}>${semLabel(i)} (${semYear(i)})</option>`).join('')}</select></div>
+    <div class="row"><button class="btn danger sm" data-act="delItem" data-uid="${uid}">로드맵에서 빼기</button>
+      <button class="btn ghost sm right" data-act="close">취소</button><button class="btn sm" data-act="saveItem" data-uid="${uid}">저장</button></div>`;
+  }
+  openModal(`<h3>${esc(x.name)}</h3><div class="meta">${meta}</div>${body}`);
 }
 function addModal(sem){
-  const rm = st.rm, placed = new Set(rm.items.flat().filter(x => x.cid).map(x => x.cid));
-  const missing = [...Object.entries(rm.req).map(([k,n]) => [k,n,'공통 필수']), ...Object.entries(rm.core).map(([k,n]) => [k,n,'트랙·전공 핵심'])].filter(([k]) => !placed.has(k));
-  const others = rm.detailed ? Object.keys(COURSES).filter(c => !placed.has(c) && !rm.req[c] && !rm.core[c]) : [];
+  const rm = RM(), placed = new Set(rm.items.flat().filter(x => x.cid).map(x => x.cid));
+  const missing = [...Object.entries(rm.req).map(([k,n]) => [k,n,'공통 필수']), ...Object.entries(rm.core).map(([k,n]) => [k,n,'1트랙 핵심']),
+    ...Object.entries(rm.core2).map(([k,n]) => [k,n,'2트랙 핵심'])].filter(([k]) => !placed.has(k));
+  const others = rm.detailed ? Object.keys(COURSES).filter(c => !placed.has(c) && !rm.req[c] && !rm.core[c] && !rm.core2[c]) : [];
   openModal(`<h3>${semLabel(sem)}에 과목 추가</h3><div class="meta">${semYear(sem)}</div>
     ${missing.length ? `<div class="sect"><label class="f">빠진 과목 다시 넣기</label><div class="lib">
-      ${missing.map(([k,n,g]) => `<button data-act="addBack" data-k="${k}" data-sem="${sem}">${esc(n)}<span>${g}</span></button>`).join('')}</div></div>` : ''}
+      ${missing.map(([k,n,g]) => `<button data-act="addBack" data-k="${k}" data-sem="${sem}">${esc(n || k)}<span>${g}</span></button>`).join('')}</div></div>` : ''}
     ${others.length ? `<div class="sect"><label class="f">컴퓨터공학부 다른 트랙 과목 (전공선택)</label><div class="lib">
       ${others.map(c => `<button data-act="addCourse" data-cid="${c}" data-sem="${sem}">${COURSES[c].name}<span>${COURSES[c].cr}학점</span></button>`).join('')}</div></div>` : ''}
     <div class="sect"><label class="f">직접 입력</label><div class="row">
@@ -1135,24 +1506,64 @@ function addModal(sem){
       ${['교양선택','전공선택','일반선택'].map(k => `<button class="btn ghost sm" data-act="addFiller" data-kind="${k}" data-sem="${sem}">${k} 3학점</button>`).join('')}</div></div>
     <div class="row"><button class="btn ghost sm right" data-act="close">닫기</button></div>`);
 }
-function exModal(sem){
-  openModal(`<h3>${semLabel(sem)} 비교과 추가</h3><div class="meta">HSP에서 찾은 프로그램 이름을 적어 주세요.</div>
-    <div class="row"><input type="text" id="mEx" placeholder="예: 신입생 진로 캠프" style="flex:1"><button class="btn sm" data-act="saveEx" data-sem="${sem}">추가</button></div>
-    <div class="row" style="margin-top:14px"><button class="btn ghost sm right" data-act="close">닫기</button></div>`);
+/* 비교과·학사제도·교외활동 추가/수정 (uid가 없으면 새로 추가) */
+function actModal(kind, sem, uid){
+  const a = uid ? findAct(kind, sem, uid) : null, A = ACT[kind];
+  openModal(`<h3>${semLabel(sem)} ${A.label} ${a ? '수정' : '추가'}</h3><div class="meta">${A.hint}</div>
+    <div class="sect"><label class="f">이름</label><input type="text" id="aName" list="aPre" value="${a ? esc(a.name) : ''}" placeholder="예: ${esc(A.presets[0])}">
+      <datalist id="aPre">${A.presets.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+      <div class="chips" style="margin-top:8px">${A.presets.map(x => `<button class="chip" data-act="preset" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
+    <div class="sect row" style="gap:10px">
+      <div style="flex:1"><label class="f">상태</label><select id="aStat">${['plan','apply','done'].map(v => `<option value="${v}" ${(a ? a.status : 'plan') === v ? 'selected' : ''}>${stLabel(kind, v)}</option>`).join('')}</select></div>
+      ${A.pt ? `<div style="flex:1"><label class="f">비교과 포인트</label><input type="number" id="aPt" min="0" max="200" value="${a ? +a.pt || 0 : 20}"></div>` : ''}
+    </div>
+    <div class="row">${a ? `<button class="btn danger sm" data-act="delAct" data-kind="${kind}" data-sem="${sem}" data-uid="${uid}">삭제</button>` : ''}
+      <button class="btn ghost sm right" data-act="close">취소</button>
+      <button class="btn sm" data-act="saveAct" data-kind="${kind}" data-sem="${sem}" data-uid="${uid || ''}">저장</button></div>`);
+  setTimeout(() => { const i = document.getElementById('aName'); i && i.focus(); }, 30);
 }
-function confirmModal(text, key){
-  openModal(`<h3>로드맵을 새로 만들까요?</h3><p>${text}</p>
+function confirmModal(title, text, act, data){
+  openModal(`<h3>${title}</h3><p>${text}</p>
     <div class="row"><button class="btn ghost sm" data-act="close">취소</button>
-    <button class="btn lime sm right" data-act="build" data-key="${key}">새로 만들기</button></div>`);
+    <button class="btn lime sm right" data-act="${act}" ${Object.entries(data || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>확인</button></div>`);
+}
+function pickModal(key){
+  const name = findCand(key, +st.profile.entry).name, full = st.rms.length >= MAX_RMS;
+  openModal(`<h3>'${esc(name)}' 로드맵 만들기</h3>
+    <p>로드맵은 트랙 조합별로 ${MAX_RMS}개까지 만들어 비교할 수 있어요. 그중 하나를 대표 로드맵으로 정해요.</p>
+    <div class="row" style="flex-direction:column;align-items:stretch;gap:8px">
+      ${full ? `<p class="err">로드맵이 이미 ${MAX_RMS}개예요. 지금 보고 있는 로드맵을 바꾸거나 하나를 지워 주세요.</p>` : `<button class="btn lime" data-act="buildNew" data-key="${key}">새 로드맵으로 추가하기</button>`}
+      <button class="btn ghost" data-act="buildReplace" data-key="${key}">지금 로드맵(${esc(rmTitle(RM()))})을 이 트랙으로 바꾸기</button>
+      <button class="btn ghost sm" data-act="close">취소</button></div>`);
+}
+function renameModal(){
+  const rm = RM();
+  openModal(`<h3>로드맵 이름 바꾸기</h3><div class="meta">비워 두면 트랙 이름으로 보여요.</div>
+    <input type="text" id="mRm" maxlength="30" value="${esc(rm.title || '')}" placeholder="${esc(rmTitle(Object.assign({}, rm, {title:''})))}">
+    <div class="row" style="margin-top:14px"><button class="btn ghost sm right" data-act="close">취소</button><button class="btn sm" data-act="saveRmName">저장</button></div>`);
 }
 
 /* ===================== 이벤트 ===================== */
-function build(key){ st.rm = generate(key); save(); closeModal(); if(route() !== 'roadmap') location.hash = '#roadmap'; else render(); }
-function resetUnit(){ const u = unitById(st.profile.unit); st.profile.y1 = y1Default(u); st.analyzed = false; st.analysis = null; st.rm = null; }
+function addRm(rm){ st.rms.push(rm); st.active = rm.id; if(!st.rep || !st.rms.some(r => r.id === st.rep)) st.rep = rm.id; }
+function goRoadmap(){ save(); closeModal(); if(route() !== 'roadmap') location.hash = '#roadmap'; else render(); }
+function resetUnit(){ const u = unitById(st.profile.unit); st.profile.y1 = y1Default(u); st.analyzed = false; st.analysis = null; st.rms = []; st.active = st.rep = null; }
+function moveTo(rm, f, to){ rm.items[f.i].splice(f.j, 1); f.it.moved = false; rm.items[to].push(f.it); }
+function setItemResult(f, stat, grade){
+  const rm = RM(), x = f.it, cur = +st.profile.cur;
+  if(stat === 'skip'){ x.status = 'plan'; x.grade = ''; moveTo(rm, f, Math.min(cur + 1, SEMS - 1)); x.moved = true; }
+  else { x.status = stat; x.grade = stat === 'done' ? grade : ''; }
+  // 1학년 과목이면 1단계 입력값에도 반영해요
+  if(x.y1){ const r = st.profile.y1.find(y => y.cid === x.cid); if(r) r.grade = x.status === 'done' ? (x.grade || r.grade || '') : x.status === 'now' ? 'now' : ''; }
+}
+function download(name, text){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type:'application/json'})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if(!el) return;
-  const a = el.dataset.act, sem = +el.dataset.sem, uid = +el.dataset.uid, p = st.profile;
+  const a = el.dataset.act, sem = +el.dataset.sem, uid = +el.dataset.uid, p = st.profile, rm = RM();
   switch(a){
     case 'chip': {
       const arr = p[el.dataset.group], v = el.dataset.val, k = arr.indexOf(v);
@@ -1166,7 +1577,7 @@ document.addEventListener('click', e => {
         mode: st.profile.mode || 'simple', detail:Object.assign({}, DETAIL_DEMO)};
       st.analysis = null;
       st.profile.y1[0].grade = 'A+'; st.profile.y1[1].grade = 'B+'; st.profile.y1[2].grade = 'now'; st.profile.y1[3].grade = 'now';
-      st.analyzed = false; st.rm = null; ui.err = ''; save(); render(); break;
+      st.analyzed = false; st.rms = []; st.active = st.rep = null; ui.err = ''; save(); render(); break;
     }
     case 'mode': p.mode = el.dataset.m; ui.err = ''; save(); render(); break;
     case 'switchMode':
@@ -1177,43 +1588,104 @@ document.addEventListener('click', e => {
       break;
     case 'demoDetail': p.detail = Object.assign({}, DETAIL_DEMO); ui.err = ''; save(); render(); break;
     case 'analyze': runAnalyze(); break;
-    case 'pick':
-      if(st.rm) confirmModal(`'${esc(findCand(el.dataset.key, +p.entry).name)}' 기준으로 다시 만들면 지금까지 수정한 로드맵 내용은 사라져요.`, el.dataset.key);
-      else build(el.dataset.key);
+    // 로드맵 만들기·관리
+    case 'pick': if(rm) pickModal(el.dataset.key); else { addRm(generate(el.dataset.key)); goRoadmap(); } break;
+    case 'buildNew': if(st.rms.length < MAX_RMS){ addRm(generate(el.dataset.key)); ui.t2 = ''; } goRoadmap(); break;
+    case 'buildReplace': {
+      const n = generate(el.dataset.key); Object.assign(n, {id:rm.id, goals:rm.goals, after:rm.after, created:rm.created});
+      st.rms[st.rms.indexOf(rm)] = n; ui.t2 = ''; goRoadmap(); break;
+    }
+    case 'regen': confirmModal('처음 상태로 다시 만들까요?', '과목 배치를 처음 생성된 상태로 되돌려요. 직접 옮기거나 추가한 과목, 입력한 성적은 사라져요. (학기 목표·졸업 후 계획·비교과 등 활동은 남아요)', 'doRegen'); break;
+    case 'doRegen': st.rms[st.rms.indexOf(rm)] = rebuild(rm); goRoadmap(); break;
+    case 'applyT2': {
+      const k = ui.t2 !== '' ? ui.t2 : (document.querySelector('[data-f=t2sel]') || {}).value || '';
+      if((k || null) === (rm.key2 || null)) break;
+      const name = k ? findCand(k, +p.entry).name : '';
+      confirmModal(k ? `2트랙을 '${esc(name)}'(으)로 정할까요?` : '2트랙을 없앨까요?', '2트랙 과목을 넣어 과목 배치를 다시 만들어요. 직접 옮기거나 추가한 과목, 입력한 성적은 사라져요. (학기 목표·졸업 후 계획·활동은 남아요)', 'doT2', {key:k});
       break;
-    case 'build': build(el.dataset.key); break;
-    case 'regen': confirmModal('처음 생성된 상태로 되돌려요. 직접 옮기거나 추가한 내용은 사라져요.', st.rm.key); break;
-    case 'item': itemModal(uid); break;
-    case 'add': addModal(sem); break;
-    case 'addBack': {
-      const k = el.dataset.k, n = st.rm.req[k] || st.rm.core[k];
-      st.rm.items[sem].push(mk({cid:k, name:n, cr:3, type: st.rm.core[k] ? '트랙' : (k.startsWith('Y') || COURSES[k] && COURSES[k].type === '전공기초' ? '전공기초' : '전공'), generic: !COURSES[k]}));
+    }
+    case 'doT2': st.rms[st.rms.indexOf(rm)] = rebuild(rm, el.dataset.key || null); ui.t2 = ''; goRoadmap(); break;
+    case 'selRm': st.active = el.dataset.id; ui.t2 = ''; save(); render(); break;
+    case 'setRep': st.rep = rm.id; save(); render(); break;
+    case 'renameRm': renameModal(); setTimeout(() => { const i = document.getElementById('mRm'); i && i.focus(); }, 30); break;
+    case 'saveRmName': rm.title = document.getElementById('mRm').value.trim(); save(); closeModal(); render(); break;
+    case 'dupRm': {
+      if(st.rms.length >= MAX_RMS) break;
+      const n = JSON.parse(JSON.stringify(rm)); n.id = null; n.title = `${rmTitle(rm)} (복사본)`; n.created = Date.now();
+      st.rms.push(normRm(n)); st.active = n.id; save(); render(); break;
+    }
+    case 'delRm': confirmModal('이 로드맵을 지울까요?', `'${esc(rmTitle(rm))}' 로드맵을 지워요. 되돌릴 수 없어요.`, 'doDelRm'); break;
+    case 'doDelRm': {
+      st.rms = st.rms.filter(r => r !== rm);
+      st.active = st.rms[0] ? st.rms[0].id : null;
+      if(!st.rms.some(r => r.id === st.rep)) st.rep = st.active;
       save(); closeModal(); render(); break;
     }
-    case 'addCourse': { const c = el.dataset.cid; st.rm.items[sem].push(mk({cid:c, name:COURSES[c].name, cr:COURSES[c].cr, type:'전공선택'})); save(); closeModal(); render(); break; }
+    case 'rmView': ui.rmView = el.dataset.v; render(); break;
+    // 과목
+    case 'item': itemModal(uid); break;
+    case 'saveItem': {
+      const f = findItem(uid); if(!f){ closeModal(); break; }
+      const v = document.getElementById('mName').value.trim();
+      if(v && v !== f.it.name){ f.it.name = v; f.it.filler = false; f.it.generic = false; if(f.it.y1){ const r = p.y1.find(y => y.cid === f.it.cid); if(r) r.name = v; } }
+      const ms = document.getElementById('mStat');
+      if(ms) setItemResult(f, ms.value, document.getElementById('mGrade').value);
+      else { const to = +document.getElementById('mSem').value; if(to !== f.i) moveTo(rm, f, to); }
+      save(); closeModal(); render(); break;
+    }
+    case 'delItem': { const f = findItem(uid); if(f){ rm.items[f.i].splice(f.j, 1); save(); } closeModal(); render(); break; }
+    case 'add': addModal(sem); break;
+    case 'addBack': {
+      const k = el.dataset.k, n = rm.req[k] || rm.core[k] || rm.core2[k] || k;
+      const type = rm.core[k] ? '트랙' : rm.core2[k] ? '트랙2' : (k.startsWith('Y') || COURSES[k] && COURSES[k].type === '전공기초' ? '전공기초' : '전공');
+      rm.items[sem].push(mk({cid:k, name:n, cr:3, type, generic: !COURSES[k], status:semState(sem, +p.cur)}));
+      save(); closeModal(); render(); break;
+    }
+    case 'addCourse': { const c = el.dataset.cid; rm.items[sem].push(mk({cid:c, name:COURSES[c].name, cr:COURSES[c].cr, type:'전공선택', status:semState(sem, +p.cur)})); save(); closeModal(); render(); break; }
     case 'addNew': {
       const v = document.getElementById('mNew').value.trim(), t = document.getElementById('mType').value;
-      if(v){ st.rm.items[sem].push(mk({name:v, cr:3, type:t})); save(); } closeModal(); render(); break;
+      if(v){ rm.items[sem].push(mk({name:v, cr:3, type:t, status:semState(sem, +p.cur)})); save(); } closeModal(); render(); break;
     }
-    case 'addFiller': st.rm.items[sem].push(filler(el.dataset.kind)); save(); closeModal(); render(); break;
-    case 'saveName': {
-      const f = findItem(uid), v = document.getElementById('mName').value.trim();
-      if(f && v){ f.it.name = v; f.it.filler = false; f.it.generic = false; save(); } closeModal(); render(); break;
+    case 'addFiller': { const x = filler(el.dataset.kind); x.status = semState(sem, +p.cur); rm.items[sem].push(x); save(); closeModal(); render(); break; }
+    // 비교과·학사제도·교외활동
+    case 'addAct': actModal(el.dataset.kind, sem, 0); break;
+    case 'editAct': actModal(el.dataset.kind, sem, uid); break;
+    case 'preset': { const i = document.getElementById('aName'); if(i){ i.value = el.dataset.v; i.focus(); } break; }
+    case 'saveAct': {
+      const kind = el.dataset.kind, r = REP() && route() === 'dash' ? REP() : rm;
+      const v = document.getElementById('aName').value.trim(); if(!v){ document.getElementById('aName').focus(); break; }
+      const stv = document.getElementById('aStat').value, ptI = document.getElementById('aPt');
+      const pt = ptI ? Math.max(0, Math.min(200, Math.round(+ptI.value || 0))) : undefined;
+      const x = uid ? findAct(kind, sem, uid, r) : null;
+      if(x) Object.assign(x, {name:v, status:stv}, ptI ? {pt} : {});
+      else r.acts[kind][sem].push(Object.assign({uid: st.seq++, name:v, status:stv}, ptI ? {pt} : {}));
+      save(); closeModal(); render(); break;
     }
-    case 'moveItem': {
-      const f = findItem(uid), to = +document.getElementById('mSem').value;
-      if(f){ st.rm.items[f.i].splice(f.j, 1); f.it.moved = false; st.rm.items[to].push(f.it); save(); } closeModal(); render(); break;
+    case 'delAct': { const kind = el.dataset.kind, r = route() === 'dash' ? REP() : rm; r.acts[kind][sem] = r.acts[kind][sem].filter(x => x.uid !== uid); save(); closeModal(); render(); break; }
+    // 이번 학기
+    case 'curMove': {
+      const to = Math.max(0, Math.min(SEMS - 1, +p.cur + +el.dataset.d));
+      if(+el.dataset.d > 0){
+        const left = REP().items[+p.cur].filter(x => x.status === 'now' && !x.fixed).length;
+        if(left) { confirmModal('다음 학기로 넘어갈까요?', `이번 학기에 아직 이수 체크하지 않은 과목이 ${left}개 있어요. 넘어가면 '이수(성적 미입력)'로 처리되고, 나중에 로드맵에서 고칠 수 있어요.`, 'doCur', {to}); break; }
+      }
+      p.cur = to; syncRoadmap(); save(); render(); window.scrollTo(0, 0); break;
     }
-    case 'delItem': { const f = findItem(uid); if(f){ st.rm.items[f.i].splice(f.j, 1); save(); } closeModal(); render(); break; }
-    case 'ex': { const x = st.rm.extras[sem].find(e => e.uid === uid); if(x){ x.done = !x.done; save(); render(); } break; }
-    case 'delEx': st.rm.extras[sem] = st.rm.extras[sem].filter(e => e.uid !== uid); save(); render(); break;
-    case 'addEx': exModal(sem); setTimeout(() => { const i = document.getElementById('mEx'); i && i.focus(); }, 30); break;
-    case 'saveEx': {
-      const v = document.getElementById('mEx').value.trim();
-      if(v){ st.rm.extras[sem].push({uid: st.seq++, name: v, done: false}); save(); } closeModal(); render(); break;
+    case 'doCur': p.cur = +el.dataset.to; syncRoadmap(); save(); closeModal(); render(); window.scrollTo(0, 0); break;
+    // 포트폴리오
+    case 'print': window.print(); break;
+    case 'exportJson': {
+      const r = REP(); const data = {app:'hangeoreum', v:3, exported:new Date().toISOString(), entry:+p.entry, unit:p.unit, roadmap:r};
+      download(`한걸음_로드맵_${(rmTitle(r) || 'roadmap').replace(/[^\w가-힣]+/g, '_')}.json`, JSON.stringify(data, null, 2)); break;
     }
     case 'close': closeModal(); break;
   }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeModal();
+  if((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button][data-act]')){ e.preventDefault(); e.target.click(); return; }
+  const map = {mName:'saveItem', mNew:'addNew', aName:'saveAct', mRm:'saveRmName'};
+  if(e.key === 'Enter' && map[e.target.id] && !e.isComposing){ e.preventDefault(); const b = document.querySelector(`#modal [data-act="${map[e.target.id]}"]`); b && b.click(); }
 });
 document.addEventListener('input', e => {
   const f = e.target.dataset.f; if(!f) return;
@@ -1226,6 +1698,8 @@ document.addEventListener('input', e => {
     const t = document.getElementById('dlen'); if(t) t.textContent = detailLen(st.profile.detail);
     save();
   }
+  if(f === 'after'){ const r = RM(); if(r){ r.after[+e.target.dataset.i] = e.target.value; save(); } }
+  if(f === 'goal'){ const r = REP(); if(r){ r.goals[+e.target.dataset.i] = e.target.value; save(); } }
 });
 async function runAnalyze(){
   const p = st.profile;
@@ -1241,30 +1715,54 @@ async function runAnalyze(){
   st.analyzed = true; ui.err = ''; save();
   if(route() === 'recommend') render(); else location.hash = '#recommend';
 }
+function importRoadmap(file){
+  const fr = new FileReader();
+  fr.onload = () => {
+    let d; try{ d = JSON.parse(fr.result); }catch(err){ d = null; }
+    const r = d && d.app === 'hangeoreum' && d.roadmap;
+    if(!r || !Array.isArray(r.items) || r.items.length !== SEMS || !findCand(r.key, +st.profile.entry)){
+      openModal(`<h3>가져오지 못했어요</h3><p>한걸음에서 내보낸 로드맵 파일(.json)인지 확인해 주세요.</p><div class="row"><button class="btn ghost sm right" data-act="close">닫기</button></div>`); return;
+    }
+    if(st.rms.length >= MAX_RMS){ openModal(`<h3>로드맵이 가득 찼어요</h3><p>로드맵은 ${MAX_RMS}개까지 만들 수 있어요. 하나를 지운 뒤 다시 가져와 주세요.</p><div class="row"><button class="btn ghost sm right" data-act="close">닫기</button></div>`); return; }
+    // 다른 사람의 이수 결과는 빼고 '계획'만 가져와요
+    const n = normRm(JSON.parse(JSON.stringify(r))); n.id = null; normRm(n);
+    n.title = `${rmTitle(r)} (가져옴)`;
+    n.items.forEach(arr => arr.forEach(x => { x.uid = st.seq++; if(!x.fixed){ x.status = 'plan'; x.grade = ''; } }));
+    n.items[0] = n.items[0].filter(x => !x.fixed);
+    ACT_KEYS.forEach(k => n.acts[k].forEach(arr => arr.forEach(a => { a.uid = st.seq++; a.status = 'plan'; })));
+    addRm(n); syncRoadmap(); goRoadmap();
+  };
+  fr.readAsText(file);
+}
 document.addEventListener('change', e => {
-  const f = e.target.dataset.f; if(!f || f === 'name' || f === 'y1name' || f === 'detail') return;
+  const f = e.target.dataset.f; if(!f || ['name', 'y1name', 'detail', 'after', 'goal'].includes(f)) return;
   const p = st.profile;
-  if(f === 'cur'){ p.cur = +e.target.value; syncRoadmap(); }
+  if(f === 't2sel'){ ui.t2 = e.target.value; return; }
+  if(f === 'importJson'){ if(e.target.files[0]) importRoadmap(e.target.files[0]); e.target.value = ''; return; }
+  if(f === 'idone' || f === 'igrade'){
+    const r = REP(), x = findItem(+e.target.dataset.uid, r); if(!x) return;
+    const prevActive = st.active; st.active = r.id;
+    if(f === 'idone') setItemResult(x, e.target.checked ? 'done' : (x.i === +p.cur ? 'now' : 'done'), x.it.grade);
+    else setItemResult(x, 'done', e.target.value);
+    st.active = prevActive;
+  }
+  else if(f === 'astat'){ const r = REP(), a = findAct(e.target.dataset.kind, +e.target.dataset.sem, +e.target.dataset.uid, r); if(a) a.status = e.target.value; }
+  else if(f === 'cur'){ p.cur = +e.target.value; syncRoadmap(); }
   else if(f === 'entry'){
     p.entry = +e.target.value; if(p.entry === 2027) p.cur = 0;
     const u0 = unitById(p.unit);
     if(!avail(u0, p.entry)){
       p.unit = u0.col === 'fp' ? (p.entry === 2027 ? 'fp_new' : 'fp_aisw') : ({cc_robot:'me', g_pol:'g_kor'}[p.unit] || 'cse');
       resetUnit();
-    } else { st.analyzed = false; st.analysis = null; st.rm = null; }
+    } else { st.analyzed = false; st.analysis = null; st.rms = []; st.active = st.rep = null; }
   }
   else if(f === 'unit'){ p.unit = e.target.value; resetUnit(); }
   else if(f === 'y1grade'){ p.y1[+e.target.dataset.i].grade = e.target.value; syncRoadmap(); }
   else if(f === 'gyo'){ p.gyo = Math.max(0, Math.min(40, +e.target.value || 0)); syncRoadmap(); }
   save(); render();
 });
-document.addEventListener('keydown', e => {
-  if(e.key === 'Escape') closeModal();
-  const map = {mEx:'saveEx', mName:'saveName', mNew:'addNew'};
-  if(e.key === 'Enter' && map[e.target.id]){ const b = document.querySelector(`[data-act="${map[e.target.id]}"]`); b && b.click(); }
-});
 
-/* 드래그로 학기 이동 */
+/* 드래그로 학기 이동 (앞으로의 학기끼리만) */
 let dragUid = null;
 document.addEventListener('dragstart', e => {
   const it = e.target.closest && e.target.closest('.it[draggable="true"]');
@@ -1279,7 +1777,7 @@ document.addEventListener('dragleave', e => { const s = e.target.closest && e.ta
 document.addEventListener('drop', e => {
   const s = e.target.closest && e.target.closest('.sem[data-drop]'); if(!s || dragUid === null) return;
   e.preventDefault(); const f = findItem(dragUid), to = +s.dataset.sem;
-  if(f && f.i !== to){ st.rm.items[f.i].splice(f.j, 1); f.it.moved = false; st.rm.items[to].push(f.it); save(); }
+  if(f && f.i !== to){ moveTo(RM(), f, to); save(); }
   dragUid = null; render();
 });
 document.addEventListener('dragend', () => { dragUid = null; document.querySelectorAll('.sem.over').forEach(x => x.classList.remove('over')); });
