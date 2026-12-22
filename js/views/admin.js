@@ -1,10 +1,11 @@
 // 3순위 시스템 관리자 대시보드
 // 운영 현황(로드맵·사용 기록 분석) · 데이터 관리(교육과정·비교과·졸업요건·학사 일정) · 추천 로드맵 업로드
-// 예시 데이터는 없어요. 여기서 넣은 데이터만 학생 화면에 쓰여요.
+// 학교 공식 데이터를 기본으로 쓰고, 여기서 넣은 값이 있으면 그 값이 우선이에요. 예시 데이터는 없어요.
 import { st, save, publicList, uploadRecommended, removeUpload, exportData, logEvent } from '../store.js';
 import { keyName, TAGS, findCand } from '../data/units.js';
 import { REQ, REQ_FIELDS, setReq, hasReq, CATS, CAT_CLS, allCourses, extras, schedule, EVENT_KINDS, importCourses, importExtras,
-  addEvent, removeBy, clearKind, ownerOptions, upcoming, ddLabel } from '../data/catalog.js';
+  addEvent, removeBy, clearKind, ownerOptions, upcoming, ddLabel, officialOn, setOfficial, reqEdited } from '../data/catalog.js';
+import { SOURCES, CHECKED } from '../data/official.js';
 import { stats, rates } from '../metrics.js';
 import { esc, act, onChange, rerender, toast, pct, openModal, closeModal } from '../ui.js';
 
@@ -21,8 +22,9 @@ export function render(){
   const t = tab();
   return `
   <div class="pagehead"><h1>관리자</h1><span class="phase">운영</span>
-    <p>학생 데이터를 분석하고, 학생 화면에 쓰일 교육과정·비교과·졸업요건·학사 일정을 넣어요. 예시 데이터는 없고, 여기서 넣은 데이터만 쓰여요.</p></div>
+    <p>학생 데이터를 분석하고, 학생 화면에 쓰일 교육과정·비교과·졸업요건·학사 일정을 넣어요. 학교 공식 데이터가 기본으로 들어 있고, 여기서 넣은 값이 우선이에요.</p></div>
   ${dataStatus()}
+  ${officialCard()}
   <div class="atabs" role="tablist" aria-label="관리자 메뉴">${TABS.map(([k, l]) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? 'on' : ''}" data-act="adTab" data-k="${k}">${l}</button>`).join('')}</div>
   ${({ops, courses:coursesTab, extras:extrasTab, req:reqTab, schedule:scheduleTab, upload:uploadTab})[t]()}`;
 }
@@ -32,6 +34,13 @@ function dataStatus(){
   return `<div class="dstat">${n.map(([v, l]) => `<div class="${v ? '' : 'z'}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
 }
 
+// 공식 데이터 출처와 켜기·끄기
+function officialCard(){
+  const on = officialOn();
+  return `<div class="blank" style="margin:0 0 18px"><div class="row"><b>학교 공식 데이터 ${on ? '사용 중' : '꺼짐'}</b><span class="muted">${CHECKED} 확인 · 바뀔 수 있으니 학기마다 확인하세요</span>
+    <button class="btn ghost sm right" data-act="adOfficial" aria-pressed="${on}">${on ? '끄기' : '켜기'}</button></div>
+    <div class="muted" style="margin-top:6px">출처: ${Object.values(SOURCES).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(' · ')}</div></div>`;
+}
 /* ---------- 운영 현황 ---------- */
 function ops(){
   const all = publicList(), mine = st.roadmaps;
@@ -102,9 +111,10 @@ function coursesTab(){
     <div class="card"><div class="row"><h2 style="margin:0">등록된 교과목 <span class="muted num">${allCourses().length}</span></h2>
       <div class="right" style="width:min(260px,100%)">${ownerSelect('ad-ownerF', ui.courseFilter, true)}</div></div>
       ${list.length ? `<div class="scroll" style="max-height:520px;margin-top:10px"><table class="tb"><tr><th>과목</th><th>소속</th><th>학점</th><th>학년·학기</th><th></th></tr>
-        ${list.map(c => `<tr><td><span class="cat ${CAT_CLS[c.cat]}">${c.cat}</span> ${esc(c.name)}</td><td class="muted">${esc(ownerName(c.owner))}</td><td>${c.cr}</td><td>${c.y}학년 ${c.terms.join('·')}학기</td>
-          <td><button class="btn danger xs" data-act="adDelC" data-id="${c.id}" aria-label="${esc(c.name)} 삭제">삭제</button></td></tr>`).join('')}</table></div>
-        ${ui.courseFilter ? `<button class="btn danger sm" style="margin-top:10px" data-act="adClearC">이 소속 과목 모두 삭제</button>` : ''}`
+        ${list.slice(0, 300).map(c => `<tr><td><span class="cat ${CAT_CLS[c.cat]}">${c.cat}</span> ${esc(c.name)}</td><td class="muted">${esc(ownerName(c.owner))}</td><td>${c.cr}</td><td>${c.y}학년 ${c.terms.join('·')}학기</td>
+          <td>${c.official ? '<span class="pill">공식</span>' : `<button class="btn danger xs" data-act="adDelC" data-id="${c.id}" aria-label="${esc(c.name)} 삭제">삭제</button>`}</td></tr>`).join('')}</table></div>
+        ${list.length > 300 ? `<p class="muted">앞의 300개만 보여요. 위에서 소속을 고르면 전부 볼 수 있어요.</p>` : ''}
+        ${ui.courseFilter && list.some(c => !c.official) ? `<button class="btn danger sm" style="margin-top:10px" data-act="adClearC">직접 넣은 과목 모두 삭제</button>` : ''}`
         : '<p class="blank" style="margin-top:10px">등록된 교과목이 없어요. 교과목이 없으면 학생 로드맵은 빈 칸으로 만들어지고, 학생이 직접 과목을 입력해요.</p>'}
     </div></div>`;
 }
@@ -131,10 +141,10 @@ function extrasTab(){
 /* ---------- 졸업요건 ---------- */
 function reqTab(){
   return `<div class="card"><h2>졸업요건 기준</h2>
-    <p class="desc">학사 규정의 숫자를 넣어 주세요. 비워 둔 항목은 점검하지 않고, 학생 화면에도 '기준 미입력'으로 보여요.</p>
+    <p class="desc">학사 규정의 숫자를 넣어 주세요. 기본값은 학교 공식 기준(16학번 이후, 교양은 24학번 이후)이에요. 값을 바꾸면 바꾼 값을 쓰고, 비어 있는 항목은 점검하지 않아요.</p>
     <div class="reqgrid">${REQ_FIELDS.map(f => `<div><label class="f" for="rq-${f.k}">${f.l} <span class="muted">(${f.unit})</span></label>
       <input id="rq-${f.k}" type="number" min="0" inputmode="numeric" value="${REQ[f.k] ?? ''}" placeholder="미입력">${f.hint ? `<div class="muted" style="margin-top:4px">${f.hint}</div>` : ''}</div>`).join('')}</div>
-    <div class="row" style="margin-top:16px"><button class="btn" data-act="adReq">저장</button>${hasReq() ? '<button class="btn ghost sm" data-act="adReqClear">모두 비우기</button>' : ''}</div></div>`;
+    <div class="row" style="margin-top:16px"><button class="btn" data-act="adReq">저장</button>${reqEdited() ? '<button class="btn ghost sm" data-act="adReqClear">직접 넣은 값 지우기</button>' : ''}</div></div>`;
 }
 
 /* ---------- 학사 일정 ---------- */
@@ -152,7 +162,7 @@ function scheduleTab(){
         const u = upcoming(99).find(x => x.id === e.id);
         return `<tr><td><b>${esc(e.name)}</b><div class="muted">${esc(e.kind || '')}</div></td><td class="num">${e.start}${e.end && e.end !== e.start ? `<br>~ ${e.end}` : ''}</td>
           <td>${up.has(e.id) ? `<span class="pill ${u.ongoing || u.dd <= 7 ? 'hl' : ''}">${ddLabel(u)}</span>` : '<span class="muted">지남</span>'}</td>
-          <td><button class="btn danger xs" data-act="adDelE" data-id="${e.id}" aria-label="${esc(e.name)} 삭제">삭제</button></td></tr>`; }).join('')}</table>`
+          <td>${e.official ? '<span class="pill">공식</span>' : `<button class="btn danger xs" data-act="adDelE" data-id="${e.id}" aria-label="${esc(e.name)} 삭제">삭제</button>`}</td></tr>`; }).join('')}</table>`
         : '<p class="blank">등록된 일정이 없어요.</p>'}
     </div></div>
   <div class="card"><h2>학사 일정 연동 활용 계획</h2><p class="desc">로드맵을 만들고 끝나지 않도록, 학사 일정에 맞춰 다시 찾아오게 해요.</p>
@@ -179,6 +189,7 @@ function uploadTab(){
 }
 
 /* ---------- 액션 ---------- */
+act('adOfficial', () => { setOfficial(!officialOn()); logEvent('admin_data', 'official'); save(); toast(officialOn() ? '학교 공식 데이터를 켰어요.' : '학교 공식 데이터를 껐어요. 직접 넣은 데이터만 써요.', 'ok'); rerender(); });
 act('adTab', el => { st.ui.adminTab = el.dataset.k; ui.last = null; save(); rerender(); });
 onChange('adOwner', el => { ui.owner = el.value; });
 onChange('adOwnerF', el => { ui.courseFilter = el.value; rerender(); });
@@ -214,7 +225,7 @@ act('adReq', () => {
   const v = {}; REQ_FIELDS.forEach(f => { v[f.k] = document.getElementById('rq-' + f.k).value; });
   setReq(v); logEvent('admin_data', 'req'); save(); toast(hasReq() ? '졸업요건 기준을 저장했어요.' : '졸업요건 기준을 비웠어요.', 'ok'); rerender();
 });
-act('adReqClear', () => { setReq({}); save(); toast('졸업요건 기준을 비웠어요.'); rerender(); });
+act('adReqClear', () => { setReq({}); save(); toast('직접 넣은 값을 지웠어요.'); rerender(); });
 act('adEvent', () => {
   const name = document.getElementById('ev-name').value.trim(), start = document.getElementById('ev-start').value, end = document.getElementById('ev-end').value;
   if(!name){ toast('일정 이름을 적어 주세요.', 'bad'); document.getElementById('ev-name').focus(); return; }

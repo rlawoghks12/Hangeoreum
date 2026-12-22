@@ -1,8 +1,9 @@
 // 교과목 · 비교과 · 졸업요건 · 학사 일정
-// 예시 데이터는 넣지 않아요. 관리자 화면(#admin → 데이터 관리)에서 넣은 데이터만 써요.
+// 예시 데이터는 넣지 않아요. 학교 공식 데이터(official.js)를 기본으로 쓰고, 관리자 화면에서 넣은 값이 있으면 그 값이 우선이에요.
 // 지금은 브라우저(localStorage)에 저장되고, 배포 단계에서 store.js만 DB로 바꾸면 돼요.
 import { st } from '../store.js';
-import { selectableGroups } from './units.js';
+import { selectableGroups, unitById } from './units.js';
+import { OFFICIAL_COURSES, OFFICIAL_REQ, OFFICIAL_REQ_FP, OFFICIAL_SCHEDULE, normName } from './official.js';
 
 /* ===== 이수구분 ===== */
 export const CATS = ['전공기초', '전공필수', '전공선택', '교양필수', '일반교양', '일반선택'];
@@ -22,8 +23,12 @@ export const SYSTEMS = ['Micro Degree', '내가그린학기', '계절학기', '�
 export const OUTSIDES = ['공인외국어시험', '자격증 취득', '인턴십', '외부 공모전', '대외활동·서포터즈', '어학연수', '동아리 활동', '봉사활동'];
 
 /* ===== 저장소 ===== */
-export const emptyData = () => ({courses:[], extras:[], req:{}, schedule:[]});
+export const emptyData = () => ({courses:[], extras:[], req:{}, schedule:[], off:false});
 const D = () => { if(!st.data) st.data = emptyData(); return st.data; };
+// 공식 데이터 사용 여부 (관리자 화면에서 끌 수 있어요)
+export const officialOn = () => !D().off;
+export function setOfficial(on){ D().off = !on; }
+const col = () => { const u = unitById(st.profile.unit); return u ? u.col : ''; };
 
 /* ===== 졸업요건: 입력하지 않은 값은 null ===== */
 export const REQ_FIELDS = [
@@ -36,23 +41,35 @@ export const REQ_FIELDS = [
   {k:'ptSem',  l:'학기별 비교과 목표',      unit:'pt'},
 ];
 const num = v => (typeof v === 'number' && isFinite(v) && v > 0) ? v : null;
-export const REQ = new Proxy({}, { get: (_, k) => num(D().req[k]) });
+export const REQ = new Proxy({}, { get: (_, k) => num(D().req[k]) ?? (officialOn() ? num((col() === 'fp' ? OFFICIAL_REQ_FP : OFFICIAL_REQ)[k]) : null) });
+export const reqEdited = () => REQ_FIELDS.some(f => num(D().req[f.k]) !== null);
 export const hasReq = () => REQ_FIELDS.some(f => REQ[f.k] !== null);
 export const rq = (v, unit = '') => v === null || v === undefined ? '–' : `${v}${unit}`;   // 화면 표시용
-export function setReq(obj){ const r = D().req = {}; REQ_FIELDS.forEach(f => { const v = num(+obj[f.k]); if(v) r[f.k] = v; }); }
+export function setReq(obj){ const r = D().req = {}; REQ_FIELDS.forEach(f => { const v = num(+obj[f.k]); if(v && v !== REQ[f.k]) r[f.k] = v; }); }   // 공식 값과 다른 것만 저장
 
 /* ===== 교과목 ===== */
 // course = {id, name, cat, cr, y(권장 학년), terms([1]/[2]/[1,2]), owner(트랙 key · 'unit:<학부id>' · 'gyo' · 'free'), tags}
-export const allCourses = () => D().courses;
+// 공식 과목 + 관리자가 넣은 과목 (같은 소속에 같은 이름이면 관리자 과목이 우선)
+let memo = {key:null, list:[]};
+export function allCourses(){
+  const mine = D().courses;
+  if(!officialOn()) return mine;
+  if(!mine.length) return OFFICIAL_COURSES;
+  const sig = mine.map(c => c.id).join();
+  if(memo.key !== sig){ const has = new Set(mine.map(c => c.owner + '|' + normName(c.name))); memo = {key:sig, list:[...mine, ...OFFICIAL_COURSES.filter(c => !has.has(c.owner + '|' + normName(c.name)))]}; }
+  return memo.list;
+}
+export const sameCourse = (a, b) => normName(a) === normName(b);
 const byOrder = (a, b) => (a.y - b.y) || (a.terms[0] - b.terms[0]) || a.name.localeCompare(b.name, 'ko');
 export function trackCourses(key){
   if(!key) return [];
   const uid = key.split(':')[0];
-  return D().courses.filter(c => c.owner === key || c.owner === `unit:${uid}`).sort(byOrder);
+  return allCourses().filter(c => c.owner === key || c.owner === `unit:${uid}`).sort(byOrder);
 }
-export const gyoCourses = () => D().courses.filter(c => c.owner === 'gyo').sort(byOrder);
-export const freeCourses = () => D().courses.filter(c => c.owner === 'free').sort(byOrder);
-export const courseById = id => id ? (D().courses.find(c => c.id === id) || null) : null;
+// 공식 교양필수는 소속에 따라 달라요: 외국인 유학생은 별도 과목, 미래플러스대학은 기준이 달라 넣지 않아요
+export const gyoCourses = () => { const a = col() === 'glo' ? 'glo' : col() === 'fp' ? '' : 'dom'; return allCourses().filter(c => c.owner === 'gyo' && (!c.official || c.aud === a)).sort(byOrder); };
+export const freeCourses = () => allCourses().filter(c => c.owner === 'free').sort(byOrder);
+export const courseById = id => id ? (allCourses().find(c => c.id === id) || null) : null;
 export const hasCourses = key => trackCourses(key).length > 0;
 
 // 과목이 해당 트랙(학과)의 전공 학점으로 인정되는지
@@ -64,7 +81,8 @@ export function countsFor(course, key){
 // 로드맵에서 고를 수 있는 전체 카탈로그
 export function catalogFor(t1, t2){
   const seen = new Set(), out = [];
-  const add = (c, group) => { if(!seen.has(c.id)){ seen.add(c.id); out.push(Object.assign({group}, c)); } };
+  const add = (c, group) => { const k = normName(c.name); if(!seen.has(k)){ seen.add(k);   // 두 트랙에 같은 과목이 있으면 한 번만
+    out.push(Object.assign({group}, c)); } };
   trackCourses(t1).forEach(c => add(c, '1트랙'));
   trackCourses(t2).forEach(c => add(c, '2트랙'));
   gyoCourses().forEach(c => add(c, '교양'));
@@ -80,7 +98,7 @@ export const extraById = id => D().extras.find(x => x.id === id) || null;
 /* ===== 학사 일정 ===== */
 // event = {id, name, start:'YYYY-MM-DD', end:'YYYY-MM-DD'|'' , kind, note}
 export const EVENT_KINDS = ['수강신청', '개강·종강', '트랙 선택', '비교과', '상담', '기타'];
-export const schedule = () => D().schedule.slice().sort((a, b) => a.start.localeCompare(b.start));
+export const schedule = () => [...D().schedule, ...(officialOn() ? OFFICIAL_SCHEDULE : [])].sort((a, b) => a.start.localeCompare(b.start));
 const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 // 다가오는(또는 진행 중인) 일정과 D-day
