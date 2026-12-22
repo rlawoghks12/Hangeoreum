@@ -30,12 +30,12 @@ export function stats(rm, yr = 2026){
   });
   if(gpCr){ s.gpa = Math.round(gpSum / gpCr * 100) / 100; s.gpaN = gpCr; }
   // 졸업요건은 관리자가 입력한 항목만 점검해요
-  const lack = (b, need, label) => { if(need && b.plan < need) s.warns.push({lv:'x', t:`${label} 계획 학점이 ${b.plan}학점으로 졸업요건 ${need}학점보다 ${need - b.plan}학점 부족해요.`}); };
-  if(rm.t1) lack(s.t1, REQ.track, '1트랙'); else s.warns.push({lv:'w', t:'1트랙이 아직 정해지지 않았어요.'});
-  if(rm.t2) lack(s.t2, REQ.track, '2트랙'); else s.warns.push({lv:'w', t:'2트랙이 아직 정해지지 않았어요.'});
-  lack(s.gyo, REQ.gyo, '교양');
+  const lack = (b, need, label, fix) => { if(need && b.plan < need) s.warns.push({lv:'x', fix, t:`${label} 계획 학점이 ${b.plan}학점으로 졸업요건 ${need}학점보다 ${need - b.plan}학점 부족해요.`}); };
+  if(rm.t1) lack(s.t1, REQ.track, '1트랙', '1트랙'); else s.warns.push({lv:'w', t:'1트랙이 아직 정해지지 않았어요.'});
+  if(rm.t2) lack(s.t2, REQ.track, '2트랙', '2트랙'); else s.warns.push({lv:'w', t:'2트랙이 아직 정해지지 않았어요.'});
+  lack(s.gyo, REQ.gyo, '교양', '교양');
   lack(s.total, REQ.total, '총');
-  if(REQ.pt && s.pt.plan < REQ.pt) s.warns.push({lv:'w', t:`비교과 계획이 ${s.pt.plan}pt로 목표 ${REQ.pt}pt보다 적어요.`});
+  if(REQ.pt && s.pt.plan < REQ.pt) s.warns.push({lv:'w', fix:'extra', t:`비교과 계획이 ${s.pt.plan}pt로 목표 ${REQ.pt}pt보다 적어요.`});
   if(!hasReq()) s.warns.push({lv:'i', t:'졸업요건 기준이 아직 입력되지 않아 학점 점검은 하지 않았어요. (관리자 → 데이터 관리)'});
   s.req = hasReq();
   return s;

@@ -27,7 +27,7 @@ export function render(){
   const again = st.roadmaps.length > 0;
   return `<section class="wiz ${again ? '' : 'first'}">
     ${again ? `<div class="pagehead"><h1>트랙 다시 추천받기</h1><p>관심사를 고르면 잘 맞는 1·2트랙 조합을 추천하고, 새 로드맵으로 만들어 드려요. 지금 로드맵은 그대로 남아요.</p></div>`
-      : `<div class="wtop"><div class="hero"><h1>한 걸음씩,<br><em>졸업 후 5년</em>까지</h1><p>3가지만 알려 주면 나에게 맞는 1·2트랙 조합을 추천하고, 1~4학년 로드맵을 만들어 드려요. 약 1분 걸려요.</p></div>${stairsSvg()}</div>`}
+      : step > 1 ? '<h1 class="sr">한걸음 시작하기</h1>' : `<div class="wtop"><div class="hero"><h1>한 걸음씩,<br><em>졸업 후 5년</em>까지</h1><p>3가지만 알려 주면 나에게 맞는 1·2트랙 조합을 추천하고, 1~4학년 로드맵을 만들어 드려요. 약 1분 걸려요.</p></div>${stairsSvg()}</div>`}
     ${dots()}
     <div class="card wcard">${step === 1 ? step1() : step === 2 ? step2() : step3()}</div>
     ${!again && step === 1 ? '<p class="muted" style="text-align:center">모든 항목을 직접 정하고 싶다면 위쪽 <b>상세</b> 모드에서 시작할 수 있어요.</p>' : ''}
@@ -80,8 +80,8 @@ function step3(){
   return `<h2>이런 조합은 어때요?</h2><p class="desc">고른 관심사${p.career ? `와 희망 직업 '${esc(p.career)}'` : ''}에 맞춰 추천했어요. 하나를 고르면 로드맵 초안이 만들어져요.</p>
     <div class="wcombo">${cb.map((c, i) => `<button class="wpick ${i === 0 ? 'best' : ''}" data-act="wStart" data-a="${c.a.key}" data-b="${c.b.key}">
       ${i === 0 ? '<span class="rank">가장 잘 맞아요</span>' : ''}
-      <div><span class="pill t1">1트랙</span> <b>${esc(c.a.name)}</b> <span class="muted">${c.a.fit}%</span></div>
-      <div><span class="pill t2">2트랙</span> <b>${esc(c.b.name)}</b> <span class="muted">${c.b.fit}%</span></div>
+      <div><span class="pill t1">1트랙</span> <b>${esc(c.a.name)}</b> <span class="muted">적합도 ${c.a.fit}%</span></div>
+      <div><span class="pill t2">2트랙</span> <b>${esc(c.b.name)}</b> <span class="muted">적합도 ${c.b.fit}%</span></div>
       <small>${esc(c.a.r[0])}</small><small class="muted">${esc(candUnitLabel(c.b, yr()))}</small>
       <span class="go">이 조합으로 시작 →</span></button>`).join('')}</div>
     <div class="row wnav"><button class="btn ghost" data-act="wGo" data-to="2">← 관심사 바꾸기</button>
@@ -91,7 +91,8 @@ function step3(){
 
 onChange('w1', el => {
   const p = st.profile, k = el.dataset.k;
-  if(k === 'entry'){ p.entry = +el.value; if(!avail(unitById(p.unit), p.entry)) p.unit = 'cse'; }
+  if(k === 'entry'){ p.entry = +el.value; if(p.entry === 2027 && +p.cur){ syncStatus(+p.cur, 0); p.cur = 0; }   // 신입생은 1학년 1학기부터
+    if(!avail(unitById(p.unit), p.entry)) p.unit = 'cse'; }
   else if(k === 'cur'){ syncStatus(p.cur, +el.value); p.cur = +el.value; }
   else if(k === 'unit'){ p.unit = el.value; p.t1 = null; p.t2 = null; }
   save(); rerender();

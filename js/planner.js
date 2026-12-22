@@ -37,7 +37,8 @@ export function fitSem(sems, course, from){
 }
 
 // 자동 배치에서 빼는 과목: 선발·신청이 필요한 현장실습 과목
-const SELECTIVE = /IPP|인턴십/;
+// 선택필수교양·일반교양은 취향이 중요해서 자동으로 넣지 않고 학생이 골라요. '디자인공예 …'는 교직 과목이에요.
+const SELECTIVE = /IPP|인턴십|^디자인공예/;
 const CAPSTONE = /캡스톤|종합설계/;
 export function autoFill({t1, t2, yr, cur = 0, uid}){
   const sems = Array.from({length:SEMS}, emptySem);
@@ -89,12 +90,12 @@ export function autoFill({t1, t2, yr, cur = 0, uid}){
   const lowest = (pred) => [...Array(SEMS).keys()].filter(pred).sort((a, b) => credits(sems[a]) - credits(sems[b]) || a - b);
   const addTo = (c, idxs) => { for(const i of idxs){ if(fits(sems[i], c.cr) && c.terms.includes(termOf(i))){ mark(c); sems[i].items.push(courseItem(c, uid(), statusFor(i, cur))); return true; } } return false; };
   const gyoNow = () => sems.flatMap(s => s.items).filter(x => isGyo(x.cat)).reduce((s, x) => s + x.cr, 0);
-  if(REQ.gyo) for(const c of gy.filter(c => c.cat === '일반교양')){ if(gyoNow() >= REQ.gyo) break; addTo(c, lowest(i => i < 6)); }
+  if(REQ.gyo) for(const c of gy.filter(c => c.cat === '일반교양' && !c.official)){ if(gyoNow() >= REQ.gyo) break; addTo(c, lowest(i => i < 6)); }
 
   // 5) 일반선택으로 졸업학점 채우기 (가장 여유 있는 학기부터)
   const total = () => sems.reduce((s, x) => s + credits(x), 0);
   // (졸업학점이 입력돼 있고, 등록된 일반선택·일반교양 과목이 있을 때만. 빈 '자유 선택' 칸은 만들지 않아요)
-  const frees = [...freeCourses(), ...gy.filter(c => c.cat === '일반교양' && !has(c))];
+  const frees = [...freeCourses(), ...gy.filter(c => c.cat === '일반교양' && !c.official && !has(c))];
   if(REQ.total) for(const c of frees){
     if(total() >= REQ.total) break;
     if(has(c)) continue;

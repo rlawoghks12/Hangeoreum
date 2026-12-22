@@ -1,7 +1,41 @@
 // 한성대학교 공식 데이터 (학교 홈페이지에서 2026-12-22에 확인). 예시 데이터가 아니에요.
 // 관리자 화면에서 넣은 데이터가 있으면 그쪽이 우선이고, 관리자 화면에서 공식 데이터를 끌 수도 있어요.
 import { RAW } from './official-courses.js';
+import { GYO_RAW } from './official-gyo.js';
 import { UNITS } from './units.js';
+
+// 기계시스템디자인·AI로봇융합트랙: 홈페이지 '교과목 로드맵' 그림 기준 (15과목 45학점 → 과목당 3학점).
+// 그림의 '졸업논문' 캡스톤은 반드시 들어야 하는 과목이라 전공필수로 넣었어요.
+const MECH = `창의적기계설계|112=e3.b
+재료역학|21=e3.r
+공업수학|21=e3.s
+열역학|22=e3.r
+CAD기초|22=e3.r
+유체역학|31=e3.r
+기계설계|31=e3.s
+CAD응용|31=e3.r
+기계제작법|32=e3.s
+응용기계설계|32=e3.s
+CAE설계해석|32=e3.s
+기계실험및측정|41=e3.s
+기계시스템디자인캡스톤디자인|41=e3.r
+기계재료학|42=e3.s
+엔지니어링디자인|42=e3.s
+로봇공학기초|112=e4.b
+동역학|21=e4.r
+프로그래밍기초|21=e4.r
+로봇선형대수|22=e4.s
+AI로봇 프로그래밍응용|22=e4.r
+기구학|31=e4.s
+자동제어|31=e4.s
+계측제어|31=e4.r
+진동학|32=e4.s
+AI수치해석응용|32=e4.s
+로봇메카트로닉스|32=e4.r
+AI로봇비전시스템|41=e4.s
+AI로봇융합캡스톤디자인|41=e4.r
+재난 및 안전과 로봇|42=e4.s
+AI로봇응용실습|42=e4.s`;
 
 export const CHECKED = '2026-12-22';
 export const SOURCES = {
@@ -25,7 +59,7 @@ const KEY = {}, TAG = {};
 UNITS.forEach(u => { if(u.tracks.length) u.tracks.forEach(t => { KEY[t.id] = `${u.id}:${t.id}`; TAG[t.id] = t.tags; }); else { KEY[u.id] = u.id; TAG[u.id] = u.tags || []; } });
 const make = (name, cat, cr, y, terms, owner, tags, aud) => ({id:'o' + hash(`${owner}|${aud || ''}|${name}`), name, cat, cr, y, terms, owner, tags, official:true, aud});
 
-const track = RAW.split('\n').filter(Boolean).flatMap(line => {
+const track = (RAW + '\n' + MECH).split('\n').filter(Boolean).flatMap(line => {
   const eq = line.lastIndexOf('='), [name, at, cr] = line.slice(0, eq).split('|');
   const y = +at[0], terms = [...at.slice(1)].map(Number);
   return line.slice(eq + 1).split(',').map(o => { const [k, c] = o.split('.'); return make(name, CAT[c], +(cr || 3), y, terms, KEY[k], (TAG[k] || []).slice(0, 4)); });
@@ -33,7 +67,12 @@ const track = RAW.split('\n').filter(Boolean).flatMap(line => {
 const G = (name, cr, aud) => make(name, '교양필수', cr, 1, [1, 2], 'gyo', [], aud);
 const gyo = [G('사고와 표현', 3, 'dom'), G('영어커뮤니케이션 독해·작문', 2, 'dom'), G('영어커뮤니케이션 청취·회화', 2, 'dom'), G('AI와 SW 기초', 3, 'dom'), G('한성 이마기난스', 3, 'dom'),
   G('창의적 사고와 한국어 작문', 3, 'glo'), G('학술적 소통을 위한 한국어 청취', 3, 'glo'), G('비판적 사고와 한국어 독해', 3, 'glo'), G('한국어 발표와 토론', 3, 'glo'), G('유학생을 위한 대학생활 길라잡이', 1, 'glo')];
-export const OFFICIAL_COURSES = [...track, ...gyo];
+// 선택필수교양·일반교양 (유학생 전용 한국어 과목은 유학생에게만 보여요)
+const pick = GYO_RAW.split('\n').filter(l => !l.endsWith('=q')).map(l => {
+  const eq = l.lastIndexOf('='), [name, t, cr] = l.slice(0, eq).split('|');
+  return make(name, l.endsWith('=e') ? '선택필수교양' : '일반교양', +(cr || 3), 1, [...t].map(Number), 'gyo', [], /한국어 (텍스트|회화|말하기|작문)|^한국어/.test(name) ? 'glo' : 'all');
+});
+export const OFFICIAL_COURSES = [...track, ...gyo, ...pick];
 
 /* ===== 2027학년도 학사일정 ===== */
 const E = (start, end, name, kind) => ({id:'o' + hash(start + name), name, start, end, kind, official:true});
