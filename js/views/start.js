@@ -4,7 +4,7 @@ import { st, save, createRoadmap, logEvent, syncStatus } from '../store.js';
 import { COL, COL_ORDER, UNITS, CAR_FLAT, unitById, uname, avail, keyName, candUnitLabel } from '../data/units.js';
 import { semLabel, SEMS } from '../planner.js';
 import { hasCourses } from '../data/catalog.js';
-import { analyze, combos } from '../analysis.js';
+import { analyze, combos, singleOf, detailAnalyze, detailLen, detailResult } from '../analysis.js';
 import { esc, act, onChange, onInput, rerender, toast } from '../ui.js';
 import { trackSelect } from './profile.js';
 import { themeOf, artSvg, stairsSvg } from '../data/themes.js';
@@ -13,8 +13,8 @@ import { themeOf, artSvg, stairsSvg } from '../data/themes.js';
 const QUICK = ['웹사이트 만들기','앱 만들기','데이터 분석','인공지능','해킹·보안','게임·그래픽','전자·반도체','기계·로봇',
   'UX/UI·시각디자인','영상·애니메이션','패션','글쓰기·콘텐츠 기획','영어·외국어','경영·마케팅','경제·투자','법·행정·정책'];
 const MAX = 3;
-let step = 1, manual = false;
-export function enter(){ step = st.roadmaps.length ? 2 : 1; manual = false; }
+let step = 1, manual = false, write = false, busy = false;
+export function enter(){ step = st.roadmaps.length ? 2 : 1; manual = false; write = st.profile.mode === 'detail'; }
 const yr = () => +st.profile.entry;
 
 function dots(){
@@ -59,7 +59,17 @@ function step1(){
 
 function step2(){
   const p = st.profile, picked = p.interests.filter(l => QUICK.includes(l));
-  return `<h2>요즘 관심 있는 걸 골라 주세요</h2><p class="desc">최대 ${MAX}개까지 고를 수 있어요. (${picked.length}/${MAX})</p>
+  const way = `<div class="ways" role="group" aria-label="추천받는 방법"><button class="way ${write ? '' : 'on'}" data-act="wWay" data-w="" aria-pressed="${!write}"><b>관심사 고르기</b><span>빠르게, 약 30초</span></button>
+    <button class="way ${write ? 'on' : ''}" data-act="wWay" data-w="1" aria-pressed="${write}"><b><i class="aib">AI</i> 글로 쓰기</b><span>내 이야기를 AI가 읽고 추천</span></button></div>`;
+  const back = st.roadmaps.length ? '<a class="btn ghost" href="#roadmap">취소</a>' : '<button class="btn ghost" data-act="wGo" data-to="1">← 이전</button>';
+  if(write) return `<h2>나에 대해 편하게 적어 주세요</h2>${way}
+    <label class="f" for="w-like">좋아하는 것, 잘하는 것, 해 본 경험, 되고 싶은 모습</label>
+    <textarea id="w-like" rows="6" maxlength="600" data-in="wText" data-k="like" ${busy ? 'disabled' : ''} placeholder="예: 유튜브를 보면서 홈페이지를 만들어 보고 있어요. 정보 과목이 제일 재밌었고, 축제 때 홍보 페이지를 만들었어요. 많은 사람이 쓰는 서비스를 만들고 싶어요.">${esc(p.detail.like)}</textarea>
+    <label class="f" for="w-avoid" style="margin-top:12px">피하고 싶은 것 <span class="muted">(선택)</span></label>
+    <input id="w-avoid" type="text" maxlength="200" data-in="wText" data-k="avoid" value="${esc(p.detail.avoid)}" ${busy ? 'disabled' : ''} placeholder="예: 회로나 하드웨어는 잘 안 맞아요">
+    <p class="muted" style="margin:8px 0 0"><b id="w-len">${detailLen(p.detail)}</b>자 · 30자 이상 써 주세요. 쓴 글은 추천을 위해 AI(Claude)로 보내져요. 이름·연락처 같은 개인정보는 쓰지 마세요.</p>
+    <div class="row wnav">${back}<button class="btn lime right" id="w-ai" data-act="wAI" ${busy || detailLen(p.detail) < 30 ? 'disabled' : ''}>${busy ? 'AI가 글을 읽고 있어요…' : 'AI 추천 받기 →'}</button></div>`;
+  return `<h2>요즘 관심 있는 걸 골라 주세요</h2>${way}<p class="desc">최대 ${MAX}개까지 고를 수 있어요. (${picked.length}/${MAX})</p>
     <div class="chips wchips">${QUICK.map(l => `<button class="chip ${picked.includes(l) ? 'on' : ''}" data-act="wChip" data-val="${esc(l)}">${esc(l)}</button>`).join('')}</div>
     <label class="f" for="w-career" style="margin-top:18px">되고 싶은 직업이 있나요? <span class="muted">(선택)</span></label>
     <input id="w-career" type="text" list="wCareers" data-in="w2" value="${esc(p.career)}" placeholder="예: 웹 개발자 · 아직 몰라도 괜찮아요">
@@ -76,14 +86,17 @@ function step3(){
       <div><label class="f">2트랙</label>${trackSelect('t2', p.t2, yr(), p.t1).replace('data-ch="pf"', 'data-ch="w3"')}</div></div>
     <div class="row wnav"><button class="btn ghost" data-act="wGo" data-to="2">← 관심사로 추천받기</button>
       <button class="btn lime right" data-act="wStart" data-a="${p.t1 || ''}" data-b="${p.t2 || ''}" ${p.t1 ? '' : 'disabled'}>이 트랙으로 시작 →</button></div>`;
-  const res = analyze(p), cb = combos(res, 3);
-  return `<h2>이런 조합은 어때요?</h2><p class="desc">고른 관심사${p.career ? `와 희망 직업 '${esc(p.career)}'` : ''}에 맞춰 추천했어요. 하나를 고르면 로드맵 초안이 만들어져요.</p>
+  const res = analyze(p), cb = combos(res, 3), det = detailResult(p), one = singleOf(res);
+  const ai = det ? `<div class="aisum"><span class="aib">${det.source === 'ai' ? 'AI' : '키워드'}</span><div><p>${esc(det.summary)}</p>${det.evidence.length ? `<p class="muted">참고한 표현: ${det.evidence.map(e => `“${esc(e)}”`).join(', ')}</p>` : ''}${det.why ? `<p class="muted">${esc(det.why)}</p>` : ''}</div></div>` : '';
+  return `<h2>이런 조합은 어때요?</h2>${ai}<p class="desc">${det ? '쓴 글' : '고른 관심사'}${p.career ? `와 희망 직업 '${esc(p.career)}'` : ''}에 맞춰 추천했어요. 하나를 고르면 로드맵 초안이 만들어져요.</p>
     <div class="wcombo">${cb.map((c, i) => `<button class="wpick ${i === 0 ? 'best' : ''}" data-act="wStart" data-a="${c.a.key}" data-b="${c.b.key}">
       ${i === 0 ? '<span class="rank">가장 잘 맞아요</span>' : ''}
       <div><span class="pill t1">1트랙</span> <b>${esc(c.a.name)}</b> <span class="muted">적합도 ${c.a.fit}%</span></div>
       <div><span class="pill t2">2트랙</span> <b>${esc(c.b.name)}</b> <span class="muted">적합도 ${c.b.fit}%</span></div>
       <small>${esc(c.a.r[0])}</small><small class="muted">${esc(candUnitLabel(c.b, yr()))}</small>
-      <span class="go">이 조합으로 시작 →</span></button>`).join('')}</div>
+      <span class="go">이 조합으로 시작 →</span></button>`).join('')}
+      ${one ? `<button class="wpick" data-act="wStart" data-a="${one.key}" data-b="${one.key}"><div><span class="pill t1">단일전공</span> <b>${esc(one.name)}</b></div>
+        <small>2트랙 없이 우리 ${one.key.startsWith('hum_art') ? '전공' : '학과'}만 깊게 배워요 (전공 78학점).</small><span class="go">단일전공으로 시작 →</span></button>` : ''}</div>
     <div class="row wnav"><button class="btn ghost" data-act="wGo" data-to="2">← 관심사 바꾸기</button>
       <button class="btn ghost sm right" data-act="wManual">직접 고를게요</button>
       ${st.roadmaps.length ? '' : '<button class="btn ghost sm" data-act="wStart" data-a="" data-b="">아직 모르겠어요 (나중에 정하기)</button>'}</div>`;
@@ -102,6 +115,17 @@ onInput('w2', el => { st.profile.career = el.value; save(); });
 onChange('w3', el => { st.profile[el.dataset.k] = el.value || null; save(); rerender(); });
 act('wUnit', el => { const p = st.profile; if(p.unit === el.dataset.id) return; p.unit = el.dataset.id; p.t1 = null; p.t2 = null; save(); rerender(); document.querySelector(`[data-act=wUnit][data-id="${p.unit}"]`)?.focus(); });
 act('wGo', el => { step = +el.dataset.to; if(step === 3) manual = false; rerender(); window.scrollTo(0, 0); });
+act('wWay', el => { write = !!el.dataset.w; st.profile.mode = write ? 'detail' : 'simple'; save(); rerender(); });
+onInput('wText', el => {
+  const d = st.profile.detail; d[el.dataset.k] = el.value; save();
+  const n = detailLen(d); document.getElementById('w-len').textContent = n; document.getElementById('w-ai').disabled = n < 30;
+});
+act('wAI', async () => {
+  if(busy || detailLen(st.profile.detail) < 30) return;
+  busy = true; st.profile.mode = 'detail'; rerender();
+  try{ st.analysis = await detailAnalyze(); st.analyzed = true; logEvent('recommend', 'start_ai'); } finally { busy = false; }
+  save(); step = 3; manual = false; rerender(); window.scrollTo(0, 0);
+});
 act('wManual', () => { manual = true; step = 3; rerender(); });
 act('wChip', el => {
   const p = st.profile, v = el.dataset.val;

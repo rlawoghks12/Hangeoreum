@@ -2,7 +2,7 @@
 import { artSvg } from '../data/themes.js';
 import { st, rep, logEvent } from '../store.js';
 import { REQ, rq, hasReq } from '../data/catalog.js';
-import { COL, TAGS, keyName, keyTags, unitById, uname } from '../data/units.js';
+import { COL, TAGS, keyName, keyTags, unitById, uname, pairName } from '../data/units.js';
 import { SEMS, semLabel, semYear } from '../planner.js';
 import { stats, rates } from '../metrics.js';
 import { analyze } from '../analysis.js';
@@ -39,7 +39,7 @@ function reportHtml(rm, p, u, s, r, today){
       <div class="kpi"><b>${s.gpa ?? '–'}</b><span>평균 평점 · 진행률 ${r.items}%</span></div>
     </div>
     <h3>트랙 구성</h3>
-    <p style="margin:0;font-size:14px">1트랙 <b>${esc(keyName(rm.t1, yr()))}</b> · 2트랙 <b>${esc(keyName(rm.t2, yr()))}</b> · 계획 학점 ${s.total.plan} / 계획 비교과 ${s.pt.plan}pt</p>
+    <p style="margin:0;font-size:14px">1트랙 <b>${esc(keyName(rm.t1, yr()))}</b> · 2트랙 <b>${esc(pairName(rm.t1, rm.t2, yr()))}</b> · 계획 학점 ${s.total.plan} / 계획 비교과 ${s.pt.plan}pt</p>
     <h3>학기별 진로로드맵</h3>${miniTable(rm, true)}
     <h3>이수 내역</h3>
     ${dc.length ? `<table><tr><th>학기</th><th>교과목</th><th>이수구분</th><th>학점</th><th>성적</th></tr>${dc.map(x => `<tr><td>${semLabel(x.i)}</td><td>${esc(x.name)}</td><td>${x.cat}</td><td>${x.cr}</td><td>${x.grade || '-'}</td></tr>`).join('')}</table>` : '<p class="muted">아직 이수 완료한 교과목이 없어요.</p>'}
@@ -61,7 +61,7 @@ function portfolioHtml(rm, p, u, s, r, today){
   const best = rm.sems.flatMap(sem => sem.items).filter(x => x.row === 'course' && x.status === 'done' && GP[x.grade] >= 4).slice(0, 8);
   return `<article class="pf">
     <div class="row"><div><h1>${esc(p.name || '한성인')}의 진로 포트폴리오</h1>
-      <div class="sub">${esc(uname(u, yr()))} · 1트랙 ${esc(keyName(rm.t1, yr()))} · 2트랙 ${esc(keyName(rm.t2, yr()))}</div></div>
+      <div class="sub">${esc(uname(u, yr()))} · 1트랙 ${esc(keyName(rm.t1, yr()))} · 2트랙 ${esc(pairName(rm.t1, rm.t2, yr()))}</div></div>
       <div class="right" style="text-align:right"><div class="sub">희망 진로</div><b style="font-size:20px;color:var(--hl)">${esc(rm.career || p.career || '탐색 중')}</b></div></div>
     <div class="kpis" style="margin-top:18px">
       <div class="kpi"><b>${s.total.done}</b><span>이수 학점</span></div><div class="kpi"><b>${s.gpa ?? '-'}</b><span>평균 평점 / 4.5</span></div>
@@ -80,7 +80,7 @@ function portfolioHtml(rm, p, u, s, r, today){
 function plain(){
   const rm = rep(), p = st.profile, s = stats(rm, yr());
   const lines = [`# ${p.name || ''} 진로로드맵 (${rm.title})`, `희망 진로: ${rm.career || p.career || '미정'}`,
-    `1트랙: ${keyName(rm.t1, yr())} / 2트랙: ${keyName(rm.t2, yr())}`,
+    `1트랙: ${keyName(rm.t1, yr())} / 2트랙: ${pairName(rm.t1, rm.t2, yr())}`,
     `이수 ${s.total.done}${REQ.total ? '/' + REQ.total : ''}학점, 비교과 ${s.pt.done}${REQ.pt ? '/' + REQ.pt : ''}pt, 평점 ${s.gpa ?? '-'}`, ''];
   rm.sems.forEach((sem, i) => lines.push(`## ${semLabel(i)} (${semYear(i, yr())})${sem.goal ? ' - ' + sem.goal : ''}`,
     ...sem.items.map(x => `- [${x.status === 'done' ? 'x' : ' '}] ${x.name}${x.cr ? ` (${x.cr}학점${x.grade ? ', ' + x.grade : ''})` : ''}${x.pt ? ` (${x.pt}pt)` : ''}`), ''));

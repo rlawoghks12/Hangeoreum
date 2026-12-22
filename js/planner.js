@@ -1,7 +1,7 @@
 // 로드맵 자동 배치: 1·2트랙·교양 과목을 권장 학기·개설 학기·수강 상한·트랙별 기준 학점에 맞춰 8학기에 배치해요.
 // 과목 데이터가 없으면 빈 로드맵이 돼요. (예시 과목으로 채우지 않아요)
 import { REQ, trackCourses, gyoCourses, freeCourses, extras, isGyo } from './data/catalog.js';
-import { keyTags } from './data/units.js';
+import { keyTags, isSingle } from './data/units.js';
 import { normName } from './data/official.js';
 
 export const SEMS = 8;
@@ -66,10 +66,11 @@ export function autoFill({t1, t2, yr, cur = 0, uid}){
 
   // 2) 두 트랙의 전공기초·전공필수(캡스톤 먼저 확보) → 3) 트랙별 기준 학점까지 전공선택으로 채워요
   //    기준 학점이 없으면 등록된 과목을 모두 넣어요
-  const need = REQ.track, sum = {};
+  const single = isSingle(t1, t2);   // 단일전공: 한 학과에서 78학점
+  const need = REQ.track && REQ.track * (single ? 2 : 1), sum = {};
   const add = (key, c) => { const n = sum[key] || 0; if(n < need && n + c.cr <= need + 2 && put(c)) sum[key] = n + c.cr; };
   const rank = c => c.cat === '전공기초' ? 0 : CAPSTONE.test(c.name) ? 1 : 2;
-  const keys = [t1, t2].filter(Boolean);
+  const keys = [...new Set([t1, t2].filter(Boolean))];
   if(!need) keys.forEach(k => trackCourses(k).forEach(put));
   else {
     keys.forEach(k => trackCourses(k).filter(c => (c.cat === '전공기초' || c.cat === '전공필수') && !SELECTIVE.test(c.name))

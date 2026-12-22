@@ -3,7 +3,7 @@
 // 화면 코드는 그대로 쓸 수 있도록 여기 한곳에 모아 뒀어요. (Issue #3)
 import { autoFill, emptySem, SEMS, statusFor } from './planner.js';
 import { emptyData } from './data/catalog.js';
-import { keyName } from './data/units.js';
+import { keyName, isSingle } from './data/units.js';
 
 const KEY = 'hangeoreum-v3';
 const emptyDetail = () => ({like:'', good:'', exp:'', goal:'', avoid:''});
@@ -91,7 +91,7 @@ export function createRoadmap({title, career, t1, t2, blank = false} = {}){
 }
 export function defaultTitle(career, t1, t2, yr){
   const a = t1 ? keyName(t1, yr).replace(/트랙$/, '') : '';
-  const b = t2 ? keyName(t2, yr).replace(/트랙$/, '') : '';
+  const b = isSingle(t1, t2) ? '단일전공' : t2 ? keyName(t2, yr).replace(/트랙$/, '') : '';
   const ab = [a, b].filter(Boolean).join(' + ');
   return career ? `${career} 로드맵` : ab ? `${ab} 로드맵` : '나의 로드맵';
 }

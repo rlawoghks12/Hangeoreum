@@ -1,7 +1,7 @@
 // 2순위 학과·전공·트랙 추천 + 1·2트랙 조합 비교
 import { artSvg } from '../data/themes.js';
 import { st, save, rep, publicList, createRoadmap, logEvent } from '../store.js';
-import { TAGS, INTERESTS, HS, CAREERS, CAR_FLAT, keyName, findCand, unitById, uname, candUnitLabel } from '../data/units.js';
+import { TAGS, INTERESTS, HS, CAREERS, CAR_FLAT, keyName, findCand, unitById, uname, candUnitLabel, canSingle } from '../data/units.js';
 import { REQ, rq, trackCourses } from '../data/catalog.js';
 import { analyze, combos, detailResult, detailAnalyze, detailLen, DETAIL_Q, DETAIL_DEMO, RIASEC } from '../analysis.js';
 import { esc, josa, act, onInput, rerender, toast } from '../ui.js';
@@ -71,7 +71,7 @@ function results(){
   const cb = combos(res);
   if(!ui.cmp[0] && !ui.cmp[1]){ ui.cmp = [p.t1 ? {a:p.t1, b:p.t2} : null, cb[0] ? {a:cb[0].a.key, b:cb[0].b.key} : null]; }
   const t1List = res.own.slice(0, u.kind === '자율전공' ? 6 : 3);
-  const t2List = res.pool.filter(x => x.key !== p.t1).slice(0, 6);
+  const t2List = res.pool.filter(x => x.key !== p.t1 || canSingle(x.key)).slice(0, 6);
   return `
   ${det && det.stale ? `<div class="notice">작성한 글이 바뀌었어요. 다시 분석하면 추천이 새로 계산돼요.</div>` : ''}
   <div class="grid2">
@@ -155,7 +155,7 @@ act('rcRun', async () => {
 });
 act('rcSet', el => {
   const p = st.profile, k = el.dataset.k, key = el.dataset.key;
-  p[k] = key; if(k === 't1' && p.t2 === key) p.t2 = null; if(k === 't2' && p.t1 === key) p.t1 = null;
+  p[k] = key; if(!canSingle(key)){ if(k === 't1' && p.t2 === key) p.t2 = null; if(k === 't2' && p.t1 === key) p.t1 = null; }
   ui.cmp[0] = p.t1 ? {a:p.t1, b:p.t2} : null;
   save(); toast(`${k === 't1' ? '1트랙' : '2트랙'}을 '${keyName(key, yr())}'(으)로 정했어요.`, 'ok'); rerender();
 });

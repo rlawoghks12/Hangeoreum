@@ -3,7 +3,8 @@ import { artSvg } from '../data/themes.js';
 // 1~4학년 8학기 × (교과목 · 비교과 · 학사제도 · 교외활동) + 졸업 후 5년
 import { st, save, active, rep, uid, touch, createRoadmap, cloneRoadmap, deleteRoadmap, logEvent, isSimple } from '../store.js';
 import { REQ, rq, hasReq, CATS, CAT_CLS, ROWS, catalogFor, courseById, extras, extraById, SYSTEMS, OUTSIDES, hasCourses, sameCourse } from '../data/catalog.js';
-import { keyName } from '../data/units.js';
+import { keyName, canSingle, pairName } from '../data/units.js';
+import './taken.js';
 import { SEMS, termOf, semLabel, semYear, credits, points, courseItem, extraItem, freeItem, autoFill, statusFor, capOf, ptGoalOf } from '../planner.js';
 import { stats } from '../metrics.js';
 import { esc, act, onChange, onInput, rerender, openModal, closeModal, toast, bar, pct, STATUS, GRADES } from '../ui.js';
@@ -38,6 +39,7 @@ export function render(){
       <div class="row" style="align-self:flex-end">
         ${rm.id === st.repId ? '<span class="pill" style="padding:6px 10px">★ 대표 로드맵</span>' : '<button class="btn ghost sm" data-act="rmRep">★ 대표로 설정</button>'}
         <label class="btn ghost sm" style="cursor:pointer"><input type="checkbox" data-ch="rmPublic" ${rm.public ? 'checked' : ''}> 익명 공개</label>
+        <button class="btn ghost sm" data-act="tkOpen">들은 과목 가져오기</button>
         <button class="btn ghost sm" data-act="rmRefill">자동 배치 다시 하기</button>
         <button class="btn ghost sm" data-act="rmCopy">복제</button>
         <button class="btn danger sm" data-act="rmDel">삭제</button>
@@ -170,7 +172,7 @@ act('warnFix', el => {
 export function pastNote(rm){
   if(rm.pastOk || !cur() || !rm.sems.slice(0, cur()).some(m => m.items.some(x => x.row === 'course' && x.status === 'done'))) return '';
   return `<div class="notice row"><span style="flex:1;min-width:220px">지난 학기 과목은 우선 <b>이수</b>로 표시해 뒀어요. 실제로 듣지 않은 과목은 내 로드맵에서 지우거나 바꿔 주세요.</span>
-    <button class="btn ghost sm" data-act="pastOk">확인했어요</button></div>`;
+    <button class="btn sm" data-act="tkOpen">내가 들은 과목 가져오기</button><button class="btn ghost sm" data-act="pastOk">확인했어요</button></div>`;
 }
 act('pastOk', () => { const rm = active(); rm.pastOk = true; const r = rep(); if(r) r.pastOk = true; save(); rerender(); });
 act('goAfter5', () => { ui.year = 4; });
@@ -188,7 +190,7 @@ function simpleView(rm, s){
         : `<h1 style="margin:0;font-size:21px">${rm.id === st.repId ? '<span class="star">★</span> ' : ''}${esc(rm.title)}</h1>`}
       <button class="btn ghost sm right" data-act="rmMenu">⋯ 로드맵 관리</button>
     </div>
-    <p class="muted" style="margin:6px 0 10px"><span class="pill t1">1트랙</span> ${esc(keyName(rm.t1, yr()))} · <span class="pill t2">2트랙</span> ${esc(keyName(rm.t2, yr()))} · <a href="#recommend">트랙 다시 추천받기</a></p>
+    <p class="muted" style="margin:6px 0 10px"><span class="pill t1">1트랙</span> ${esc(keyName(rm.t1, yr()))} · <span class="pill t2">2트랙</span> ${esc(pairName(rm.t1, rm.t2, yr()))} · <a href="#recommend">트랙 다시 추천받기</a></p>
     ${dataNote(rm)}
     <div class="grid3" style="margin-top:10px">${line('졸업학점', s.total.plan, REQ.total)}${line('비교과 pt', s.pt.plan, REQ.pt, 'purple')}
       <div class="gl"><span>확인할 것</span>${xs ? `<a href="#" data-act="rmWarns" class="w-x"><b>${xs}개 보기</b></a>` : '<b class="ok">없어요 ✓</b>'}</div></div>
@@ -247,6 +249,7 @@ act('rmMenu', () => {
     <div class="sect"><label style="cursor:pointer"><input type="checkbox" data-ch="rmPublic" ${rm.public ? 'checked' : ''}> 선배·친구들에게 익명으로 공개</label></div>
     <div class="mlist">
       ${rm.id === st.repId ? '<span class="muted">★ 대표 로드맵이에요 (홈·리포트에 쓰여요)</span>' : '<button class="btn ghost sm" data-act="rmRep">★ 대표로 설정</button>'}
+      <button class="btn ghost sm" data-act="tkOpen">내가 들은 과목 가져오기</button>
       <button class="btn ghost sm" data-act="rmNew">+ 새 로드맵</button>
       <button class="btn ghost sm" data-act="rmCopy">복제</button>
       <button class="btn ghost sm" data-act="rmRefill">과목 자동 배치 다시 하기</button>
@@ -373,6 +376,7 @@ act('segPick', el => { el.parentElement.querySelectorAll('button').forEach(b => 
 act('rmNewGo', () => {
   const mode = document.querySelector('#nr-mode .on').dataset.v;
   const career = document.getElementById('nr-career').value.trim(), t1 = document.getElementById('nr-t1').value || null, t2 = document.getElementById('nr-t2').value || null;
+  if(t1 && t1 === t2 && !canSingle(t1)){ toast('트랙은 서로 다른 두 개를 골라야 해요. 같은 것을 고르는 단일전공은 학과·예술학부 전공만 돼요.', 'bad'); return; }
   if(mode === 'copy'){ const rm = cloneRoadmap(active(), {}); Object.assign(rm, {career, t1, t2, title:`${career || '복제'} 로드맵`}); touch(rm); }
   else createRoadmap({career, t1, t2, blank: mode === 'blank'});
   closeModal(); toast('새 로드맵을 만들었어요.', 'ok'); rerender();

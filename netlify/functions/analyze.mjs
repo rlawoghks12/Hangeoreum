@@ -97,7 +97,8 @@ export default async (req) => {
   return json(out);
 };
 
-export const config = { path: '/api/analyze' };
+// 같은 IP에서 너무 자주 부르지 못하게 막아요 (1분에 30번, 학교 와이파이처럼 여럿이 같은 IP를 쓰는 경우 고려) — API 크레딧 보호
+export const config = { path: '/api/analyze', rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
 
 // 테스트용으로 내보내요.
 export { validate, buildPrompt, extractJson };
