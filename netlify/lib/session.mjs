@@ -1,8 +1,7 @@
 // 로그인 상태 확인 (모든 서버 함수가 함께 써요)
 // - 비밀번호 저장·확인과 메일 인증은 Netlify Identity가 해요. 우리 서버에는 비밀번호를 저장하지 않아요.
 // - 로그인 토큰은 HttpOnly 쿠키에만 둬서 화면의 자바스크립트가 읽을 수 없어요.
-import { createHash, randomBytes } from 'node:crypto';
-import { admin } from '@netlify/identity';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { admins } from './data.mjs';
 const AT = '__Host-hg_at', RT = '__Host-hg_rt';
 export const REMEMBER_DAYS = 14;
@@ -83,22 +82,37 @@ export async function userOf(token) {
   if (!token) return null;
   const r = await identity('/user', { method: 'GET', token });   // 토큰이 진짜인지 매번 Identity에 확인해요
   if (r.ok && r.data && r.data.id && r.data.confirmed_at) {
-    const roles = (r.data.app_metadata && r.data.app_metadata.roles) || [];
-    return { id: r.data.id, email: r.data.email, admin: Array.isArray(roles) && roles.includes('admin') };
+    return { id: r.data.id, email: r.data.email };
   }
   if (r.status >= 500) fail(503, 'auth_down');
   return null;
 }
 export async function requireUser(req) { return (await userOf(accessToken(req))) || fail(401, 'login'); }
 
-/* ----- 관리자 로그인: 학생 로그인과 따로 써요 -----
-   학생 화면에서 로그인한 것만으로는 관리자 기능을 쓸 수 없어요. /admin에서 따로 로그인해야 해요. */
+/* ----- 관리자 코드: 학생 로그인과 완전히 따로 써요 -----
+   코드는 Netlify 환경변수 ADMIN_CODE에만 있어요 (12자 이상). 코드를 바꾸면 이미 들어와 있던 사람도 모두 나가요. */
 const AD = '__Host-hg_admin';
 const hash = v => createHash('sha256').update(v).digest('hex');
-export const ADMIN_HOURS = 2;
-export async function openAdmin(user) {
+export const ADMIN_HOURS = 2, CODE_MIN = 12;
+const TRIES = 5, LOCK_MS = 15 * 60_000;
+const adminCode = () => { const c = (process.env.ADMIN_CODE || '').trim(); return c.length >= CODE_MIN ? c : ''; };
+export const codeReady = () => !!adminCode();
+const codeMark = () => hash('mark:' + adminCode()).slice(0, 16);
+
+// 코드 확인: 같은 곳에서 5번 틀리면 15분 동안 막아요
+export async function checkCode(input, ip) {
+  if (!codeReady()) fail(503, 'no_code');
+  const key = 'try-' + hash('ip:' + (ip || '')), t = (await admins().get(key, { type: 'json' })) || { n: 0, at: 0 };
+  const n = Date.now() - t.at < LOCK_MS ? t.n : 0;
+  if (n >= TRIES) fail(429, 'locked');
+  await admins().setJSON(key, { n: n + 1, at: Date.now() });   // 먼저 세고 확인해서, 한꺼번에 여러 번 넣는 것도 막아요
+  const a = Buffer.from(hash(String(input || '').trim())), b = Buffer.from(hash(adminCode()));
+  if (!timingSafeEqual(a, b)) fail(401, 'bad_code');
+  await admins().delete(key);
+}
+export async function openAdmin() {
   const key = randomBytes(32).toString('hex'), exp = Date.now() + ADMIN_HOURS * 3600_000;
-  await admins().setJSON(hash(key), { id: user.id, email: user.email, exp });
+  await admins().setJSON(hash(key), { exp, mark: codeMark() });
   return { cookies: [make(AD, key, ADMIN_HOURS * 3600)], exp };
 }
 export async function closeAdmin(req) {
@@ -106,13 +120,11 @@ export async function closeAdmin(req) {
   return [make(AD, '', 0)];
 }
 export async function adminOf(req) {
-  const key = cookie(req, AD); if (!/^[a-f0-9]{64}$/.test(key)) return null;
+  const key = cookie(req, AD); if (!codeReady() || !/^[a-f0-9]{64}$/.test(key)) return null;
   const s = await admins().get(hash(key), { type: 'json' });
   if (!s) return null;
-  if (s.exp < Date.now()) { await admins().delete(hash(key)); return null; }
-  // 권한을 뺏긴 계정은 바로 막아요 (요청마다 확인)
-  let u; try { u = await admin.getUser(s.id); } catch (e) { if (e && e.status === 404) return null; fail(503, 'auth_down'); }
-  return (u.roles || []).includes('admin') ? { id: s.id, email: s.email, exp: s.exp, admin: true } : null;
+  if (s.exp < Date.now() || s.mark !== codeMark()) { await admins().delete(hash(key)); return null; }
+  return { id: 'admin', email: '관리자', exp: s.exp, admin: true };
 }
 export async function requireAdmin(req) { return (await adminOf(req)) || fail(403, 'admin_only'); }
 // 만료됐으면 refresh 토큰으로 다시 받아요 (/api/auth/me 에서만)

@@ -1,8 +1,8 @@
 // 관리자 전용: 로그인 · 로그아웃 · 운영 현황
-import { handler, json, fail, body, identityEnabled, grant, mail, userOf, openAdmin, closeAdmin, adminOf, requireAdmin } from '../lib/session.mjs';
+import { handler, json, fail, body, codeReady, checkCode, openAdmin, closeAdmin, adminOf, requireAdmin } from '../lib/session.mjs';
 import { states, shares, site, audit } from '../lib/data.mjs';
 
-const show = a => a && { email: a.email, exp: a.exp };
+const show = a => a && { exp: a.exp };
 // 개인을 알아볼 수 없는 합계만 만들어요 (이메일·이름·성적·글은 내보내지 않아요)
 async function stats() {
   const [{ blobs }, sh, log] = await Promise.all([states().list(), shares().list(), site().get('audit', { type: 'json' })]);
@@ -27,22 +27,18 @@ async function stats() {
   if (few) out.units._few = few;
   return out;
 }
-export default handler(async req => {
+export default handler(async (req, ctx) => {
   const op = new URL(req.url).pathname.split('/').pop();
-  if (req.method === 'GET' && op === 'me') return json((await identityEnabled()) ? { enabled: true, admin: show(await adminOf(req)) } : { enabled: false });
+  if (req.method === 'GET' && op === 'me') return json({ enabled: codeReady(), admin: show(await adminOf(req)) });
   if (req.method === 'GET' && op === 'stats') { await requireAdmin(req); return json(await stats()); }
   if (req.method !== 'POST') fail(404, 'not_found');
   const b = await body(req);
   if (op === 'logout') return json({ ok: true }, 200, await closeAdmin(req));
   if (op !== 'login') fail(404, 'not_found');
-  const email = mail(b.email);
-  let u = null;
-  try { u = await userOf((await grant(email, b.password)).access_token); } catch (e) { if (e.code !== 'bad_login') throw e; }
-  // 관리자가 아닌 계정도 '비밀번호가 틀림'과 같은 답을 줘요 (어떤 계정이 관리자인지 알 수 없게)
-  if (!u || !u.admin) fail(401, 'bad_admin');
+  await checkCode(b.code, ctx && ctx.ip);
   await closeAdmin(req);
-  const s = await openAdmin(u); await audit(u.email, '관리자 로그인');
-  return json({ admin: { email: u.email, exp: s.exp } }, 200, s.cookies);
+  const s = await openAdmin(); await audit('관리자', '관리자 로그인');
+  return json({ admin: { exp: s.exp } }, 200, s.cookies);
 });
-// 관리자 로그인은 더 엄격하게: 같은 IP 1분 20번
+// 관리자 코드는 더 엄격하게: 같은 IP 1분 20번
 export const config = { path: '/api/admin/*', rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
