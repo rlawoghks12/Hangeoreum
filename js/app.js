@@ -1,5 +1,5 @@
 // 앱 진입점: 화면 전환(라우터), 테마, 클릭·입력 이벤트 연결
-import { st, save, logEvent, isSimple, setMode, setTheme } from './store.js';
+import { st, cloud, save, logEvent, isSimple, setMode, setTheme } from './store.js';
 import { ACTS, CHANGES, INPUTS, act, setRender, closeModal, toast, esc } from './ui.js';
 import * as home from './views/home.js';
 import * as roadmap from './views/roadmap.js';
@@ -9,6 +9,8 @@ import * as recommend from './views/recommend.js';
 import * as admin from './views/admin.js';
 import * as profile from './views/profile.js';
 import * as start from './views/start.js';
+import * as account from './views/account.js';
+import { initCloud } from './cloud.js';
 import { applyUnitTheme } from './data/themes.js';
 
 // 메뉴 아이콘 (선 아이콘, 장식용)
@@ -31,10 +33,15 @@ const ROUTES = [
   {k:'recommend', l:'전공·트랙 추천', tag:'추천', v:recommend},
   {k:'admin', l:'관리자', tag:'운영', v:admin, cls:'admin'},
   {k:'profile', l:'내 정보', v:profile, hidden:true},
+  {k:'account', l:'로그인', v:account, hidden:true},
 ];
 const route = () => { const h = location.hash.slice(1); return ROUTES.find(r => r.k === h) || ROUTES[0]; };
 
+// 로그인을 켠 사이트에서는 관리자 화면을 관리자 계정에만 보여 줘요 (서버에서도 따로 막아요)
+const canSee = x => x.k !== 'admin' || !cloud.on || (cloud.user && cloud.user.admin);
 function pickView(r){
+  if(cloud.locked || (st.owner && !cloud.ready)) return account;   // 로그인을 확인하기 전에는 내용을 보여 주지 않아요
+  if(!canSee(r)) return account;
   const simple = isSimple();
   if(!st.roadmaps.length && ['home', 'roadmap', 'report'].includes(r.k)) return simple ? start : profile;
   if(simple && r.k === 'recommend') return start;
@@ -54,7 +61,7 @@ function render(){
   lastView = view;
   applyTheme();
   applyUnitTheme(st.profile.unit);
-  document.getElementById('nav').innerHTML = ROUTES.filter(x => !x.hidden && (!simple || x.s)).map(x =>
+  document.getElementById('nav').innerHTML = ROUTES.filter(x => !x.hidden && (!simple || x.s) && canSee(x) && !cloud.locked).map(x =>
     `<a href="#${x.k}" class="${x.k === r.k ? 'on' : ''} ${x.cls || ''}" ${x.k === r.k ? 'aria-current="page"' : ''}>${ICON[x.k] || ''}<span>${simple ? x.s : x.l}</span>${!simple && x.tag ? `<small>${x.tag}</small>` : ''}</a>`).join('');
   document.getElementById('modeSw').innerHTML =
     `<button class="${simple ? 'on' : ''}" data-act="setMode" data-m="simple" aria-pressed="${simple}">간편</button><button class="${simple ? '' : 'on'}" data-act="setMode" data-m="detail" aria-pressed="${!simple}">상세</button>`;
@@ -63,7 +70,11 @@ function render(){
     `<button class="${th === k ? 'on' : ''}" data-act="setTheme" data-t="${k}" aria-pressed="${th === k}">${l}</button>`).join('')
     // 좁은 화면: 눌러서 자동 → 밝게 → 어둡게 순서로 바꾸는 버튼 하나
     + `<button class="cyc on" data-act="setTheme" data-t="${{system:'light', light:'dark', dark:'system'}[th]}" aria-label="테마 바꾸기 (지금: ${{system:'자동', light:'밝게', dark:'어둡게'}[th]})">${{system:'자동', light:'밝게', dark:'어둡게'}[th]}</button>`;
-  const name = st.profile.name || '내 정보';
+  const hide = cloud.locked || (st.owner && !cloud.ready);
+  document.getElementById('authLink').hidden = !(cloud.on && !cloud.user);
+  document.getElementById('meLink').hidden = hide;
+  document.getElementById('meLink').setAttribute('href', cloud.user ? '#account' : '#profile');
+  const name = hide ? '' : st.profile.name || (cloud.user ? '내 계정' : '내 정보');
   document.getElementById('meLink').innerHTML = `<span class="av" aria-hidden="true">${esc(name.slice(0, 1))}</span><span>${esc(name)}</span>`;
   document.getElementById('meLink').setAttribute('aria-label', `내 정보: ${name}`);
   const app = document.getElementById('app');
@@ -117,3 +128,4 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', a
 
 logEvent('view', route().k); save();
 render();
+initCloud().catch(() => {}).finally(() => { cloud.ready = true; render(); });

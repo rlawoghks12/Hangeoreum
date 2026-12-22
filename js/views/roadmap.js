@@ -1,7 +1,8 @@
 // 1순위 ① 진로로드맵 계획수립 보드
 import { artSvg } from '../data/themes.js';
 // 1~4학년 8학기 × (교과목 · 비교과 · 학사제도 · 교외활동) + 졸업 후 5년
-import { st, save, active, rep, uid, touch, createRoadmap, cloneRoadmap, deleteRoadmap, logEvent, isSimple } from '../store.js';
+import { st, save, active, rep, uid, touch, createRoadmap, cloneRoadmap, deleteRoadmap, logEvent, isSimple, cloud } from '../store.js';
+import { togglePublic } from '../cloud.js';
 import { REQ, rq, hasReq, CATS, CAT_CLS, ROWS, catalogFor, courseById, extras, extraById, SYSTEMS, OUTSIDES, hasCourses, sameCourse } from '../data/catalog.js';
 import { keyName, canSingle, pairName } from '../data/units.js';
 import './taken.js';
@@ -346,7 +347,7 @@ onChange('rmMeta', el => {
   const rm = active(), k = el.dataset.k;
   if(k === 't1' || k === 't2'){ rm[k] = el.value || null; touch(rm); toast('트랙을 바꿨어요. 과목까지 새로 배치하려면 "자동 배치 다시 하기"를 누르세요.'); rerender(); }
 });
-onChange('rmPublic', el => { const rm = active(); rm.public = el.checked; touch(rm); logEvent('roadmap_public', String(el.checked)); toast(el.checked ? '익명으로 공개했어요. 로드맵 탐색에 보여요.' : '공개를 껐어요.'); rerender(); });
+onChange('rmPublic', el => { const rm = active(); if(cloud.on){ closeModal(); togglePublic(rm, el.checked); rerender(); return; } rm.public = el.checked; touch(rm); logEvent('roadmap_public', String(el.checked)); toast(el.checked ? '익명으로 공개했어요. 로드맵 탐색에 보여요.' : '공개를 껐어요.'); rerender(); });
 onInput('a5', el => { const rm = active(); rm.after5[+el.dataset.i] = el.value; touch(rm); });
 act('rmRep', () => { st.repId = active().id; save(); closeModal(); toast('대표 로드맵으로 설정했어요. 대시보드와 리포트에 쓰여요.', 'ok'); rerender(); });
 act('rmCopy', () => { closeModal(); const rm = cloneRoadmap(active(), {title: active().title + ' (복제)'}); toast(`'${rm.title}'을 만들었어요.`); rerender(); });

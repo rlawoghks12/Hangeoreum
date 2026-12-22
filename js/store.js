@@ -1,6 +1,5 @@
-// 저장 계층: 지금은 브라우저(localStorage)에 저장해요.
-// 배포 단계에서 load/save/publicList/publish 부분만 DB(예: Supabase) 호출로 바꾸면
-// 화면 코드는 그대로 쓸 수 있도록 여기 한곳에 모아 뒀어요. (Issue #3)
+// 저장 계층: 먼저 브라우저(localStorage)에 저장하고, 로그인했으면 js/cloud.js가 계정(서버)에도 저장해요.
+import { cleanRoadmap } from './sanitize.js';
 import { autoFill, emptySem, SEMS, statusFor } from './planner.js';
 import { emptyData } from './data/catalog.js';
 import { keyName, isSingle } from './data/units.js';
@@ -8,6 +7,9 @@ import { keyName, isSingle } from './data/units.js';
 const KEY = 'hangeoreum-v3';
 const emptyDetail = () => ({like:'', good:'', exp:'', goal:'', avoid:''});
 
+// 계정 상태 (js/cloud.js가 채워요). hooks: 저장·공유 때 cloud.js가 할 일
+export const cloud = {on:false, ready:false, user:null, shared:[], etag:null, locked:false, conflict:false, sync:'', view:'login', reset:null};
+export const hooks = {saved(){}, count(){}, unpublish(){}, save:() => save()};
 function fresh(){
   return {
     v:3, seq:1,
@@ -35,27 +37,37 @@ function normalize(s){
   return s;
 }
 export let st = normalize(load());
+export const freshState = fresh;
+export function setState(s){ st = normalize(s); }
 
 // 간편 모드(기본) / 상세 모드
 export const isSimple = () => st.ui.mode !== 'detail';
 export function setMode(m){ st.ui.mode = m; save(); }
 
-export function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+export function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+export function save(){ saveLocal(); hooks.saved(); }
 // 학생 데이터만 지우고, 관리자가 넣은 데이터(교과목·비교과·졸업요건·일정)와 화면 설정은 남겨요.
-export function resetAll(){ const keep = {data:st.data, ui:st.ui}; st = Object.assign(fresh(), keep); save(); return st; }
+export function resetAll(){ const keep = {data:st.data, ui:st.ui, owner:st.owner}; st.roadmaps.forEach(r => { if(r.shareId) hooks.unpublish(r.shareId); }); st = Object.assign(fresh(), keep); save(); return st; }
 
 /* ----- 백업 · 복원 ----- */
-export function backupText(){ return JSON.stringify({app:'hangeoreum', kind:'backup', exported:new Date().toISOString(), state:st}, null, 2); }
+export function backupText(){ return JSON.stringify({app:'hangeoreum', kind:'backup', exported:new Date().toISOString(), state:Object.assign({}, st, {owner:undefined, dirty:undefined})}, null, 2); }
 export function roadmapText(rm){ return JSON.stringify({app:'hangeoreum', kind:'roadmap', exported:new Date().toISOString(), entry:+st.profile.entry, roadmap:rm}, null, 2); }
 // 붙여 넣거나 고른 파일을 읽어요: 전체 백업이면 바꿔치기, 로드맵 하나면 새 로드맵으로 추가
 export function restoreFrom(text){
   let d; try{ d = JSON.parse(text); }catch(e){ return {ok:false, msg:'JSON 형식이 아니에요. 한걸음에서 내보낸 파일인지 확인해 주세요.'}; }
   if(!d || d.app !== 'hangeoreum') return {ok:false, msg:'한걸음에서 내보낸 파일이 아니에요.'};
   if(d.kind === 'backup' && d.state && d.state.v === 3 && d.state.profile){
-    st = normalize(d.state); save(); return {ok:true, kind:'backup', msg:'백업을 불러왔어요.'};
+    // 파일은 다른 사람이 만든 것일 수 있어서 정해진 모양만 가져와요. 계정 정보는 바꾸지 않아요.
+    const s = normalize(d.state), keep = {owner:st.owner, data:st.data, ui:st.ui, uploads:st.uploads};
+    s.roadmaps = s.roadmaps.map(r => { const c = cleanRoadmap(r, true); return c && Object.assign(c, {id:/^r\w+$/.test(r.id) ? r.id : 'r' + (s.seq++), public:false, shareId:null, source:null, created:+r.created || now(), updated:now()}); }).filter(Boolean);
+    s.roadmaps.forEach(r => r.sems.forEach(x => x.items.forEach(it => { it.uid = 'u' + (s.seq++); })));
+    if(!s.roadmaps.some(r => r.id === s.repId)) s.repId = s.roadmaps[0] ? s.roadmaps[0].id : null;
+    if(!s.roadmaps.some(r => r.id === s.activeId)) s.activeId = s.repId;
+    st = Object.assign(s, keep); save(); return {ok:true, kind:'backup', msg:'백업을 불러왔어요.'};
   }
   if(d.kind === 'roadmap' && d.roadmap && Array.isArray(d.roadmap.sems) && d.roadmap.sems.length === SEMS){
-    const rm = cloneRoadmap(d.roadmap, {keepStatus:true, title:`${d.roadmap.title || '로드맵'} (가져옴)`});
+    const src = cleanRoadmap(d.roadmap, true); if(!src) return {ok:false, msg:'로드맵 파일의 내용이 올바르지 않아요.'};
+    const rm = cloneRoadmap(src, {keepStatus:true, title:`${src.title} (가져옴)`});
     return {ok:true, kind:'roadmap', msg:`'${rm.title}'을 추가했어요.`, rm};
   }
   return {ok:false, msg:'백업 파일이나 로드맵 파일의 내용이 올바르지 않아요.'};
@@ -103,7 +115,7 @@ export function cloneRoadmap(src, {title, keepStatus = true, source = null} = {}
     x.uid = uid();
     if(!keepStatus){ x.status = statusFor(i, cur) === 'done' ? 'plan' : statusFor(i, cur); x.grade = ''; }
   }));
-  const rm = Object.assign(c, {id:'r' + uid().slice(1), title: title || c.title, public:false, source, created:now(), updated:now()});
+  const rm = Object.assign(c, {id:'r' + uid().slice(1), title: title || c.title, public:false, shareId:null, sharedAt:null, source, created:now(), updated:now()});
   if(!rm.after5) rm.after5 = ['', '', '', '', ''];
   st.roadmaps.push(rm);
   st.activeId = rm.id;
@@ -112,6 +124,7 @@ export function cloneRoadmap(src, {title, keepStatus = true, source = null} = {}
   return rm;
 }
 export function deleteRoadmap(id){
+  const gone = rmById(id); if(gone && gone.shareId) hooks.unpublish(gone.shareId);   // 지우면 공개도 함께 내려요
   st.roadmaps = st.roadmaps.filter(r => r.id !== id);
   if(st.repId === id) st.repId = st.roadmaps[0] ? st.roadmaps[0].id : null;
   if(st.activeId === id) st.activeId = st.repId;
@@ -136,6 +149,7 @@ export function syncStatus(from, to){
 /* ----- 공유 · 추천 로드맵 ----- */
 // 공유 로드맵 목록: 관리자가 올린 추천 로드맵 + 학생이 익명 공개한 로드맵 (예시 데이터 없음)
 export function publicList(){
+  if(cloud.on) return cloud.shared.map(e => Object.assign({}, e, {mine:st.roadmaps.some(r => r.shareId === e.id)}));
   const mine = st.roadmaps.filter(r => r.public).map(r => ({
     id:'me-' + r.id, mine:true, type:'재학생', career:r.career || '진로 미정', org:'익명 공개 · 나의 로드맵',
     keywords:[], gpa:null, views:0, imports:0, roadmap:r,
@@ -147,7 +161,9 @@ export function publicList(){
   }));
 }
 export const publicById = id => publicList().find(e => e.id === id) || null;
-export function bump(id, kind){ const m = kind === 'imports' ? st.imports : st.views; m[id] = (m[id] || 0) + 1; save(); }
+export function bump(id, kind){
+  if(cloud.on){ const e = cloud.shared.find(x => x.id === id); if(e){ e[kind] = (e[kind] || 0) + 1; hooks.count(id, kind); } return; }
+  const m = kind === 'imports' ? st.imports : st.views; m[id] = (m[id] || 0) + 1; save(); }
 export function importPublic(entry){
   const rm = cloneRoadmap(entry.roadmap, {keepStatus:false, source:{id:entry.id, career:entry.career, type:entry.type},
     title:`${entry.roadmap.title} (가져옴)`});
@@ -166,5 +182,5 @@ export function uploadRecommended(rm, {type, career, org}){
   return e;
 }
 export function removeUpload(id){ st.uploads = st.uploads.filter(u => u.id !== id); save(); }
-export const exportData = () => JSON.stringify(st, null, 2);
+export const exportData = () => JSON.stringify(Object.assign({}, st, {owner:undefined, dirty:undefined}), null, 2);
 export function setTheme(t){ st.ui.theme = t; save(); }

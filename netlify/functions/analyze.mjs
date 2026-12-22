@@ -2,6 +2,7 @@
 // 브라우저는 이 함수(/api/analyze)만 부르고, AI API 키는 서버 환경변수에만 보관해요.
 // 필요한 환경변수: ANTHROPIC_API_KEY  (선택: ANTHROPIC_MODEL)
 
+import { sameOrigin } from '../lib/session.mjs';
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5';
 const LIMIT = { field: 600, cands: 60, text: 80, tags: 40 };
 
@@ -69,11 +70,12 @@ function extractJson(text) {
 
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  try { sameOrigin(req); } catch { return json({ error: 'bad_origin' }, 403); }   // 다른 사이트에서 우리 AI 크레딧을 쓰지 못하게
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return json({ error: 'no_key' }, 500);
 
   let body;
-  try { body = await req.json(); } catch { return json({ error: 'bad_request' }, 400); }
+  try { const t = await req.text(); if (t.length > 60000) return json({ error: 'too_big' }, 413); body = JSON.parse(t); } catch { return json({ error: 'bad_request' }, 400); }
   const data = validate(body);
   if (!data) return json({ error: 'bad_request' }, 400);
 
