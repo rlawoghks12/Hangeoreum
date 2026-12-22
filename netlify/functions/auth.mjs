@@ -10,10 +10,9 @@ export function checkPassword(p, email = '') {
   if (COMMON.test(p) || (email && p.toLowerCase().includes(email.split('@')[0]) && email.split('@')[0].length >= 4)) fail(400, 'weak_common');
   return p;
 }
-const show = u => u && { id: u.id, email: u.email };   // 학생 화면에는 관리자 여부를 내보내지 않아요
 async function signedIn(tok, remember) {
   const user = await userOf(tok.access_token); if (!user) fail(401, 'bad_login');
-  return json({ user: show(user) }, 200, sessionCookies(tok, remember));
+  return json({ user: user }, 200, sessionCookies(tok, remember));
 }
 // 비밀번호를 바꾸면 다른 기기의 로그인을 모두 풀고 새로 로그인해요
 async function changePassword(token, email, password, remember) {
@@ -77,7 +76,7 @@ export default handler(async req => {
   if (req.method === 'GET' && op === 'me') {
     if (!(await identityEnabled())) return json({ enabled: false });
     const { user, cookies } = await resume(req);
-    return json({ enabled: true, user: show(user) }, 200, cookies);
+    return json({ enabled: true, user: user }, 200, cookies);
   }
   if (req.method !== 'POST' || !Object.hasOwn(POST, op)) fail(404, 'not_found');
   return POST[op](req, await body(req));

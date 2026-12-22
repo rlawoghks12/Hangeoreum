@@ -6,9 +6,9 @@ import { esc, act, openModal, closeModal, rerender, toast } from './ui.js';
 const MSG = {
   bad_email:'이메일 주소를 확인해 주세요.', weak_short:'비밀번호는 10자 이상이어야 해요.', weak_long:'비밀번호는 72자까지 쓸 수 있어요.',
   weak_common:'추측하기 쉬운 비밀번호예요. 이메일이나 흔한 단어를 빼고 다시 정해 주세요.', need_agree:'필수 항목에 동의해 주세요.',
-  bad_admin:'관리자 계정이 아니거나 비밀번호가 맞지 않아요.', bad_login:'이메일 또는 비밀번호가 맞지 않아요. 가입 직후라면 메일로 온 인증 링크를 먼저 눌러 주세요.', slow_down:'요청이 너무 많아요. 잠시 후 다시 해 주세요.',
+  bad_code:'코드가 맞지 않아요. 5번 틀리면 15분 동안 막혀요.', locked:'여러 번 틀려서 잠겼어요. 15분 뒤에 다시 해 주세요.', no_code:'관리자 코드가 아직 설정되지 않았어요.', bad_login:'이메일 또는 비밀번호가 맞지 않아요. 가입 직후라면 메일로 온 인증 링크를 먼저 눌러 주세요.', slow_down:'요청이 너무 많아요. 잠시 후 다시 해 주세요.',
   signup_closed:'지금은 새 회원가입을 받지 않아요.', bad_token:'링크가 만료됐거나 이미 사용됐어요. 메일을 다시 받아 주세요.', login:'로그인이 필요해요.',
-  auth_down:'로그인 서버에 연결하지 못했어요. 잠시 후 다시 해 주세요.', too_many:'로드맵은 10개까지 공개할 수 있어요.', too_big:'저장할 내용이 너무 커요.', not_yours:'내가 올린 로드맵만 바꿀 수 있어요.', admin_only:'관리자 로그인이 끝났어요. 다시 로그인해 주세요.',
+  auth_down:'로그인 서버에 연결하지 못했어요. 잠시 후 다시 해 주세요.', too_many:'로드맵은 10개까지 공개할 수 있어요.', too_big:'저장할 내용이 너무 커요.', not_yours:'내가 올린 로드맵만 바꿀 수 있어요.', admin_only:'관리자 접속이 끝났어요. 코드를 다시 입력해 주세요.',
 };
 export const errText = e => MSG[e && e.code] || (e && e.status === 429 ? MSG.slow_down : '연결에 문제가 있어요. 잠시 후 다시 해 주세요.');
 
@@ -144,12 +144,12 @@ document.addEventListener('visibilitychange', async () => {
 // 관리자 로그인이 끝났으면 로그인 화면으로 돌려요
 function adminOut(e){ if(isConsole && e && e.code === 'admin_only'){ cloud.admin = null; rerender(); } }
 export async function initConsole(){
-  try{ const m = await raw('admin/me'); cloud.on = !!m.enabled; cloud.admin = m.admin || null; cloud.ready = true; }
+  try{ const m = await raw('admin/me'); cloud.on = true; cloud.noCode = !m.enabled; cloud.admin = m.admin || null; cloud.ready = true; }
   catch(e){ cloud.ready = true; cloud.down = true; return; }
   if(cloud.admin) await enterConsole();
 }
 export async function enterConsole(){ await Promise.all([loadSite(), loadShared(), loadStats()]); }
-export async function adminLogin(email, password){ cloud.admin = (await raw('admin/login', {method:'POST', data:{email, password}})).admin; await enterConsole(); }
+export async function adminLogin(code){ cloud.admin = (await raw('admin/login', {method:'POST', data:{code}})).admin; await enterConsole(); }
 export async function adminLogout(){ clearTimeout(siteTimer); await raw('admin/logout', {method:'POST', data:{}}); cloud.admin = null; cloud.stats = null; }
 export async function loadStats(){ try{ cloud.stats = await raw('admin/stats'); soft(); }catch(e){ adminOut(e); } }
 async function loadSite(){

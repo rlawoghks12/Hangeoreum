@@ -60,8 +60,8 @@ function serverOps(){
   <div class="grid2" style="margin-top:18px">
     <div class="card"><h2>1·2트랙 선택 분포</h2><p class="desc">회원 로드맵 기준 상위 8개</p>${bars(s.tracks, k => keyName(k, yr()))}</div>
     <div class="card"><h2>소속 분포</h2><p class="desc">5명보다 적은 소속은 묶어서 보여요.</p>${bars(s.units, k => k === '_few' ? UNIT_FEW : keyName(k, yr()))}</div></div>
-  <div class="card"><h2>관리자 활동 기록</h2><p class="desc">내가 하지 않은 로그인이 보이면 바로 비밀번호를 바꾸세요.</p>
-    ${s.log.length ? `<div class="scroll" style="max-height:320px"><table class="tb"><tr><th>시각</th><th>관리자</th><th>한 일</th></tr>${s.log.map(l => `<tr><td class="num">${new Date(l.t).toLocaleString('ko-KR')}</td><td>${esc(l.email)}</td><td>${esc(l.what)}</td></tr>`).join('')}</table></div>` : '<p class="blank">아직 기록이 없어요.</p>'}
+  <div class="card"><h2>관리자 활동 기록</h2><p class="desc">내가 하지 않은 로그인이 보이면 바로 관리자 코드를 바꾸세요.</p>
+    ${s.log.length ? `<div class="scroll" style="max-height:320px"><table class="tb"><tr><th>시각</th><th>한 일</th></tr>${s.log.map(l => `<tr><td class="num">${new Date(l.t).toLocaleString('ko-KR')}</td><td>${esc(l.what)}</td></tr>`).join('')}</table></div>` : '<p class="blank">아직 기록이 없어요.</p>'}
     <div class="row" style="margin-top:12px"><span class="muted">로그인하지 않은 학생의 로드맵은 그 학생 브라우저에만 있어서 합계에 들어가지 않아요. 이름, 이메일, 성적은 모으지 않아요.</span><button class="btn ghost sm right" data-act="adStats">새로 고침</button></div></div>`;
 }
 act('adStats', () => loadStats());
