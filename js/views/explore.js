@@ -1,10 +1,11 @@
 // 1순위 ② 진로로드맵 공유 및 추천 (계획공유)
 // 성공 로드맵 · 진로 멘토 리스트: 검색, 탭 필터, 조회, 가져오기, 내 로드맵 익명 공개
-import { st, save, rep, publicList, publicById, importPublic, bump, touch, logEvent, isSimple } from '../store.js';
+import { st, cloud, save, rep, publicList, publicById, importPublic, bump, touch, logEvent, isSimple } from '../store.js';
 import { REQ, ROWS } from '../data/catalog.js';
 import { keyName } from '../data/units.js';
 import { SEMS, semLabel, credits, points } from '../planner.js';
 import { stats } from '../metrics.js';
+import { togglePublic } from '../cloud.js';
 import { esc, act, onChange, onInput, rerender, openModal, closeModal, toast, STATUS } from '../ui.js';
 
 const ui = {tab:'all', q:'', sort:'views'};
@@ -50,11 +51,12 @@ export function render(){
       : publicList().length ? '<p class="muted" style="padding:20px;text-align:center">조건에 맞는 로드맵이 없어요.</p>'
       : `<div class="empty" style="margin-top:6px"><h2>아직 공유된 로드맵이 없어요</h2>
           <p>학생성공·전공설계센터가 올린 추천·우수 졸업생 로드맵과, 학생들이 익명으로 공개한 로드맵이 여기에 모여요.</p>
-          <div class="row"><a class="btn sm" href="#roadmap">내 로드맵 공개하기</a>${isSimple() ? '' : '<a class="btn ghost sm" href="#admin">관리자: 추천 로드맵 올리기</a>'}</div></div>`}</div>
+          <div class="row"><a class="btn sm" href="#roadmap">내 로드맵 공개하기</a>${isSimple() || (cloud.on && !(cloud.user && cloud.user.admin)) ? '' : '<a class="btn ghost sm" href="#admin">관리자: 추천 로드맵 올리기</a>'}</div></div>`}</div>
   </div>
-  <div class="card"><h2>내 로드맵 공개 관리</h2><p class="desc">공개하면 이름 없이 진로·트랙·계획만 다른 학생에게 보여요. 프로토타입에서는 이 브라우저 안에서만 공유돼요.</p>
+  <div class="card"><h2>내 로드맵 공개 관리</h2><p class="desc">공개하면 이름 없이 진로·트랙·계획만 다른 학생에게 보여요. ${cloud.on ? (cloud.user ? '성적·이수 여부·메모는 공개되지 않아요.' : '<a href="#account">로그인</a>하면 공개할 수 있어요.') : '지금은 이 브라우저 안에서만 공유돼요.'}</p>
     ${st.roadmaps.length ? st.roadmaps.map(r => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)">
       <b>${r.id === st.repId ? '★ ' : ''}${esc(r.title)}</b><span class="muted">${esc(keyName(r.t1, yr()))} + ${esc(keyName(r.t2, yr()))}</span>
+      ${r.shareId && r.updated > (r.sharedAt || 0) + 5000 ? `<button class="btn ghost xs right" data-act="pubUpdate" data-id="${r.id}">바뀐 내용 다시 공개</button>` : ''}
       <label class="right" style="cursor:pointer"><input type="checkbox" data-ch="xPub" data-id="${r.id}" ${r.public ? 'checked' : ''}> 익명 공개</label></div>`).join('') : '<p class="muted">아직 만든 로드맵이 없어요.</p>'}
   </div>`;
 }
@@ -89,11 +91,11 @@ function openDetail(id){
     <div class="kpis" style="margin-bottom:12px">
       <div class="kpi"><b>${s.total.plan}</b><span>계획 학점</span></div><div class="kpi"><b>${s.t1.plan}/${s.t2.plan}</b><span>1·2트랙 학점</span></div>
       <div class="kpi"><b>${s.pt.plan}</b><span>비교과 pt</span></div><div class="kpi"><b>${r.sems.flatMap(x => x.items).filter(x => x.row === 'system' || x.row === 'outside').length}</b><span>학사제도·교외활동</span></div>
-      <div class="kpi"><b>${s.items.all ? Math.round(s.items.done / s.items.all * 100) : 0}%</b><span>이수 진행률</span></div></div>
+      ${cloud.on ? `<div class="kpi"><b>${s.items.all}</b><span>전체 항목</span></div>` : `<div class="kpi"><b>${s.items.all ? Math.round(s.items.done / s.items.all * 100) : 0}%</b><span>이수 진행률</span></div>`}</div>
     ${miniTable(r)}
     ${(r.after5 || []).some(Boolean) ? `<h3 style="margin-top:14px">졸업 후 5년 계획</h3><ol style="margin:0;padding-left:20px;font-size:14px">${r.after5.map(x => `<li>${esc(x || '-')}</li>`).join('')}</ol>` : ''}
     <div class="row" style="margin-top:14px">${e.mine ? '<span class="muted">내 로드맵이에요. 진로로드맵 화면에서 고칠 수 있어요.</span>'
-      : `<span class="muted">가져오면 내 로드맵으로 복사돼요. 이수 체크·성적은 비워진 상태로 시작해요.</span><button class="btn lime right" data-act="xImport" data-id="${e.id}">내 로드맵으로 가져오기</button>`}</div>`, true);
+      : `<span class="muted">가져오면 내 로드맵으로 복사돼요. 이수 체크·성적은 비워진 상태로 시작해요.</span>${cloud.user && cloud.user.admin ? `<button class="btn danger sm" data-act="pubTake" data-id="${e.id}">목록에서 내리기</button>` : ''}<button class="btn lime right" data-act="xImport" data-id="${e.id}">내 로드맵으로 가져오기</button>`}</div>`, true);
 }
 
 act('xTab', el => { ui.tab = el.dataset.k; rerender(); });
@@ -109,4 +111,6 @@ act('xImport', el => {
   toast(`'${rm.title}'을 만들었어요. 내 상황에 맞게 고쳐 보세요.`, 'ok');
   location.hash = '#roadmap';
 });
-onChange('xPub', el => { const r = st.roadmaps.find(x => x.id === el.dataset.id); if(r){ r.public = el.checked; touch(r); logEvent('roadmap_public', String(el.checked)); } rerender(); });
+onChange('xPub', el => { const r = st.roadmaps.find(x => x.id === el.dataset.id);
+  if(cloud.on && r){ togglePublic(r, el.checked); rerender(); return; }
+  if(r){ r.public = el.checked; touch(r); logEvent('roadmap_public', String(el.checked)); } rerender(); });

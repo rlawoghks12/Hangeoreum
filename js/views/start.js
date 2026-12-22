@@ -1,6 +1,6 @@
 // 간편 모드: 3단계로 시작하기 (소속 → 관심사 → 추천 1·2트랙 조합 → 로드맵 생성)
 // 로드맵이 이미 있으면 "트랙 다시 추천받기"로 쓰여요 (2단계부터).
-import { st, save, createRoadmap, logEvent, syncStatus } from '../store.js';
+import { st, save, createRoadmap, logEvent, syncStatus, cloud } from '../store.js';
 import { COL, COL_ORDER, UNITS, CAR_FLAT, unitById, uname, avail, keyName, candUnitLabel } from '../data/units.js';
 import { semLabel, SEMS } from '../planner.js';
 import { hasCourses } from '../data/catalog.js';
@@ -14,6 +14,7 @@ const QUICK = ['웹사이트 만들기','앱 만들기','데이터 분석','인�
   'UX/UI·시각디자인','영상·애니메이션','패션','글쓰기·콘텐츠 기획','영어·외국어','경영·마케팅','경제·투자','법·행정·정책'];
 const MAX = 3;
 let step = 1, manual = false, write = false, busy = false;
+const loginHint = () => cloud.on && !cloud.user && !st.roadmaps.length ? '<p class="authfoot">이미 계정이 있나요? <a href="#account">로그인</a></p>' : '';
 export function enter(){ step = st.roadmaps.length ? 2 : 1; manual = false; write = st.profile.mode === 'detail'; }
 const yr = () => +st.profile.entry;
 
@@ -54,7 +55,7 @@ function step1(){
       <label class="f" for="w-name">이름 또는 닉네임 <span class="muted">(선택)</span></label><input id="w-name" type="text" data-in="w1" data-k="name" value="${esc(p.name)}" placeholder="예: 한성이">
     </div>
     ${cu ? `<div class="uchosen">${artSvg(p.unit)}<span><b>${esc(uname(cu, y))} · ${y}학번 · ${semLabel(+p.cur)}</b>로 시작해요</span></div>` : ''}
-    <div class="row wnav"><button class="btn lime right" data-act="wGo" data-to="2">다음 →</button></div>`;
+    <div class="row wnav"><button class="btn lime right" data-act="wGo" data-to="2">다음 →</button></div>${loginHint()}`;
 }
 
 function step2(){

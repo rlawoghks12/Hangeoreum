@@ -1,7 +1,8 @@
 // 3순위 시스템 관리자 대시보드
 // 운영 현황(로드맵·사용 기록 분석) · 데이터 관리(교육과정·비교과·졸업요건·학사 일정) · 추천 로드맵 업로드
 // 학교 공식 데이터를 기본으로 쓰고, 여기서 넣은 값이 있으면 그 값이 우선이에요. 예시 데이터는 없어요.
-import { st, save, publicList, uploadRecommended, removeUpload, exportData, logEvent } from '../store.js';
+import { st, save, publicList, uploadRecommended, removeUpload, exportData, logEvent, cloud } from '../store.js';
+import { publish, unpublish, errText } from '../cloud.js';
 import { keyName, TAGS, findCand } from '../data/units.js';
 import { REQ, REQ_FIELDS, setReq, hasReq, CATS, CAT_CLS, allCourses, extras, schedule, EVENT_KINDS, importCourses, importExtras,
   addEvent, removeBy, clearKind, ownerOptions, upcoming, ddLabel, officialOn, setOfficial, reqEdited } from '../data/catalog.js';
@@ -183,7 +184,7 @@ function uploadTab(){
       <div><label class="f" for="ad-org">소속·이력</label><input id="ad-org" type="text" placeholder="소속·이력"></div></div>
       <div class="row" style="margin-top:12px"><span class="muted">실제 서비스에서는 졸업생 동의를 받은 로드맵만 올려요.</span><button class="btn right" data-act="adUp">업로드</button></div>`
       : '<p class="blank">올릴 로드맵이 없어요. 진로로드맵 화면에서 추천 로드맵을 먼저 만들어 주세요.</p>'}
-    ${st.uploads.length ? `<table class="tb" style="margin-top:14px"><tr><th>유형</th><th>진로</th><th>트랙</th><th>조회</th><th></th></tr>${all.filter(e => e.uploaded).map(e =>
+    ${all.some(e => e.uploaded) ? `<table class="tb" style="margin-top:14px"><tr><th>유형</th><th>진로</th><th>트랙</th><th>조회</th><th></th></tr>${all.filter(e => e.uploaded).map(e =>
       `<tr><td>${esc(e.type)}</td><td>${esc(e.career)}</td><td>${esc(keyName(e.roadmap.t1, yr()))} + ${esc(keyName(e.roadmap.t2, yr()))}</td><td>${e.views}</td><td><button class="btn danger xs" data-act="adDel" data-id="${e.id}">내리기</button></td></tr>`).join('')}</table>` : ''}
   </div>`;
 }
@@ -237,10 +238,12 @@ act('adEvent', () => {
 act('adDelE', el => { removeBy('schedule', el.dataset.id); save(); rerender(); });
 act('adUp', () => {
   const rm = st.roadmaps.find(r => r.id === document.getElementById('ad-rm').value); if(!rm) return;
+  const meta = {type:document.getElementById('ad-type').value, career:document.getElementById('ad-career').value.trim(), org:document.getElementById('ad-org').value.trim()};
+  if(cloud.on){ publish(rm, meta).then(() => { toast('추천 로드맵을 올렸어요. 모든 학생에게 보여요.', 'ok'); rerender(); }).catch(e => toast(errText(e), 'bad')); return; }
   uploadRecommended(rm, {type:document.getElementById('ad-type').value, career:document.getElementById('ad-career').value.trim(), org:document.getElementById('ad-org').value.trim()});
   toast('추천 로드맵을 올렸어요. 로드맵 탐색 맨 위에 보여요.', 'ok'); rerender();
 });
-act('adDel', el => { removeUpload(el.dataset.id); toast('내렸어요.'); rerender(); });
+act('adDel', el => { if(cloud.on){ unpublish(el.dataset.id).then(() => { toast('내렸어요.'); rerender(); }).catch(e => toast(errText(e), 'bad')); return; } removeUpload(el.dataset.id); toast('내렸어요.'); rerender(); });
 async function copy(text, msg){ try{ await navigator.clipboard.writeText(text); toast(msg, 'ok'); }catch(e){ toast('복사가 막혀 있어요.', 'bad'); } }
 act('adCsv', () => { logEvent('admin_export', 'csv'); copy(['time,event,detail', ...st.log.map(l => `${new Date(l.t).toISOString()},${l.ev},${String(l.d).replace(/,/g, ' ')}`)].join('\n'), '사용 기록을 CSV로 복사했어요.'); });
 act('adJson', () => { logEvent('admin_export', 'json'); copy(exportData(), '전체 데이터를 JSON으로 복사했어요.'); });

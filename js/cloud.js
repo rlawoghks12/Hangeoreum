@@ -1,0 +1,212 @@
+// 계정 · 서버 저장 · 공유 연결. 서버가 없거나 로그인을 켜지 않았으면 예전처럼 이 브라우저에만 저장해요.
+import { st, setState, freshState, saveLocal, cloud, hooks, cloneRoadmap } from './store.js';
+import { cleanRoadmap } from './sanitize.js';
+import { esc, act, openModal, closeModal, rerender, toast } from './ui.js';
+
+const MSG = {
+  bad_email:'이메일 주소를 확인해 주세요.', weak_short:'비밀번호는 10자 이상이어야 해요.', weak_long:'비밀번호는 72자까지 쓸 수 있어요.',
+  weak_common:'추측하기 쉬운 비밀번호예요. 이메일이나 흔한 단어를 빼고 다시 정해 주세요.', need_agree:'필수 항목에 동의해 주세요.',
+  bad_login:'이메일 또는 비밀번호가 맞지 않아요. 가입 직후라면 메일로 온 인증 링크를 먼저 눌러 주세요.', slow_down:'요청이 너무 많아요. 잠시 후 다시 해 주세요.',
+  signup_closed:'지금은 새 회원가입을 받지 않아요.', bad_token:'링크가 만료됐거나 이미 사용됐어요. 메일을 다시 받아 주세요.', login:'로그인이 필요해요.',
+  auth_down:'로그인 서버에 연결하지 못했어요. 잠시 후 다시 해 주세요.', too_many:'로드맵은 10개까지 공개할 수 있어요.', too_big:'저장할 내용이 너무 커요.', not_yours:'내가 올린 로드맵만 바꿀 수 있어요.', admin_only:'관리자만 할 수 있어요.',
+};
+export const errText = e => MSG[e && e.code] || (e && e.status === 429 ? MSG.slow_down : '연결에 문제가 있어요. 잠시 후 다시 해 주세요.');
+
+let meFlight = null;
+async function raw(path, {method = 'GET', data, keepalive} = {}){
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 12000);
+  let r;
+  try{ r = await fetch('/api/' + path, {method, keepalive, credentials:'same-origin', signal:ctrl.signal, headers:data ? {'Content-Type':'application/json'} : {}, body:data ? JSON.stringify(data) : undefined}); }
+  catch(e){ throw {code:'offline', status:0}; } finally{ clearTimeout(timer); }
+  const out = await r.json().catch(() => null);
+  if(!r.ok || !out) throw {code:(out && out.error) || 'http', status:r.status};
+  return out;
+}
+const me = () => meFlight || (meFlight = raw('auth/me').finally(() => { meFlight = null; }));
+// 로그인 토큰이 만료됐으면 한 번 새로 받고 다시 시도해요
+export async function api(path, opt){
+  try{ return await raw(path, opt); }
+  catch(e){
+    if(e.status !== 401 || e.code !== 'login' || !cloud.user) throw e;
+    const m = await me();
+    if(!m.user || m.user.id !== cloud.user.id){ lock(); throw e; }
+    return raw(path, opt);
+  }
+}
+// 글을 쓰는 중에는 화면을 새로 그리지 않아요 (입력이 끊기지 않게). 다음에 화면이 바뀔 때 보여요
+const soft = () => { const a = document.activeElement; if(a && a.matches('#app input:not([type=checkbox]),#app textarea')) return; if(location.hash === '#account' && !cloud.user) return; rerender(); };
+const post = (path, data) => api(path, {method:'POST', data});
+
+/* ----- 시작 ----- */
+export async function initCloud(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  const confirm = h.get('confirmation_token'), recover = h.get('recovery_token');
+  // 메일 링크의 토큰은 주소창과 방문 기록에 남지 않게 바로 지워요
+  if(confirm || recover || h.get('error')) history.replaceState(null, '', location.pathname + '#account');
+  let m;
+  try{ m = await me(); }catch(e){ cloud.ready = true; return; }
+  cloud.on = !!m.enabled; cloud.ready = true;
+  if(!cloud.on) return;
+  if(recover){ cloud.reset = recover; cloud.view = 'reset'; }
+  else if(confirm){
+    try{ m.user = (await raw('auth/confirm', {method:'POST', data:{token:confirm}})).user; toast('이메일 인증이 끝났어요. 환영해요!', 'ok'); }
+    catch(e){ toast(errText(e), 'bad'); }
+  }
+  loadSite(); loadShared();
+  if(m.user) await enter(m.user);
+  else if(st.owner) lock();   // 로그인이 풀린 기기에서는 내용을 가려요
+}
+export function lock(){ cloud.user = null; cloud.locked = !!st.owner; if(cloud.locked && location.hash !== '#account') location.hash = '#account'; rerender(); }
+
+/* ----- 로그인한 다음: 서버의 내 데이터 불러오기 ----- */
+export async function enter(user){
+  let r;
+  cloud.user = user; cloud.locked = false;
+  try{ r = await api('state'); }
+  catch(e){ if(st.owner !== user.id){ cloud.user = null; cloud.locked = !!st.owner; throw e; } cloud.sync = 'error'; return; }
+  cloud.etag = r.etag;
+  const local = st.owner === null || st.owner === undefined ? st : null;
+  if(st.owner === user.id && st.dirty){ await push(); rerender(); return; }   // 못 올린 변경이 남아 있으면 먼저 올려요 (충돌이면 물어봐요)
+  if(r.state){
+    const guest = local && local.roadmaps.length ? local.roadmaps : [];
+    adopt(r.state, user.id);
+    if(guest.length) askMerge(guest);
+  } else {
+    if(!local) setState(freshState());
+    st.owner = user.id; await push();
+  }
+  rerender();
+}
+function adopt(state, owner){
+  const keep = {data:st.data, log:st.owner === owner ? st.log : []};
+  setState(Object.assign(state, keep)); st.owner = owner; st.dirty = false; saveLocal(); mark();
+}
+function askMerge(guest){
+  openModal(`<h3>이 기기에서 만든 로드맵이 있어요</h3><div class="meta">로그인하기 전에 만든 로드맵 ${guest.length}개예요. 내 계정에 추가할까요?</div>
+    <ul class="warnlist">${guest.map(g => `<li class="w-i">${esc(g.title)}</li>`).join('')}</ul>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="mgNo">추가하지 않고 지우기</button><button class="btn sm right" data-act="mgYes">내 계정에 추가</button></div>`, false, true);
+  act('mgNo', () => closeModal(true));
+  act('mgYes', () => { const a = st.activeId; guest.forEach(g => cloneRoadmap(g, {keepStatus:true})); if(a) st.activeId = a; hooks.saved(); closeModal(true); toast('내 계정에 추가했어요.', 'ok'); rerender(); });
+}
+
+/* ----- 자동 저장 ----- */
+const LEAVE = ['data', 'log', 'uploads', 'views', 'imports', 'owner', 'dirty'];
+const pack = () => Object.fromEntries(Object.entries(st).filter(([k]) => !LEAVE.includes(k)));
+let last = '', timer = null, busy = false, again = false, lastSite = null;
+const mark = () => { last = JSON.stringify(pack()); };
+hooks.saved = () => {
+  if(!cloud.on || !cloud.user || cloud.locked) return;
+  saveSite();
+  if(JSON.stringify(pack()) === last) return;
+  if(!st.dirty){ st.dirty = true; saveLocal(); }
+  cloud.sync = 'wait'; clearTimeout(timer); timer = setTimeout(push, 1200); label();
+};
+export async function push(keepalive){
+  clearTimeout(timer);
+  if(!cloud.user || cloud.conflict) return;
+  if(busy){ again = true; return; }
+  const body = JSON.stringify(pack()), owner = st.owner;
+  if(body === last){ st.dirty = false; saveLocal(); return; }
+  busy = true; cloud.sync = 'saving'; label();
+  try{
+    const r = await api('state', {method:'PUT', data:{state:JSON.parse(body), etag:cloud.etag}, keepalive:keepalive === true && body.length < 20000});
+    if(st.owner === owner){ cloud.etag = r.etag; last = body; st.dirty = JSON.stringify(pack()) !== last; saveLocal(); cloud.sync = 'ok'; }
+  }catch(e){
+    if(e.code === 'conflict') askConflict();
+    else { if(cloud.sync !== 'error') toast('서버에 저장하지 못했어요. 이 기기에는 저장돼 있고, 다시 시도할게요.', 'bad'); cloud.sync = 'error'; clearTimeout(timer); timer = setTimeout(push, 20000); }
+  }finally{ busy = false; label(); }
+  if(again){ again = false; push(); }
+}
+function askConflict(){
+  cloud.conflict = true; cloud.sync = 'error';
+  openModal(`<h3>다른 기기에서 먼저 저장했어요</h3><div class="meta">두 기기에서 로드맵을 함께 고친 것 같아요. 어느 쪽을 남길까요? 고르지 않은 쪽의 변경은 사라져요.</div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="cfMine">이 기기 것으로 저장</button><button class="btn sm right" data-act="cfServer">다른 기기에서 저장한 것 쓰기</button></div>`, false, true);
+}
+async function solve(mine){
+  try{ const r = await api('state'); cloud.etag = r.etag; cloud.conflict = false; closeModal(true); if(mine || !r.state){ last = ''; await push(); } else adopt(r.state, cloud.user.id); toast('정리했어요.', 'ok'); rerender(); }
+  catch(e){ toast(errText(e), 'bad'); }
+}
+act('cfMine', () => solve(true));
+act('cfServer', () => solve(false));
+export const syncText = () => ({ok:'계정에 저장됨', wait:'저장 중…', saving:'저장 중…', error:'서버에 저장 못 함 · 다시 시도 중'}[cloud.sync] || '계정에 저장됨');
+// 다른 탭에서 로그아웃하거나 계정이 바뀌면 이 탭도 새로 열어요
+window.addEventListener('storage', e => { if(e.key !== 'hangeoreum-v3' || !e.newValue) return; try{ if((JSON.parse(e.newValue).owner || null) !== (st.owner || null)) location.reload(); }catch(x){} });
+function label(){ document.querySelectorAll('[data-sync]').forEach(x => { x.textContent = syncText(); }); }
+document.addEventListener('visibilitychange', async () => {
+  if(!cloud.user || cloud.conflict) return;
+  if(document.visibilityState === 'hidden'){ if(st.dirty) push(true); return; }
+  if(cloud.conflict || st.dirty || busy) return;
+  // 돌아왔을 때 다른 기기에서 바뀐 내용이 있으면 새로 불러와요
+  try{ const r = await api('state'); if(r.etag !== cloud.etag && r.state && !st.dirty && !document.getElementById('mbg').classList.contains('on')){ cloud.etag = r.etag; adopt(r.state, cloud.user.id); rerender(); } }catch(e){}
+});
+
+/* ----- 관리자 데이터 ----- */
+async function loadSite(){
+  try{ const r = await raw('site'); if(r.data){ st.data = r.data; saveLocal(); lastSite = JSON.stringify(st.data); soft(); } else lastSite = ''; }catch(e){}
+}
+let siteTimer = null;
+function saveSite(){
+  if(!cloud.user.admin || lastSite === null || JSON.stringify(st.data) === lastSite) return;
+  clearTimeout(siteTimer);
+  siteTimer = setTimeout(async () => {
+    const s = JSON.stringify(st.data); if(s === lastSite) return;
+    try{ await api('site', {method:'PUT', data:{data:JSON.parse(s)}}); lastSite = s; toast('모든 학생 화면에 반영했어요.', 'ok'); }catch(e){ toast(errText(e), 'bad'); }
+  }, 800);
+}
+
+/* ----- 공유 ----- */
+export async function loadShared(){
+  try{
+    const r = await raw('shared');
+    cloud.shared = r.list.map(e => { const rm = cleanRoadmap(e.roadmap); return rm && Object.assign(e, {keywords:[], gpa:null, roadmap:Object.assign(rm, {id:e.id})}); }).filter(Boolean);
+    soft();
+  }catch(e){}
+}
+export async function publish(rm, official){
+  const r = await post('shared', {op:'publish', id:official ? undefined : rm.shareId || undefined, roadmap:cleanRoadmap(rm), entry:+st.profile.entry, official});
+  if(!official){ rm.shareId = r.id; rm.public = true; rm.sharedAt = Date.now(); hooks.save(); }
+  await loadShared(); return r.id;
+}
+export async function unpublish(id){
+  await post('shared', {op:'remove', id});
+  cloud.shared = cloud.shared.filter(e => e.id !== id);
+  st.roadmaps.forEach(r => { if(r.shareId === id){ r.shareId = null; r.public = false; } }); hooks.save();
+}
+hooks.count = (id, kind) => { raw('shared', {method:'POST', data:{op:'count', id, kind}}).catch(() => {}); };
+hooks.unpublish = id => { post('shared', {op:'remove', id}).then(loadShared).catch(() => {}); };
+// 공개 스위치: 무엇이 보이는지 먼저 보여 주고 확인받아요
+export function togglePublic(rm, on){
+  if(!cloud.user){ toast('로그인하면 다른 학생에게 공개할 수 있어요.'); location.hash = '#account'; return; }
+  if(!on){ unpublish(rm.shareId).then(() => { toast('공개를 껐어요. 이제 다른 학생에게 보이지 않아요.'); rerender(); }).catch(e => { toast(errText(e), 'bad'); rerender(); }); return; }
+  askPublish(rm);
+}
+export function askPublish(rm){
+  const c = cleanRoadmap(rm), a5 = c.after5.filter(Boolean);
+  openModal(`<h3>${rm.shareId ? '공개한 내용을 새로 고칠까요?' : '이 로드맵을 익명으로 공개할까요?'}</h3>
+    <p style="margin:6px 0"><b>보이는 것</b>: 로드맵 이름, 희망 진로, 트랙, 학기별 과목·활동 이름${a5.length ? ', 졸업 후 5년 계획' : ''}</p>
+    <p style="margin:6px 0"><b>보이지 않는 것</b>: 이름, 이메일, 성적, 이수 여부, 메모, 학기 목표</p>
+    <div class="blank" style="margin:10px 0"><b>${esc(c.title)}</b>${c.career ? ` · ${esc(c.career)}` : ''}${a5.length ? `<br>${a5.map(esc).join('<br>')}` : ''}</div>
+    <p class="muted">직접 쓴 글에 이름이나 연락처가 들어 있지 않은지 확인해 주세요. 나중에 고친 내용은 자동으로 공개되지 않아요.</p>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="mClose">취소</button><button class="btn sm right" data-act="pubGo" data-id="${rm.id}">${rm.shareId ? '새로 고치기' : '공개하기'}</button></div>`);
+  rerender();   // 확인 전에는 스위치를 꺼진 상태로 되돌려요
+}
+act('pubGo', async el => {
+  const rm = st.roadmaps.find(r => r.id === el.dataset.id); if(!rm) return; el.disabled = true;
+  try{ await publish(rm); closeModal(); toast('공개했어요. 선배 로드맵에서 다른 학생이 볼 수 있어요.', 'ok'); rerender(); }catch(e){ el.disabled = false; toast(errText(e), 'bad'); }
+});
+act('pubUpdate', el => { const rm = st.roadmaps.find(r => r.id === el.dataset.id); if(rm) askPublish(rm); });
+act('pubTake', async el => { try{ await unpublish(el.dataset.id); closeModal(); toast('목록에서 내렸어요.', 'ok'); rerender(); }catch(e){ toast(errText(e), 'bad'); } });
+
+/* ----- 계정 ----- */
+export const auth = (op, data) => raw('auth/' + op, {method:'POST', data});
+export async function signOut(){
+  if(st.dirty) await push();
+  if(st.dirty) throw {code:'unsaved'};
+  await auth('logout', {}); wipe();
+}
+// 이 기기에 남은 내 데이터를 지워요 (공용 PC에서 다음 사람이 볼 수 없게)
+export function wipe(){
+  const ui = st.ui, data = st.data; clearTimeout(timer); clearTimeout(siteTimer);
+  Object.assign(cloud, {user:null, etag:null, locked:false, conflict:false, sync:''}); last = '';
+  setState(Object.assign(freshState(), {ui, data})); saveLocal();
+}

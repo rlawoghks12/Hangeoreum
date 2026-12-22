@@ -7,11 +7,7 @@
 <meta name="claude:search" content="한성대 신입생을 위한 진로로드맵 웹앱 프로토타입이에요. 소속과 관심사로 1·2트랙을 추천받고, 1~4학년 8학기의 교과·비교과·학사제도·교외활동과 졸업 후 5년 계획을 세워요. 왼쪽 메뉴의 흰 바탕·검정 글씨에 노란 강조색을 쓴 대시보드로, 다크 모드와 관리자용 교육과정·학사 일정 입력 화면이 있어요.">
 <meta name="description" content="한성대 신입생을 위한 전공·진로 로드맵 웹앱 (HSU e-Advisor 공모전 출품작)">
 <meta name="theme-color" content="#101418">
-<script>
-  // 화면 테마를 먼저 적용해 깜빡임을 막아요 (system / light / dark)
-  try{ const s = JSON.parse(localStorage.getItem('hangeoreum-v3') || 'null'); const t = s && s.ui && s.ui.theme;
-    if(t === 'light' || t === 'dark') document.documentElement.setAttribute('data-ui-theme', t); }catch(e){}
-</script>
+<script src="js/theme.js"></script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/style.css">
@@ -32,6 +28,7 @@
       <div class="modesw" id="modeSw" role="group" aria-labelledby="lblMode"></div>
       <span class="tlabel" id="lblTheme">테마</span>
       <div class="themesw" id="themeSw" role="group" aria-labelledby="lblTheme"></div>
+      <a class="btn sm loginlink" href="#account" id="authLink" hidden>로그인</a>
       <a class="me" href="#profile" id="meLink"></a>
       <p class="foot">HSU 진로로드맵 e-Advisor 웹앱 개발 공모전 출품작 · 프로토타입</p>
     </div>

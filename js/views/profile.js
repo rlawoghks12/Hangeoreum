@@ -1,5 +1,5 @@
 // 내 정보 · 처음 시작 화면
-import { st, save, createRoadmap, resetAll, logEvent, syncStatus, backupText, restoreFrom, roadmapText, rep } from '../store.js';
+import { st, cloud, save, createRoadmap, resetAll, logEvent, syncStatus, backupText, restoreFrom, roadmapText, rep } from '../store.js';
 import { COL, COL_ORDER, UNITS, CHANGES as CHG, CAR_FLAT, unitById, uname, tname, avail, renamed, selectableGroups, keyName, canSingle, firstAllowed } from '../data/units.js';
 import { semLabel, SEMS } from '../planner.js';
 import { esc, act, onChange, onInput, rerender, toast, openModal, closeModal } from '../ui.js';
@@ -47,7 +47,7 @@ export function render(){
       <div><b>공유·결과확인</b>성공 로드맵 가져오기, 상담용 리포트·포트폴리오 추출</div>
     </div></section>` : `<div class="pagehead"><h1>내 정보</h1><p>바뀐 내용은 자동으로 저장돼요.</p></div>`}
   <div class="card">
-    <h2>기본 정보</h2><p class="desc">입력한 내용은 이 브라우저에만 저장돼요.</p>
+    <h2>기본 정보</h2><p class="desc">${cloud.user ? '입력한 내용은 내 계정에 저장돼요.' : '입력한 내용은 이 브라우저에만 저장돼요.' + (cloud.on ? ' <a href="#account">로그인</a>하면 다른 기기에서도 이어서 쓸 수 있어요.' : '')}</p>
     <div class="grid4">
       <div><label class="f" for="pf-name">이름(닉네임)</label><input id="pf-name" type="text" data-in="pf" data-k="name" value="${esc(p.name)}" placeholder="예: 한성이"></div>
       <div><label class="f">입학년도</label><select data-ch="pf" data-k="entry">
@@ -88,7 +88,7 @@ export function render(){
 /* ----- 백업 · 가져오기 ----- */
 function backupCard(first){
   return `<section class="card backup" aria-labelledby="bkH"><h2 id="bkH">백업 · 가져오기</h2>
-    <p class="desc">데이터는 이 브라우저에만 저장돼요. 다른 기기로 옮기거나 지워지기 전에 백업 파일로 보관하세요. 친구에게 받은 로드맵 파일도 여기서 가져올 수 있어요.</p>
+    <p class="desc">${cloud.user ? '로드맵은 내 계정에 자동으로 저장돼요. 파일로도 따로 보관할 수 있어요.' : '데이터는 이 브라우저에만 저장돼요. 다른 기기로 옮기거나 지워지기 전에 백업 파일로 보관하세요.'} 친구에게 받은 로드맵 파일도 여기서 가져올 수 있어요.</p>
     <div class="row">
       ${first ? '' : `<button class="btn sm" data-act="bkAll">전체 백업 파일 받기</button><button class="btn ghost sm" data-act="bkRm">대표 로드맵만 파일로 받기</button>`}
       <label class="btn ghost sm" style="cursor:pointer">파일에서 가져오기<input type="file" accept="application/json,.json" data-ch="bkFile" class="sr"></label>

@@ -26,7 +26,9 @@
 index.html                     화면 틀
 css/style.css                  스타일
 js/app.js                      라우터 · 이벤트 연결
-js/store.js                    저장 계층 (지금은 localStorage → 배포 때 DB로 교체할 지점)
+js/store.js                    저장 계층 (브라우저 localStorage)
+js/cloud.js                    계정 · 서버 저장 · 공유 연결
+js/sanitize.js                 다른 사람이 만든 데이터 걸러내기 (서버와 화면이 함께 사용)
 js/planner.js                  로드맵 자동 배치 · 학기 계산
 js/metrics.js                  졸업요건 · 달성률 계산
 js/analysis.js                 추천 분석 (간편 / 상세 AI / 흥미유형)
@@ -40,6 +42,15 @@ netlify.toml                   Netlify 배포 설정
 
 학부·학과·트랙 구조(`js/data/units.js`)는 한성대 공식 홈페이지 기준 실제 데이터예요.
 교과목·졸업요건·학사 일정은 학교 공식 데이터가 기본으로 들어 있고(아래 '학교 공식 데이터' 참고), 비교과는 비어 있어요. 데이터가 없는 트랙은 빈 칸으로 만들어지고, 학생이 직접 입력할 수 있어요.
+
+## 계정과 보안
+
+- 로그인을 켜려면: Netlify 프로젝트 → **Identity** → **Enable Identity**. 켜기 전에는 예전처럼 브라우저에만 저장돼요.
+- 관리자 지정: Netlify → Identity에서 해당 회원의 역할(role)에 `admin`을 넣어요. 관리자 화면과 데이터 변경은 이 계정만 할 수 있어요.
+- 비밀번호 저장·확인과 인증 메일은 Netlify Identity가 맡아요. 로그인 토큰은 HttpOnly·Secure·SameSite=Strict 쿠키에만 있어요.
+- 서버 함수: `auth`(가입·로그인·탈퇴), `state`(내 로드맵), `shared`(공유), `site`(관리자 데이터), `analyze`(AI). 데이터는 Netlify Blobs에 저장해요.
+- 공유할 때 성적·이수 상태·메모·학기 목표를 빼고, 올린 사람은 응답에 넣지 않아요.
+- 비로그인 사용자도 앱을 쓸 수 있고, 공유 로드맵 보기·가져오기도 돼요. 공개는 회원만 할 수 있어요.
 
 ## 데이터 넣기 (관리자 → 상세 모드의 '관리자' 메뉴)
 

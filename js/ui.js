@@ -18,7 +18,9 @@ export const rerender = () => _render();
 
 /* ----- 모달 ----- */
 let lastFocus = null;
-export function openModal(html, wide){
+let sticky = false;   // true면 버튼으로만 닫혀요 (꼭 골라야 하는 질문)
+export function openModal(html, wide, must = false){
+  sticky = must;
   const m = document.getElementById('modal'), bg = document.getElementById('mbg');
   if(!bg.classList.contains('on')) lastFocus = document.activeElement;
   m.className = 'modal' + (wide ? ' wide' : '');
@@ -28,7 +30,9 @@ export function openModal(html, wide){
   const f = m.querySelector('[autofocus]') || m.querySelector('input,select,textarea,button');
   if(f) setTimeout(() => f.focus(), 30);
 }
-export function closeModal(){
+export function closeModal(force){
+  if(sticky && force !== true) return;
+  sticky = false;
   const bg = document.getElementById('mbg'); if(!bg.classList.contains('on')) return;
   bg.classList.remove('on');
   if(lastFocus && document.contains(lastFocus)) try{ lastFocus.focus({preventScroll:true}); }catch(e){}
