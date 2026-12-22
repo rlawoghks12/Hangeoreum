@@ -148,7 +148,7 @@ act('pfNewRm', () => {
   toast(`'${keyName(p.t1, +p.entry)}' 기준 새 로드맵을 만들었어요.`, 'ok');
   location.hash = '#roadmap';
 });
-act('pfReset', () => openModal(`<h3>내 데이터를 모두 지울까요?</h3><p>내 정보, 로드맵, 분석 결과가 모두 지워져요. 되돌릴 수 없으니 먼저 백업해 두세요. (관리자가 넣은 교육과정·일정 데이터는 남아요)</p>
+act('pfReset', () => openModal(`<h3>내 데이터를 모두 지울까요?</h3><p>내 정보, 로드맵, 분석 결과가 모두 지워져요. 되돌릴 수 없으니 먼저 백업해 두세요.</p>
   <div class="row"><button class="btn ghost sm" data-act="mClose">취소</button><button class="btn danger sm right" data-act="pfResetGo">모두 지우기</button></div>`));
 act('pfResetGo', () => { resetAll(); closeModal(); location.hash = '#profile'; rerender(); toast('초기화했어요.'); });
 act('mClose', () => closeModal());

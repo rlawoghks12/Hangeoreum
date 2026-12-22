@@ -1,6 +1,6 @@
 // 앱 진입점: 화면 전환(라우터), 테마, 클릭·입력 이벤트 연결
-import { st, cloud, save, logEvent, isSimple, setMode, setTheme } from './store.js';
-import { ACTS, CHANGES, INPUTS, act, setRender, closeModal, toast, esc } from './ui.js';
+import { st, cloud, save, logEvent, isSimple, setMode, localAdmin } from './store.js';
+import { act, setRender, closeModal, toast, esc } from './ui.js';
 import * as home from './views/home.js';
 import * as roadmap from './views/roadmap.js';
 import * as explore from './views/explore.js';
@@ -11,6 +11,7 @@ import * as profile from './views/profile.js';
 import * as start from './views/start.js';
 import * as account from './views/account.js';
 import { initCloud } from './cloud.js';
+import { applyTheme, drawTheme } from './wire.js';
 import { applyUnitTheme } from './data/themes.js';
 
 // 메뉴 아이콘 (선 아이콘, 장식용)
@@ -37,21 +38,16 @@ const ROUTES = [
 ];
 const route = () => { const h = location.hash.slice(1); return ROUTES.find(r => r.k === h) || ROUTES[0]; };
 
-// 로그인을 켠 사이트에서는 관리자 화면을 관리자 계정에만 보여 줘요 (서버에서도 따로 막아요)
-const canSee = x => x.k !== 'admin' || !cloud.on || (cloud.user && cloud.user.admin);
+// 관리자 화면은 /admin 으로 나눴어요. 서버 없이 이 파일만 열었을 때만 여기서 보여요
+const canSee = x => x.k !== 'admin' || localAdmin();
+const simple0 = () => isSimple() && !st.roadmaps.length;
 function pickView(r){
   if(cloud.locked || (st.owner && !cloud.ready)) return account;   // 로그인을 확인하기 전에는 내용을 보여 주지 않아요
-  if(!canSee(r)) return account;
+  if(!canSee(r)) return simple0() ? start : home;
   const simple = isSimple();
   if(!st.roadmaps.length && ['home', 'roadmap', 'report'].includes(r.k)) return simple ? start : profile;
   if(simple && r.k === 'recommend') return start;
   return r.v;
-}
-
-/* ----- 테마: system(기기 설정) · light · dark ----- */
-function applyTheme(){
-  const t = st.ui.theme || 'system', root = document.documentElement;
-  if(t === 'light' || t === 'dark') root.setAttribute('data-ui-theme', t); else root.removeAttribute('data-ui-theme');
 }
 
 let lastView = null;
@@ -65,12 +61,9 @@ function render(){
     `<a href="#${x.k}" class="${x.k === r.k ? 'on' : ''} ${x.cls || ''}" ${x.k === r.k ? 'aria-current="page"' : ''}>${ICON[x.k] || ''}<span>${simple ? x.s : x.l}</span>${!simple && x.tag ? `<small>${x.tag}</small>` : ''}</a>`).join('');
   document.getElementById('modeSw').innerHTML =
     `<button class="${simple ? 'on' : ''}" data-act="setMode" data-m="simple" aria-pressed="${simple}">간편</button><button class="${simple ? '' : 'on'}" data-act="setMode" data-m="detail" aria-pressed="${!simple}">상세</button>`;
-  const th = st.ui.theme || 'system';
-  document.getElementById('themeSw').innerHTML = [['system', '자동'], ['light', '밝게'], ['dark', '어둡게']].map(([k, l]) =>
-    `<button class="${th === k ? 'on' : ''}" data-act="setTheme" data-t="${k}" aria-pressed="${th === k}">${l}</button>`).join('')
-    // 좁은 화면: 눌러서 자동 → 밝게 → 어둡게 순서로 바꾸는 버튼 하나
-    + `<button class="cyc on" data-act="setTheme" data-t="${{system:'light', light:'dark', dark:'system'}[th]}" aria-label="테마 바꾸기 (지금: ${{system:'자동', light:'밝게', dark:'어둡게'}[th]})">${{system:'자동', light:'밝게', dark:'어둡게'}[th]}</button>`;
+  drawTheme();
   const hide = cloud.locked || (st.owner && !cloud.ready);
+  document.getElementById('adminLink').hidden = !cloud.on;
   document.getElementById('authLink').hidden = !(cloud.on && !cloud.user);
   document.getElementById('meLink').hidden = hide;
   document.getElementById('meLink').setAttribute('href', cloud.user ? '#account' : '#profile');
@@ -94,38 +87,14 @@ act('setMode', el => {
   toast(m === 'simple' ? '간편 모드: 꼭 필요한 것만 보여요.' : '상세 모드: 모든 기능과 전체 표를 보여요.');
   if(m === 'simple' && ['admin'].includes(route().k)) location.hash = '#home'; else render();
 });
-act('setTheme', el => { setTheme(el.dataset.t); render(); });
-act('skip', (el, e) => { e.preventDefault(); const m = document.getElementById('app'); m.focus(); m.scrollIntoView(); });
 
 window.addEventListener('hashchange', () => {
+  if(route().k === 'admin' && cloud.on){ location.href = '/admin'; return; }
   closeModal(); logEvent('view', route().k); save(); render(); window.scrollTo(0, 0);
   document.getElementById('app').focus({preventScroll:true});   // 화면이 바뀌면 본문으로 초점을 옮겨요 (스크린리더)
 });
 
-document.addEventListener('click', e => {
-  const el = e.target.closest('[data-act]'); if(!el) return;
-  const fn = ACTS[el.dataset.act]; if(!fn) return;
-  if(el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault();
-  fn(el, e);
-});
-document.addEventListener('change', e => { const n = e.target.dataset && e.target.dataset.ch; if(n && CHANGES[n]) CHANGES[n](e.target, e); });
-document.addEventListener('input', e => { const n = e.target.dataset && e.target.dataset.in; if(n && INPUTS[n]) INPUTS[n](e.target, e); });
-document.getElementById('mbg').addEventListener('click', e => { if(e.target.id === 'mbg') closeModal(); });
-document.addEventListener('keydown', e => {
-  if(e.key === 'Escape') closeModal();
-  if(e.key === 'Enter' && !e.isComposing && e.target.dataset && e.target.dataset.enter){ const b = document.querySelector(`[data-act="${e.target.dataset.enter}"]`); if(b){ e.preventDefault(); b.click(); } }
-  // 버튼처럼 쓰는 요소(role=button)도 키보드로 누를 수 있게
-  if((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button][data-act]')){ e.preventDefault(); e.target.click(); }
-  // 모달 안에서 Tab이 밖으로 나가지 않게
-  if(e.key === 'Tab' && document.getElementById('mbg').classList.contains('on')){
-    const f = [...document.querySelectorAll('#modal button:not([disabled]),#modal input,#modal select,#modal textarea,#modal a[href]')].filter(x => x.offsetParent);
-    if(f.length){ const a = f[0], z = f[f.length - 1];
-      if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); }
-      else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } }
-  }
-});
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 
 logEvent('view', route().k); save();
 render();
-initCloud().catch(() => {}).finally(() => { cloud.ready = true; render(); });
+initCloud().catch(() => {}).finally(() => { cloud.ready = true; if(route().k === 'admin' && cloud.on){ location.href = '/admin'; return; } render(); });

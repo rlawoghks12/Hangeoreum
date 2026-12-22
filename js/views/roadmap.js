@@ -71,8 +71,7 @@ function dataNote(rm){
   if(rm.t2 && !hasCourses(rm.t2)) miss.push('2트랙 교과목');
   if(!hasReq()) miss.push('졸업요건 기준');
   if(!miss.length) return '';
-  return `<div class="blank" style="margin-top:12px"><b>${miss.join(' · ')}</b> 데이터가 아직 없어요. 비어 있는 칸은 <b>+</b>로 직접 넣을 수 있고,
-    학교 교육과정 데이터는 <a href="#admin">관리자 → 데이터 관리</a>에서 한 번에 넣을 수 있어요.</div>`;
+  return `<div class="blank" style="margin-top:12px"><b>${miss.join(' · ')}</b> 데이터가 아직 없어요. 비어 있는 칸은 <b>+</b>로 직접 넣을 수 있어요.</div>`;
 }
 function trackSelectRm(k, v, other){ return trackSelect(k, v, yr(), other).replace('data-ch="pf"', 'data-ch="rmMeta"').replace('선택 안 함 (추천받기)', '선택 안 함'); }
 
@@ -99,11 +98,11 @@ function catalog(rm){
     const none = !catalogFor(rm.t1, rm.t2).length;
     list = all.map(c => `<button class="cc ${CAT_CLS[c.cat]} ${used.has(c.id) ? 'used' : ''}" draggable="true" data-drag="c:${c.id}" data-act="pick" data-k="c:${c.id}" title="${esc(c.name)}">
       <span class="cat">${c.cat}</span><span class="n">${esc(c.name)}</span><span class="m">${c.cr}학점 · ${c.terms.join('·')}학기</span></button>`).join('')
-      || (none ? '<p class="blank">등록된 교과목이 없어요. 학기 칸의 <b>+</b>로 직접 넣거나, <a href="#admin">관리자</a>에서 교육과정을 넣어 주세요.</p>' : '<p class="muted">조건에 맞는 과목이 없어요.</p>');
+      || (none ? '<p class="blank">등록된 교과목이 없어요. 학기 칸의 <b>+</b>로 직접 넣어 주세요.</p>' : '<p class="muted">조건에 맞는 과목이 없어요.</p>');
   } else if(ui.tab === 'extra'){
     list = extras().filter(x => !ui.q || x.name.includes(ui.q)).map(x => `<button class="cc r-extra ${used.has(x.id) ? 'used' : ''}" draggable="true" data-drag="x:${x.id}" data-act="pick" data-k="x:${x.id}">
       <span class="n">${esc(x.name)}</span><span class="m">${x.pt}pt${x.y ? ` · ${x.y}학년` : ''}</span></button>`).join('')
-      || '<p class="blank">등록된 비교과 프로그램이 없어요. 학기 칸의 <b>+</b>로 직접 넣거나, <a href="#admin">관리자</a>에서 HSP 목록을 넣어 주세요.</p>';
+      || '<p class="blank">등록된 비교과 프로그램이 없어요. 학기 칸의 <b>+</b>로 직접 넣어 주세요.</p>';
   } else {
     const arr = ui.tab === 'system' ? SYSTEMS : OUTSIDES, p = ui.tab === 'system' ? 's' : 'o';
     list = arr.filter(n => !ui.q || n.includes(ui.q)).map(n => `<button class="cc ${ROWCLS[ui.tab]}" draggable="true" data-drag="${p}:${esc(n)}" data-act="pick" data-k="${p}:${esc(n)}"><span class="n">${esc(n)}</span></button>`).join('');

@@ -1,14 +1,14 @@
 // 계정 · 서버 저장 · 공유 연결. 서버가 없거나 로그인을 켜지 않았으면 예전처럼 이 브라우저에만 저장해요.
-import { st, setState, freshState, saveLocal, cloud, hooks, cloneRoadmap } from './store.js';
+import { st, isConsole, setState, freshState, saveLocal, cloud, hooks, cloneRoadmap } from './store.js';
 import { cleanRoadmap } from './sanitize.js';
 import { esc, act, openModal, closeModal, rerender, toast } from './ui.js';
 
 const MSG = {
   bad_email:'이메일 주소를 확인해 주세요.', weak_short:'비밀번호는 10자 이상이어야 해요.', weak_long:'비밀번호는 72자까지 쓸 수 있어요.',
   weak_common:'추측하기 쉬운 비밀번호예요. 이메일이나 흔한 단어를 빼고 다시 정해 주세요.', need_agree:'필수 항목에 동의해 주세요.',
-  bad_login:'이메일 또는 비밀번호가 맞지 않아요. 가입 직후라면 메일로 온 인증 링크를 먼저 눌러 주세요.', slow_down:'요청이 너무 많아요. 잠시 후 다시 해 주세요.',
+  bad_admin:'관리자 계정이 아니거나 비밀번호가 맞지 않아요.', bad_login:'이메일 또는 비밀번호가 맞지 않아요. 가입 직후라면 메일로 온 인증 링크를 먼저 눌러 주세요.', slow_down:'요청이 너무 많아요. 잠시 후 다시 해 주세요.',
   signup_closed:'지금은 새 회원가입을 받지 않아요.', bad_token:'링크가 만료됐거나 이미 사용됐어요. 메일을 다시 받아 주세요.', login:'로그인이 필요해요.',
-  auth_down:'로그인 서버에 연결하지 못했어요. 잠시 후 다시 해 주세요.', too_many:'로드맵은 10개까지 공개할 수 있어요.', too_big:'저장할 내용이 너무 커요.', not_yours:'내가 올린 로드맵만 바꿀 수 있어요.', admin_only:'관리자만 할 수 있어요.',
+  auth_down:'로그인 서버에 연결하지 못했어요. 잠시 후 다시 해 주세요.', too_many:'로드맵은 10개까지 공개할 수 있어요.', too_big:'저장할 내용이 너무 커요.', not_yours:'내가 올린 로드맵만 바꿀 수 있어요.', admin_only:'관리자 로그인이 끝났어요. 다시 로그인해 주세요.',
 };
 export const errText = e => MSG[e && e.code] || (e && e.status === 429 ? MSG.slow_down : '연결에 문제가 있어요. 잠시 후 다시 해 주세요.');
 
@@ -44,9 +44,9 @@ export async function initCloud(){
   // 메일 링크의 토큰은 주소창과 방문 기록에 남지 않게 바로 지워요
   if(confirm || recover || h.get('error')) history.replaceState(null, '', location.pathname + '#account');
   let m;
-  try{ m = await me(); }catch(e){ cloud.ready = true; return; }
+  try{ m = await me(); }catch(e){ cloud.ready = true; cloud.local = [404, 405, 501].includes(e.status); return; }
   cloud.on = !!m.enabled; cloud.ready = true;
-  if(!cloud.on) return;
+  if(!cloud.on){ cloud.local = true; return; }
   if(recover){ cloud.reset = recover; cloud.view = 'reset'; }
   else if(confirm){
     try{ m.user = (await raw('auth/confirm', {method:'POST', data:{token:confirm}})).user; toast('이메일 인증이 끝났어요. 환영해요!', 'ok'); }
@@ -95,8 +95,8 @@ const pack = () => Object.fromEntries(Object.entries(st).filter(([k]) => !LEAVE.
 let last = '', timer = null, busy = false, again = false, lastSite = null;
 const mark = () => { last = JSON.stringify(pack()); };
 hooks.saved = () => {
+  if(isConsole){ saveSite(); return; }
   if(!cloud.on || !cloud.user || cloud.locked) return;
-  saveSite();
   if(JSON.stringify(pack()) === last) return;
   if(!st.dirty){ st.dirty = true; saveLocal(); }
   cloud.sync = 'wait'; clearTimeout(timer); timer = setTimeout(push, 1200); label();
@@ -130,7 +130,7 @@ act('cfMine', () => solve(true));
 act('cfServer', () => solve(false));
 export const syncText = () => ({ok:'계정에 저장됨', wait:'저장 중…', saving:'저장 중…', error:'서버에 저장 못 함 · 다시 시도 중'}[cloud.sync] || '계정에 저장됨');
 // 다른 탭에서 로그아웃하거나 계정이 바뀌면 이 탭도 새로 열어요
-window.addEventListener('storage', e => { if(e.key !== 'hangeoreum-v3' || !e.newValue) return; try{ if((JSON.parse(e.newValue).owner || null) !== (st.owner || null)) location.reload(); }catch(x){} });
+window.addEventListener('storage', e => { if(isConsole || e.key !== 'hangeoreum-v3' || !e.newValue) return; try{ if((JSON.parse(e.newValue).owner || null) !== (st.owner || null)) location.reload(); }catch(x){} });
 function label(){ document.querySelectorAll('[data-sync]').forEach(x => { x.textContent = syncText(); }); }
 document.addEventListener('visibilitychange', async () => {
   if(!cloud.user || cloud.conflict) return;
@@ -141,16 +141,27 @@ document.addEventListener('visibilitychange', async () => {
 });
 
 /* ----- 관리자 데이터 ----- */
+// 관리자 로그인이 끝났으면 로그인 화면으로 돌려요
+function adminOut(e){ if(isConsole && e && e.code === 'admin_only'){ cloud.admin = null; rerender(); } }
+export async function initConsole(){
+  try{ const m = await raw('admin/me'); cloud.on = !!m.enabled; cloud.admin = m.admin || null; cloud.ready = true; }
+  catch(e){ cloud.ready = true; cloud.down = true; return; }
+  if(cloud.admin) await enterConsole();
+}
+export async function enterConsole(){ await Promise.all([loadSite(), loadShared(), loadStats()]); }
+export async function adminLogin(email, password){ cloud.admin = (await raw('admin/login', {method:'POST', data:{email, password}})).admin; await enterConsole(); }
+export async function adminLogout(){ clearTimeout(siteTimer); await raw('admin/logout', {method:'POST', data:{}}); cloud.admin = null; cloud.stats = null; }
+export async function loadStats(){ try{ cloud.stats = await raw('admin/stats'); soft(); }catch(e){ adminOut(e); } }
 async function loadSite(){
   try{ const r = await raw('site'); if(r.data){ st.data = r.data; saveLocal(); lastSite = JSON.stringify(st.data); soft(); } else lastSite = ''; }catch(e){}
 }
 let siteTimer = null;
 function saveSite(){
-  if(!cloud.user.admin || lastSite === null || JSON.stringify(st.data) === lastSite) return;
+  if(!cloud.admin || lastSite === null || JSON.stringify(st.data) === lastSite) return;
   clearTimeout(siteTimer);
   siteTimer = setTimeout(async () => {
     const s = JSON.stringify(st.data); if(s === lastSite) return;
-    try{ await api('site', {method:'PUT', data:{data:JSON.parse(s)}}); lastSite = s; toast('모든 학생 화면에 반영했어요.', 'ok'); }catch(e){ toast(errText(e), 'bad'); }
+    try{ await api('site', {method:'PUT', data:{data:JSON.parse(s)}}); lastSite = s; toast('모든 학생 화면에 반영했어요.', 'ok'); }catch(e){ adminOut(e); toast(errText(e), 'bad'); }
   }, 800);
 }
 
@@ -163,12 +174,12 @@ export async function loadShared(){
   }catch(e){}
 }
 export async function publish(rm, official){
-  const r = await post('shared', {op:'publish', id:official ? undefined : rm.shareId || undefined, roadmap:cleanRoadmap(rm), entry:+st.profile.entry, official});
+  const r = await post('shared', {op:'publish', as:official ? 'admin' : undefined, id:official ? undefined : rm.shareId || undefined, roadmap:cleanRoadmap(rm), entry:+st.profile.entry, official});
   if(!official){ rm.shareId = r.id; rm.public = true; rm.sharedAt = Date.now(); hooks.save(); }
   await loadShared(); return r.id;
 }
 export async function unpublish(id){
-  await post('shared', {op:'remove', id});
+  await post('shared', {op:'remove', id, as:isConsole ? 'admin' : undefined}).catch(e => { adminOut(e); throw e; });
   cloud.shared = cloud.shared.filter(e => e.id !== id);
   st.roadmaps.forEach(r => { if(r.shareId === id){ r.shareId = null; r.public = false; } }); hooks.save();
 }
@@ -176,6 +187,7 @@ hooks.count = (id, kind) => { raw('shared', {method:'POST', data:{op:'count', id
 hooks.unpublish = id => { post('shared', {op:'remove', id}).then(loadShared).catch(() => {}); };
 // 공개 스위치: 무엇이 보이는지 먼저 보여 주고 확인받아요
 export function togglePublic(rm, on){
+  if(isConsole){ toast('추천 로드맵 메뉴에서 올려 주세요.'); rerender(); return; }
   if(!cloud.user){ toast('로그인하면 다른 학생에게 공개할 수 있어요.'); location.hash = '#account'; return; }
   if(!on){ unpublish(rm.shareId).then(() => { toast('공개를 껐어요. 이제 다른 학생에게 보이지 않아요.'); rerender(); }).catch(e => { toast(errText(e), 'bad'); rerender(); }); return; }
   askPublish(rm);

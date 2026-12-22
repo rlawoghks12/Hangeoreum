@@ -1,11 +1,17 @@
 [build]
   # 화면 파일만 dist로 모아서 공개해요 (서버 코드·node_modules는 공개하지 않아요)
-  command = "rm -rf dist && mkdir dist && cp -r index.html css js dist/"
+  command = "rm -rf dist && mkdir dist && cp -r index.html admin.html css js dist/"
   publish = "dist"
   functions = "netlify/functions"
 
 [functions]
   node_bundler = "esbuild"
+
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
 
 [[headers]]
   for = "/*"

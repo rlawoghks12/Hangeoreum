@@ -41,7 +41,7 @@ const box = (h, inner, desc = '', foot = '') => `<div class="card authcard"><h1>
 export function mine(){
   const pub = st.roadmaps.filter(r => r.shareId).length;
   return `<div class="pagehead"><h1>내 계정</h1></div>
-  <div class="card"><h2>${esc(cloud.user.email)}${cloud.user.admin ? ' <span class="pill new">관리자</span>' : ''}</h2>
+  <div class="card"><h2>${esc(cloud.user.email)}</h2>
     <p class="desc"><span data-sync>${syncText()}</span> · 로드맵 ${st.roadmaps.length}개${pub ? ` · 공개 중 ${pub}개` : ''}</p>
     <div class="row"><a class="btn ghost sm" href="#profile">내 정보</a><button class="btn sm right" data-act="acOut">로그아웃</button></div>
     <p class="muted" style="margin:10px 0 0">로그아웃하면 이 기기에서 내 데이터를 지워요. 계정에는 그대로 남아 있어요. 다른 기기에서도 다시 로그인해야 할 수 있어요.</p></div>

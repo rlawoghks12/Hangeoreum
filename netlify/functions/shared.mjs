@@ -1,7 +1,7 @@
 // 로드맵 공유: 누구나 보기, 회원만 공개, 본인·관리자만 내리기
 import { randomBytes } from 'node:crypto';
-import { handler, json, fail, body, requireUser } from '../lib/session.mjs';
-import { shares, owners, counts, removeShare } from '../lib/data.mjs';
+import { handler, json, fail, body, requireUser, requireAdmin } from '../lib/session.mjs';
+import { shares, owners, counts, removeShare, audit } from '../lib/data.mjs';
 import { cleanRoadmap, text } from '../../js/sanitize.js';
 const ID = /^[a-f0-9]{24}$/, TYPES = ['전공추천형', '졸업동문', '재학생'], MAX_LIST = 300, MAX_OWN = 10;
 const okId = v => typeof v === 'string' && ID.test(v) ? v : fail(400, 'bad_request');
@@ -27,12 +27,14 @@ export default handler(async req => {
     await counts().setJSON(id, { views: c.views || 0, imports: c.imports || 0, [k]: (c[k] || 0) + 1 });
     return json({ ok: true });
   }
-  const u = await requireUser(req);
+  // 관리자 화면에서 온 요청은 관리자 로그인으로, 나머지는 학생 로그인으로 확인해요
+  const u = b.official || b.as === 'admin' ? await requireAdmin(req) : { ...(await requireUser(req)), admin: false };
   if (b.op === 'remove') {
     const id = okId(b.id), d = await shares().get(id, { type: 'json' });
     if (!d) return json({ ok: true });
     if (d.owner !== u.id && !u.admin) fail(403, 'not_yours');
     await removeShare(id);
+    if (u.admin) await audit(u.email, `공유 로드맵 내리기: ${d.career}`);
     const o = await owners().get(d.owner, { type: 'json' });
     if (o) await owners().setJSON(d.owner, { ids: o.ids.filter(x => x !== id) });
     return json({ ok: true });
@@ -47,7 +49,7 @@ export default handler(async req => {
     if (d && d.owner !== u.id) fail(403, 'not_yours');
     if (!d) id = null; else official = !!d.official;
   }
-  if (b.official) { if (!u.admin) fail(403, 'admin_only'); official = true; }
+  if (b.official) official = true;
   if (!id) {
     if (!u.admin && o.ids.length >= MAX_OWN) fail(400, 'too_many');
     id = randomBytes(12).toString('hex');
@@ -58,6 +60,7 @@ export default handler(async req => {
     type: official && TYPES.includes(m.type) ? m.type : official ? '전공추천형' : '재학생',
     career: (official && text(m.career, 40)) || roadmap.career || '진로 미정',
     org: official ? text(m.org, 60) || '학생성공·전공설계센터 추천' : '익명 공개' });
+  if (official) await audit(u.email, `추천 로드맵 올리기: ${text(m.career, 40) || roadmap.career || '진로 미정'}`);
   return json({ id });
 });
 export const config = { path: '/api/shared', rateLimit: { windowLimit: 300, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

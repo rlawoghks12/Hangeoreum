@@ -1,5 +1,5 @@
 // 1순위 ③ 학기 중 모니터링 대시보드 (계획실행)
-import { st, save, rep, touch, publicList, logEvent, isSimple } from '../store.js';
+import { st, localAdmin, save, rep, touch, publicList, logEvent, isSimple } from '../store.js';
 import { REQ, rq, CAT_CLS, isMajor, isGyo, upcoming, ddLabel } from '../data/catalog.js';
 import { keyName, findCand, pairName } from '../data/units.js';
 import { SEMS, termOf, semLabel, semYear, credits, points, statusFor, capOf, ptGoalOf } from '../planner.js';
@@ -17,10 +17,10 @@ function ddayCard(){
   const ev = upcoming(4);
   const fmt = d => d.replace(/^\d{4}-/, '').replace('-', '.');
   return `<section class="card" aria-labelledby="ddH"><div class="row"><h2 id="ddH" style="margin:0">다가오는 학사 일정</h2>
-      ${isSimple() ? '' : '<a class="btn ghost sm right" href="#admin" data-act="goAdminSchedule">일정 관리</a>'}</div>
+      ${isSimple() || !localAdmin() ? '' : '<a class="btn ghost sm right" href="#admin" data-act="goAdminSchedule">일정 관리</a>'}</div>
     ${ev.length ? `<div class="dday" style="margin-top:12px">${ev.map(e => `<div class="dd ${e.ongoing || e.dd <= 7 ? 'soon' : ''}">
         <b>${ddLabel(e)}</b><span class="nm">${esc(e.name)}</span><span class="dt">${fmt(e.start)}${e.end && e.end !== e.start ? ` ~ ${fmt(e.end)}` : ''} · ${esc(e.kind || '')}</span></div>`).join('')}</div>`
-      : '<p class="blank" style="margin:12px 0 0">등록된 학사 일정이 없어요. 수강신청·종강·트랙 선택 기간을 <a href="#admin" data-act="goAdminSchedule">관리자 → 학사 일정</a>에 넣으면 여기에 D-day로 보여요.</p>'}
+      : '<p class="blank" style="margin:12px 0 0">등록된 학사 일정이 없어요. 학교 일정이 올라오면 여기에 D-day로 보여요.</p>'}
   </section>`;
 }
 act('goAdminSchedule', () => { st.ui.adminTab = 'schedule'; save(); });
