@@ -1,7 +1,8 @@
-// 로드맵 자동 배치: 관리자가 넣은 1·2트랙·교양 과목을 권장 학기·개설 학기·수강 상한에 맞춰 8학기에 배치해요.
+// 로드맵 자동 배치: 1·2트랙·교양 과목을 권장 학기·개설 학기·수강 상한·트랙별 기준 학점에 맞춰 8학기에 배치해요.
 // 과목 데이터가 없으면 빈 로드맵이 돼요. (예시 과목으로 채우지 않아요)
 import { REQ, trackCourses, gyoCourses, freeCourses, extras, isGyo } from './data/catalog.js';
 import { keyTags } from './data/units.js';
+import { normName } from './data/official.js';
 
 export const SEMS = 8;
 export const termOf = i => (i % 2) + 1;              // 0→1학기, 1→2학기
@@ -35,37 +36,68 @@ export function fitSem(sems, course, from){
   return -1;
 }
 
+// 자동 배치에서 빼는 과목: 선발·신청이 필요한 현장실습 과목
+const SELECTIVE = /IPP|인턴십/;
+const CAPSTONE = /캡스톤|종합설계/;
 export function autoFill({t1, t2, yr, cur = 0, uid}){
   const sems = Array.from({length:SEMS}, emptySem);
-  const placed = new Set();
-  const put = (c, from) => {
-    if(placed.has(c.id)) return;
-    let i = fitSem(sems, c, from);
-    if(i < 0) i = fitSem(sems, Object.assign({}, c, {terms:[1, 2]}), from);
-    if(i < 0) return;
-    placed.add(c.id);
+  const placed = new Set();   // 과목 id와 이름 (두 트랙에 같은 과목이 있어도 한 번만)
+  const has = c => placed.has(c.id) || placed.has(normName(c.name));
+  const mark = c => { placed.add(c.id); placed.add(normName(c.name)); };
+  // 권장 학년의 개설 학기 중 학점이 적은 쪽부터
+  const slots = c => c.terms.map(t => (c.y - 1) * 2 + t - 1).sort((a, b) => credits(sems[a]) - credits(sems[b]) || a - b);
+  const put = c => {
+    if(has(c)) return false;
+    const from = slots(c);
+    let i = from.find(k => fits(sems[k], c.cr)) ?? -1;
+    if(i < 0) i = fitSem(sems, c, Math.min(...from));
+    if(i < 0) i = fitSem(sems, Object.assign({}, c, {terms:[1, 2]}), Math.min(...from));
+    if(i < 0) return false;
+    mark(c);
     sems[i].items.push(courseItem(c, uid(), statusFor(i, cur)));
+    return true;
   };
   const at = c => (c.y - 1) * 2 + (c.terms[0] - 1);
-  const t1c = trackCourses(t1), t2c = trackCourses(t2);
   const gy = gyoCourses();
 
-  // 1) 교양필수 → 2) 1트랙 → 3) 2트랙 (권장 학기 순)
-  [...gy.filter(c => c.cat === '교양필수'), ...t1c, ...t2c].sort((a, b) => at(a) - at(b)).forEach(c => put(c, at(c)));
+  // 1) 교양필수
+  gy.filter(c => c.cat === '교양필수').sort((a, b) => at(a) - at(b)).forEach(put);
+
+  // 2) 두 트랙의 전공기초·전공필수(캡스톤 먼저 확보) → 3) 트랙별 기준 학점까지 전공선택으로 채워요
+  //    기준 학점이 없으면 등록된 과목을 모두 넣어요
+  const need = REQ.track, sum = {};
+  const add = (key, c) => { const n = sum[key] || 0; if(n < need && n + c.cr <= need + 2 && put(c)) sum[key] = n + c.cr; };
+  const rank = c => c.cat === '전공기초' ? 0 : CAPSTONE.test(c.name) ? 1 : 2;
+  const keys = [t1, t2].filter(Boolean);
+  if(!need) keys.forEach(k => trackCourses(k).forEach(put));
+  else {
+    keys.forEach(k => trackCourses(k).filter(c => (c.cat === '전공기초' || c.cat === '전공필수') && !SELECTIVE.test(c.name))
+      .sort((a, b) => rank(a) - rank(b) || at(a) - at(b)).forEach(c => add(k, c)));
+    keys.forEach(k => {
+      let pool = trackCourses(k).filter(c => c.cat === '전공선택' && !SELECTIVE.test(c.name));
+      const load = c => Math.min(...slots(c).map(i => credits(sems[i])));
+      // 2학년 이후 과목 중 학점이 가장 적은 학기의 것부터 골라 학기별로 고르게 (1학년 선택과목은 모자랄 때만)
+      while((sum[k] || 0) < need && (pool = pool.filter(c => !has(c))).length){
+        const next = pool.sort((a, b) => (a.y === 1) - (b.y === 1) || load(a) - load(b) || at(a) - at(b))[0];
+        pool = pool.filter(c => c !== next);
+        add(k, next);
+      }
+    });
+  }
 
   // 4) 일반교양으로 교양 학점 채우기 (학점이 적은 1~3학년 학기부터)
   const lowest = (pred) => [...Array(SEMS).keys()].filter(pred).sort((a, b) => credits(sems[a]) - credits(sems[b]) || a - b);
-  const addTo = (c, idxs) => { for(const i of idxs){ if(fits(sems[i], c.cr) && c.terms.includes(termOf(i))){ placed.add(c.id); sems[i].items.push(courseItem(c, uid(), statusFor(i, cur))); return true; } } return false; };
+  const addTo = (c, idxs) => { for(const i of idxs){ if(fits(sems[i], c.cr) && c.terms.includes(termOf(i))){ mark(c); sems[i].items.push(courseItem(c, uid(), statusFor(i, cur))); return true; } } return false; };
   const gyoNow = () => sems.flatMap(s => s.items).filter(x => isGyo(x.cat)).reduce((s, x) => s + x.cr, 0);
   if(REQ.gyo) for(const c of gy.filter(c => c.cat === '일반교양')){ if(gyoNow() >= REQ.gyo) break; addTo(c, lowest(i => i < 6)); }
 
   // 5) 일반선택으로 졸업학점 채우기 (가장 여유 있는 학기부터)
   const total = () => sems.reduce((s, x) => s + credits(x), 0);
   // (졸업학점이 입력돼 있고, 등록된 일반선택·일반교양 과목이 있을 때만. 빈 '자유 선택' 칸은 만들지 않아요)
-  const frees = [...freeCourses(), ...gy.filter(c => c.cat === '일반교양' && !placed.has(c.id))];
+  const frees = [...freeCourses(), ...gy.filter(c => c.cat === '일반교양' && !has(c))];
   if(REQ.total) for(const c of frees){
     if(total() >= REQ.total) break;
-    if(placed.has(c.id)) continue;
+    if(has(c)) continue;
     addTo(c, lowest(() => true));
   }
 

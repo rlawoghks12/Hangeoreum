@@ -2,7 +2,7 @@
 import { artSvg } from '../data/themes.js';
 // 1~4학년 8학기 × (교과목 · 비교과 · 학사제도 · 교외활동) + 졸업 후 5년
 import { st, save, active, rep, uid, touch, createRoadmap, cloneRoadmap, deleteRoadmap, logEvent, isSimple } from '../store.js';
-import { REQ, rq, hasReq, CATS, CAT_CLS, ROWS, catalogFor, courseById, extras, extraById, SYSTEMS, OUTSIDES, hasCourses } from '../data/catalog.js';
+import { REQ, rq, hasReq, CATS, CAT_CLS, ROWS, catalogFor, courseById, extras, extraById, SYSTEMS, OUTSIDES, hasCourses, sameCourse } from '../data/catalog.js';
 import { keyName } from '../data/units.js';
 import { SEMS, termOf, semLabel, semYear, credits, points, courseItem, extraItem, freeItem, autoFill, statusFor, capOf, ptGoalOf } from '../planner.js';
 import { stats } from '../metrics.js';
@@ -239,7 +239,7 @@ function check(rm, key, sem, row){
     if(row !== 'course') return '교과목은 교과목 줄에만 넣을 수 있어요.';
     const c = courseById(id, yr()); if(!c) return '과목 정보를 찾을 수 없어요.';
     if(!c.terms.includes(termOf(sem))) return `'${c.name}'은 ${c.terms.join('·')}학기에만 개설돼요.`;
-    if(rm.sems.some(x => x.items.some(y => y.cid === id))) return `'${c.name}'은 이미 로드맵에 있어요.`;
+    if(rm.sems.some(x => x.items.some(y => y.cid === id || (y.row === 'course' && sameCourse(y.name, c.name))))) return `'${c.name}'은 이미 로드맵에 있어요.`;
     return cap(c.cr);
   }
   if(kind === 'x') return row === 'extra' ? '' : '비교과 프로그램은 비교과 줄에 넣어요.';
