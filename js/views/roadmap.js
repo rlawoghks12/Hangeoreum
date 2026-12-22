@@ -47,7 +47,8 @@ export function render(){
     ${dataNote(rm)}
     ${sumbar(s)}
     ${s.warns.length ? `<details class="more" style="margin-top:8px"><summary>확인이 필요한 항목 ${s.warns.length}개</summary>
-      <ul class="warnlist">${s.warns.map(w => `<li class="w-${w.lv}">${esc(w.t)}</li>`).join('')}</ul></details>` : '<p class="muted" style="margin:8px 0 0">✓ 졸업요건(예시 기준)을 모두 채우는 계획이에요.</p>'}
+      ${warnList(s)}</details>` : '<p class="muted" style="margin:8px 0 0">✓ 졸업요건을 모두 채우는 계획이에요.</p>'}
+    ${pastNote(rm)}
   </div>
   <div class="boardwrap">
     ${catalog(rm)}
@@ -149,8 +150,30 @@ function itemHtml(x){
   const meta = x.row === 'course' ? `${x.cat} · ${x.cr}학점${x.status === 'done' && x.grade ? ' · ' + x.grade : ''}` : x.row === 'extra' ? `${x.pt || 0}pt` : (x.note || '');
   return `<div class="bi ${cls} ${x.status}" draggable="true" data-drag="i:${x.uid}" data-act="itemEdit" data-uid="${x.uid}">
     <input type="checkbox" ${x.status === 'done' ? 'checked' : ''} data-act="toggleDone" data-uid="${x.uid}" aria-label="${esc(x.name)} 이수 완료" title="이수 완료">
-    <span class="t">${esc(x.name)}${meta ? `<small>${esc(meta)}${x.status === 'apply' ? ' · 신청' : x.status === 'fail' ? ' · 미이수' : ''}</small>` : ''}</span></div>`;
+    <span class="t" role="button" tabindex="0" data-act="itemEdit" data-uid="${x.uid}">${esc(x.name)}${meta ? `<small>${esc(meta)}${x.status === 'apply' ? ' · 신청' : x.status === 'fail' ? ' · 미이수' : ''}</small>` : ''}</span></div>`;
 }
+
+// 확인할 것 목록 + 바로 해결하는 버튼
+const FIX = {'1트랙':'1트랙 과목 고르기', '2트랙':'2트랙 과목 고르기', '교양':'교양 과목 고르기', extra:'비교과 추가하기'};
+function warnList(s){
+  return `<ul class="warnlist">${s.warns.map(w => `<li class="w-${w.lv}"><span>${esc(w.t)}</span>${w.fix ? ` <button class="btn ghost xs" data-act="warnFix" data-k="${w.fix}">${FIX[w.fix]}</button>` : ''}</li>`).join('')}</ul>
+    ${s.warns.some(w => w.fix === '교양') ? '<p class="muted">선택필수교양은 5개 영역 중 4개 영역 이상에서 1과목 이상, 모두 15학점을 골라야 해요. 과목의 영역은 수강신청 안내에서 확인하세요. (24학번 이후 기준)</p>' : ''}`;
+}
+act('warnFix', el => {
+  const rm = active(), k = el.dataset.k, from = cur() + 1 < SEMS ? cur() + 1 : cur();
+  // 다음 학기부터 과목을 하나 더 넣을 수 있는 가장 가까운 학기를 골라 줘요
+  const list = [...Array(SEMS).keys()].slice(from);
+  const i = list.find(j => { const cap = capOf(rm.sems[j]); return !cap || credits(rm.sems[j]) + 3 <= cap; }) ?? from;
+  openAdd(i, k === 'extra' ? 'extra' : 'course', k);
+});
+// 지난 학기는 자동으로 '이수'로 표시되니, 실제와 맞는지 한 번 확인하게 해요
+export function pastNote(rm){
+  if(rm.pastOk || !cur() || !rm.sems.slice(0, cur()).some(m => m.items.some(x => x.row === 'course' && x.status === 'done'))) return '';
+  return `<div class="notice row"><span style="flex:1;min-width:220px">지난 학기 과목은 우선 <b>이수</b>로 표시해 뒀어요. 실제로 듣지 않은 과목은 내 로드맵에서 지우거나 바꿔 주세요.</span>
+    <button class="btn ghost sm" data-act="pastOk">확인했어요</button></div>`;
+}
+act('pastOk', () => { const rm = active(); rm.pastOk = true; const r = rep(); if(r) r.pastOk = true; save(); rerender(); });
+act('goAfter5', () => { ui.year = 4; });
 
 /* ---------- 간편 모드: 한 학년씩 보기 ---------- */
 function simpleView(rm, s){
@@ -171,10 +194,12 @@ function simpleView(rm, s){
       <div class="gl"><span>확인할 것</span>${xs ? `<a href="#" data-act="rmWarns" class="w-x"><b>${xs}개 보기</b></a>` : '<b class="ok">없어요 ✓</b>'}</div></div>
     <p class="muted" style="margin:6px 0 0">계획 기준 학점이에요. 이수 완료는 체크박스로 표시해요.</p>
   </div>
+  ${pastNote(rm)}
   <div class="row" style="margin-bottom:10px">
     <div class="semtabs yeartabs">${[0, 1, 2, 3].map(y => `<button class="${ui.year === y ? 'on' : ''} ${(c >> 1) === y ? 'cur' : ''}" data-act="rmYear" data-y="${y}">${y + 1}학년</button>`).join('')}
       <button class="${ui.year === 4 ? 'on' : ''}" data-act="rmYear" data-y="4">졸업 후 5년</button></div>
-    <span class="muted right">항목을 끌어 옆 학기로 옮기거나, 눌러서 성적·메모를 입력해요.</span>
+    <span class="muted right tip-mouse">항목을 끌어 옆 학기로 옮기거나, 눌러서 성적·메모를 입력해요.</span>
+    <span class="muted right tip-touch">항목을 누르면 학기 이동·성적·메모를 바꿀 수 있어요.</span>
   </div>
   ${ui.year === 4 ? `<div class="card"><h2>졸업 후 5년 계획</h2><p class="desc">취업, 자격증, 대학원 등 졸업 후 하고 싶은 일을 해마다 한 줄씩 적어 보세요.</p>
     <div class="a5s">${[0,1,2,3,4].map(k => `<div><label class="f" for="a5-${k}">졸업 ${k + 1}년차</label><textarea id="a5-${k}" data-in="a5" data-i="${k}" rows="2" placeholder="${['예: 웹 서비스 기업 입사','예: 클라우드 자격증 취득','예: 대학원 진학 준비','예: 이직·직무 전환 준비','예: 팀 리드로 성장'][k]}">${esc(rm.after5[k] || '')}</textarea></div>`).join('')}</div></div>`
@@ -183,6 +208,11 @@ function simpleView(rm, s){
 }
 function semCard(rm, i, c){
   const sem = rm.sems[i], cr = credits(sem), pt = points(sem);
+  // 지금 학년의 지난 학기는 접어서, 이번 학기가 먼저 보이게
+  const fold = i < c && (i >> 1) === (c >> 1), open = !fold || ui.past;
+  if(!open) return `<div class="card scard past"><div class="row"><h2 style="margin:0">${termOf(i)}학기</h2><span class="muted">${semYear(i, yr())}</span><span class="pill new">지난 학기</span></div>
+    <p class="muted" style="margin:6px 0 10px">항목 ${sem.items.length}개 · ${cr}학점 · 이수 ${sem.items.filter(x => x.status === 'done').length}개</p>
+    <button class="btn ghost sm" data-act="pastOpen" aria-expanded="false">지난 학기 펼치기</button></div>`;
   const part = (row, label, sub) => {
     const items = sem.items.filter(x => x.row === row);
     return `<div class="sp-l">${label}${sub ? `<span class="muted">${sub}</span>` : ''}</div>
@@ -200,11 +230,12 @@ function semCard(rm, i, c){
     ${part('outside', '교외활동', '')}
   </div>`;
 }
+act('pastOpen', () => { ui.past = true; rerender(); });
 act('rmYear', el => { ui.year = +el.dataset.y; rerender(); });
 onChange('rmPick', el => { st.activeId = el.value; save(); rerender(); });
 act('rmWarns', () => {
   const s = stats(active(), yr());
-  openModal(`<h3>확인할 것</h3><ul class="warnlist">${s.warns.map(w => `<li class="w-${w.lv}">${esc(w.t)}</li>`).join('')}</ul>
+  openModal(`<h3>확인할 것</h3>${warnList(s)}
     <div class="row"><button class="btn ghost sm right" data-act="mClose">닫기</button></div>`);
 });
 act('rmMenu', () => {
@@ -384,14 +415,19 @@ act('pick', el => {
 act('pickGo', el => { place(active(), el.dataset.k, +el.dataset.sem); closeModal(); toast(`${semLabel(+el.dataset.sem)}에 넣었어요.`, 'ok'); rerender(); });
 
 // 칸의 + 추가
-act('cellAdd', el => {
-  const i = +el.dataset.sem, row = el.dataset.row, rm = active();
+act('cellAdd', el => openAdd(+el.dataset.sem, el.dataset.row));
+// 고르기 창: 과목이 많아서 묶음(1트랙·2트랙·교양)과 검색으로 좁혀요
+function openAdd(i, row, grp = ''){
+  const rm = active();
   let opts = '';
   if(row === 'course'){
     const used = new Set(rm.sems.flatMap(s => s.items).map(x => x.cid));
     const list = catalogFor(rm.t1, rm.t2, yr()).filter(c => !used.has(c.id) && c.terms.includes(termOf(i)));
-    opts = `<label class="f">${termOf(i)}학기 개설 과목</label><div class="catlist" style="max-height:240px">${list.length ? '' : '<p class="blank">이 학기에 넣을 수 있는 등록 과목이 없어요. 아래에 직접 입력해 주세요.</p>'}${list.map(c =>
-      `<button class="cc ${CAT_CLS[c.cat]}" data-act="pickGo" data-k="c:${c.id}" data-sem="${i}" ${check(rm, 'c:' + c.id, i, row) ? 'disabled' : ''}><span class="cat">${c.cat}</span><span class="n">${esc(c.name)}</span><span class="m">${c.group} · ${c.cr}학점</span></button>`).join('')}</div>
+    const gs = [...new Set(list.map(c => c.group))];
+    if(!gs.includes(grp)) grp = '';
+    opts = `<label class="f" for="ca-q">${termOf(i)}학기 개설 과목</label>
+      ${list.length ? `<input id="ca-q" type="search" data-in="caF" placeholder="과목명 검색"><div class="chips" id="ca-g" style="margin:8px 0">${['', ...gs].map(g => `<button class="chip ${g === grp ? 'on' : ''}" data-act="caG" data-g="${g}" aria-pressed="${g === grp}">${g || '전체'}</button>`).join('')}</div>` : ''}<div class="catlist" id="ca-list" style="max-height:240px">${list.length ? '' : '<p class="blank">이 학기에 넣을 수 있는 등록 과목이 없어요. 아래에 직접 입력해 주세요.</p>'}${list.map(c =>
+      `<button class="cc ${CAT_CLS[c.cat]}" data-g="${c.group}" ${grp && c.group !== grp ? 'hidden' : ''} data-act="pickGo" data-k="c:${c.id}" data-sem="${i}" ${check(rm, 'c:' + c.id, i, row) ? 'disabled' : ''}><span class="cat">${c.cat}</span><span class="n">${esc(c.name)}</span><span class="m">${c.group} · ${c.cr}학점</span></button>`).join('')}</div>
       <div class="sect"><label class="f">직접 입력</label><div class="row"><input id="ca-name" type="text" placeholder="과목명" style="flex:2" data-enter="cellAddGo">
         <select id="ca-cat" style="flex:1">${CATS.map(c => `<option>${c}</option>`).join('')}</select>
         <input id="ca-cr" type="number" min="1" max="6" value="3" style="width:70px" aria-label="학점"></div></div>`;
@@ -407,7 +443,13 @@ act('cellAdd', el => {
   }
   openModal(`<h3>${semLabel(i)} · ${ROWS.find(r => r.k === row).l} 추가</h3><div class="meta">${semYear(i, yr())}${row === 'course' ? ` · 현재 ${credits(rm.sems[i])}${capOf(rm.sems[i]) ? '/' + capOf(rm.sems[i]) : ''}학점` : ''}</div>${opts}
     <div class="row"><button class="btn ghost sm" data-act="mClose">닫기</button><button class="btn sm right" data-act="cellAddGo" data-sem="${i}" data-row="${row}">직접 입력한 항목 추가</button></div>`);
-});
+}
+function caFilter(){
+  const g = document.querySelector('#ca-g .on')?.dataset.g || '', q = (document.getElementById('ca-q')?.value || '').replace(/\s/g, '').toLowerCase();
+  document.querySelectorAll('#ca-list .cc').forEach(b => { b.hidden = !((!g || b.dataset.g === g) && (!q || b.querySelector('.n').textContent.replace(/\s/g, '').toLowerCase().includes(q))); });
+}
+onInput('caF', caFilter);
+act('caG', el => { document.querySelectorAll('#ca-g .chip').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); caFilter(); });
 act('cellAddGo', el => {
   const b = el.dataset.sem !== undefined ? el : document.querySelector('[data-act="cellAddGo"][data-sem]');
   const i = +b.dataset.sem, row = b.dataset.row, rm = active();

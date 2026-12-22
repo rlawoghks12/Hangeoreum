@@ -5,7 +5,7 @@ import { keyName, findCand } from '../data/units.js';
 import { SEMS, termOf, semLabel, semYear, credits, points, statusFor, capOf, ptGoalOf } from '../planner.js';
 import { stats, rates, cumulative } from '../metrics.js';
 import { esc, act, onInput, rerender, toast, gauge, bar, pct, STATUS, STATUS_CLS } from '../ui.js';
-import { findItem } from './roadmap.js';
+import { findItem, pastNote } from './roadmap.js';
 import { openLater } from './explore.js';
 import { artSvg, themeOf } from '../data/themes.js';
 import { unitById, uname } from '../data/units.js';
@@ -17,7 +17,7 @@ function ddayCard(){
   const ev = upcoming(4);
   const fmt = d => d.replace(/^\d{4}-/, '').replace('-', '.');
   return `<section class="card" aria-labelledby="ddH"><div class="row"><h2 id="ddH" style="margin:0">다가오는 학사 일정</h2>
-      <a class="btn ghost sm right" href="#admin" data-act="goAdminSchedule">일정 관리</a></div>
+      ${isSimple() ? '' : '<a class="btn ghost sm right" href="#admin" data-act="goAdminSchedule">일정 관리</a>'}</div>
     ${ev.length ? `<div class="dday" style="margin-top:12px">${ev.map(e => `<div class="dd ${e.ongoing || e.dd <= 7 ? 'soon' : ''}">
         <b>${ddLabel(e)}</b><span class="nm">${esc(e.name)}</span><span class="dt">${fmt(e.start)}${e.end && e.end !== e.start ? ` ~ ${fmt(e.end)}` : ''} · ${esc(e.kind || '')}</span></div>`).join('')}</div>`
       : '<p class="blank" style="margin:12px 0 0">등록된 학사 일정이 없어요. 수강신청·종강·트랙 선택 기간을 <a href="#admin" data-act="goAdminSchedule">관리자 → 학사 일정</a>에 넣으면 여기에 D-day로 보여요.</p>'}
@@ -163,6 +163,7 @@ function simple(){
     <p>★ ${esc(rm.title)} · ${items.length ? (items.length - done ? `할 일 ${items.length - done}개 남았어요` : '이번 학기 할 일을 모두 끝냈어요') : '이번 학기 계획을 채워 볼까요?'}</p>
     <div class="tags2"><span><b>1트랙</b>${esc(keyName(rm.t1, yr()))}</span><span><b>2트랙</b>${esc(keyName(rm.t2, yr()))}</span></div></div>
     ${artSvg(p.unit)}</section>
+  ${pastNote(rm)}
   <div class="grid2">
     <div class="card nowc">
       ${ring(pct(done, items.length), '이번 학기 완료')}
@@ -173,7 +174,7 @@ function simple(){
     </div>
     <div class="card"><h2>졸업까지</h2><p class="desc">이수 완료 기준이에요.${REQ.total ? '' : ' 졸업요건 기준이 입력되면 목표와 함께 보여요.'}</p>
       ${line('졸업학점', s.total.done, REQ.total)}${line('1트랙', s.t1.done, REQ.track)}${line('2트랙', s.t2.done, REQ.track)}${line('비교과 pt', s.pt.done, REQ.pt, 'purple')}
-      ${s.warns.filter(w => w.lv === 'x').length ? `<p class="cnote" style="margin-top:8px">계획에서 확인할 것이 ${s.warns.filter(w => w.lv === 'x').length}개 있어요. <a href="#roadmap">로드맵에서 보기</a></p>` : ''}</div>
+      ${s.warns.filter(w => w.lv === 'x').length ? `<p class="cnote" style="margin-top:8px">계획에서 확인할 것이 ${s.warns.filter(w => w.lv === 'x').length}개 있어요. <a href="#" data-act="rmWarns">보고 해결하기</a></p>` : ''}</div>
   </div>
   ${ddayCard()}
   <div class="card"><div class="row"><h2 style="margin:0">이번 학기 할 일</h2><span class="muted">끝낸 항목을 체크하세요</span><a class="btn ghost sm right" href="#roadmap">+ 추가 · 수정</a></div>

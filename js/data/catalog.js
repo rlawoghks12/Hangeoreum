@@ -6,10 +6,10 @@ import { selectableGroups, unitById } from './units.js';
 import { OFFICIAL_COURSES, OFFICIAL_REQ, OFFICIAL_REQ_FP, OFFICIAL_SCHEDULE, normName } from './official.js';
 
 /* ===== 이수구분 ===== */
-export const CATS = ['전공기초', '전공필수', '전공선택', '교양필수', '일반교양', '일반선택'];
-export const CAT_CLS = {'전공기초':'c-base','전공필수':'c-req','전공선택':'c-sel','교양필수':'c-greq','일반교양':'c-gen','일반선택':'c-free'};
+export const CATS = ['전공기초', '전공필수', '전공선택', '교양필수', '선택필수교양', '일반교양', '일반선택'];
+export const CAT_CLS = {'전공기초':'c-base','전공필수':'c-req','전공선택':'c-sel','교양필수':'c-greq','선택필수교양':'c-gsel','일반교양':'c-gen','일반선택':'c-free'};
 export const isMajor = cat => cat === '전공기초' || cat === '전공필수' || cat === '전공선택';
-export const isGyo = cat => cat === '교양필수' || cat === '일반교양';
+export const isGyo = cat => cat === '교양필수' || cat === '선택필수교양' || cat === '일반교양';
 
 /* ===== 로드맵 행 ===== */
 export const ROWS = [
@@ -60,14 +60,14 @@ export function allCourses(){
   return memo.list;
 }
 export const sameCourse = (a, b) => normName(a) === normName(b);
-const byOrder = (a, b) => (a.y - b.y) || (a.terms[0] - b.terms[0]) || a.name.localeCompare(b.name, 'ko');
+const byOrder = (a, b) => (a.owner === 'gyo' && b.owner === 'gyo' ? CATS.indexOf(a.cat) - CATS.indexOf(b.cat) : 0) || (a.y - b.y) || (a.terms[0] - b.terms[0]) || a.name.localeCompare(b.name, 'ko');
 export function trackCourses(key){
   if(!key) return [];
   const uid = key.split(':')[0];
   return allCourses().filter(c => c.owner === key || c.owner === `unit:${uid}`).sort(byOrder);
 }
 // 공식 교양필수는 소속에 따라 달라요: 외국인 유학생은 별도 과목, 미래플러스대학은 기준이 달라 넣지 않아요
-export const gyoCourses = () => { const a = col() === 'glo' ? 'glo' : col() === 'fp' ? '' : 'dom'; return allCourses().filter(c => c.owner === 'gyo' && (!c.official || c.aud === a)).sort(byOrder); };
+export const gyoCourses = () => { const a = col() === 'glo' ? 'glo' : col() === 'fp' ? '' : 'dom'; return allCourses().filter(c => c.owner === 'gyo' && (!c.official || c.aud === a || (a && c.aud === 'all'))).sort(byOrder); };
 export const freeCourses = () => allCourses().filter(c => c.owner === 'free').sort(byOrder);
 export const courseById = id => id ? (allCourses().find(c => c.id === id) || null) : null;
 export const hasCourses = key => trackCourses(key).length > 0;

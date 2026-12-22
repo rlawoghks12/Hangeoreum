@@ -1,6 +1,6 @@
 // 1순위 ② 진로로드맵 공유 및 추천 (계획공유)
 // 성공 로드맵 · 진로 멘토 리스트: 검색, 탭 필터, 조회, 가져오기, 내 로드맵 익명 공개
-import { st, save, rep, publicList, publicById, importPublic, bump, touch, logEvent } from '../store.js';
+import { st, save, rep, publicList, publicById, importPublic, bump, touch, logEvent, isSimple } from '../store.js';
 import { REQ, ROWS } from '../data/catalog.js';
 import { keyName } from '../data/units.js';
 import { SEMS, semLabel, credits, points } from '../planner.js';
@@ -50,7 +50,7 @@ export function render(){
       : publicList().length ? '<p class="muted" style="padding:20px;text-align:center">조건에 맞는 로드맵이 없어요.</p>'
       : `<div class="empty" style="margin-top:6px"><h2>아직 공유된 로드맵이 없어요</h2>
           <p>학생성공·전공설계센터가 올린 추천·우수 졸업생 로드맵과, 학생들이 익명으로 공개한 로드맵이 여기에 모여요.</p>
-          <div class="row"><a class="btn sm" href="#roadmap">내 로드맵 공개하기</a><a class="btn ghost sm" href="#admin">관리자: 추천 로드맵 올리기</a></div></div>`}</div>
+          <div class="row"><a class="btn sm" href="#roadmap">내 로드맵 공개하기</a>${isSimple() ? '' : '<a class="btn ghost sm" href="#admin">관리자: 추천 로드맵 올리기</a>'}</div></div>`}</div>
   </div>
   <div class="card"><h2>내 로드맵 공개 관리</h2><p class="desc">공개하면 이름 없이 진로·트랙·계획만 다른 학생에게 보여요. 프로토타입에서는 이 브라우저 안에서만 공유돼요.</p>
     ${st.roadmaps.length ? st.roadmaps.map(r => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)">
@@ -70,9 +70,10 @@ function row(e){
 
 export function mount(){ if(pending){ const id = pending; pending = null; openDetail(id); } }
 
-export function miniTable(rm){
+// skipEmpty: 한 줄이 통째로 비어 있으면 빼요 (상담용 리포트)
+export function miniTable(rm, skipEmpty){
   return `<div class="mini"><table><tr><th></th>${[...Array(SEMS).keys()].map(i => `<th>${semLabel(i)}</th>`).join('')}</tr>
-    ${ROWS.map(r => `<tr><th>${r.l}</th>${rm.sems.map(s => `<td>${s.items.filter(x => x.row === r.k).map(x =>
+    ${ROWS.filter(r => !skipEmpty || r.k === 'course' || rm.sems.some(s => s.items.some(x => x.row === r.k))).map(r => `<tr><th>${r.l}</th>${rm.sems.map(s => `<td>${s.items.filter(x => x.row === r.k).map(x =>
       `<span>${x.status === 'done' ? '✓ ' : ''}${esc(x.name)}${x.grade ? ` (${x.grade})` : ''}</span>`).join('') || '<span class="muted">-</span>'}
       ${r.k === 'course' ? `<span class="muted">${credits(s)}학점</span>` : r.k === 'extra' ? `<span class="muted">${points(s)}pt</span>` : ''}</td>`).join('')}</tr>`).join('')}
   </table></div>`;

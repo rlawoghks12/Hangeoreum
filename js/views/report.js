@@ -40,14 +40,14 @@ function reportHtml(rm, p, u, s, r, today){
     </div>
     <h3>트랙 구성</h3>
     <p style="margin:0;font-size:14px">1트랙 <b>${esc(keyName(rm.t1, yr()))}</b> · 2트랙 <b>${esc(keyName(rm.t2, yr()))}</b> · 계획 학점 ${s.total.plan} / 계획 비교과 ${s.pt.plan}pt</p>
-    <h3>학기별 진로로드맵</h3>${miniTable(rm)}
+    <h3>학기별 진로로드맵</h3>${miniTable(rm, true)}
     <h3>이수 내역</h3>
     ${dc.length ? `<table><tr><th>학기</th><th>교과목</th><th>이수구분</th><th>학점</th><th>성적</th></tr>${dc.map(x => `<tr><td>${semLabel(x.i)}</td><td>${esc(x.name)}</td><td>${x.cat}</td><td>${x.cr}</td><td>${x.grade || '-'}</td></tr>`).join('')}</table>` : '<p class="muted">아직 이수 완료한 교과목이 없어요.</p>'}
     ${dx.length ? `<table style="margin-top:8px"><tr><th>학기</th><th>구분</th><th>비교과 · 학사제도 · 교외활동</th><th>포인트 · 메모</th></tr>${dx.map(x => `<tr><td>${semLabel(x.i)}</td><td>${{extra:'비교과', system:'학사제도', outside:'교외활동'}[x.row]}</td><td>${esc(x.name)}</td><td>${x.pt ? x.pt + 'pt' : ''} ${esc(x.note || '')}</td></tr>`).join('')}</table>` : ''}
     <h3>졸업요건 점검</h3>
     ${s.warns.length ? `<ul style="margin:0;padding-left:18px;font-size:13px">${s.warns.map(w => `<li>${esc(w.t)}</li>`).join('')}</ul>` : '<p style="font-size:14px;margin:0">✓ 계획대로라면 졸업요건을 모두 채워요.</p>'}
     <h3>졸업 후 5년 계획</h3>
-    <ol style="margin:0;padding-left:20px;font-size:14px">${(rm.after5 || []).map(x => `<li>${esc(x || '-')}</li>`).join('')}</ol>
+    ${(rm.after5 || []).some(Boolean) ? `<ol style="margin:0;padding-left:20px;font-size:14px">${rm.after5.map(x => `<li>${esc(x || '-')}</li>`).join('')}</ol>` : '<p class="muted" style="margin:0">아직 적지 않았어요.<span class="noprint"> <a href="#roadmap" data-act="goAfter5">졸업 후 5년 계획 적기</a></span></p>'}
     <h3>상담 메모</h3>
     <div style="border:1px solid var(--line);border-radius:8px;min-height:90px;padding:8px;font-size:13px;color:var(--sub)">지도교수 · 진로지도 · 전공설계 상담 때 적어 주세요.</div>
   </article>`;
