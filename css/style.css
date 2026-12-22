@@ -651,3 +651,9 @@ label.chip:has(input:focus-visible){outline:3px solid var(--hl);outline-offset:2
 [data-app=admin] .brand .mark svg{stroke:var(--on-solid)}
 [data-app=admin] .brand .tag{color:var(--text)}
 #adminBox{font-size:13px;color:var(--sub);overflow-wrap:anywhere;display:flex;flex-direction:column;gap:8px}
+@media (max-width:900px){
+  .shell{align-content:start}
+  nav.steps:empty{display:none}
+  #adminBox{flex-direction:row;align-items:center}
+  #adminBox span{display:none}
+}
