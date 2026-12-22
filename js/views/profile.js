@@ -1,6 +1,6 @@
 // 내 정보 · 처음 시작 화면
 import { st, save, createRoadmap, resetAll, logEvent, syncStatus, backupText, restoreFrom, roadmapText, rep } from '../store.js';
-import { COL, COL_ORDER, UNITS, CHANGES as CHG, CAR_FLAT, unitById, uname, tname, avail, renamed, selectableGroups, keyName } from '../data/units.js';
+import { COL, COL_ORDER, UNITS, CHANGES as CHG, CAR_FLAT, unitById, uname, tname, avail, renamed, selectableGroups, keyName, canSingle, firstAllowed } from '../data/units.js';
 import { semLabel, SEMS } from '../planner.js';
 import { esc, act, onChange, onInput, rerender, toast, openModal, closeModal } from '../ui.js';
 
@@ -23,10 +23,12 @@ function unitInfo(u, yr){
   return `<div class="uinfo"><div class="uh"><b>${esc(COL[u.col][yr])} · ${esc(uname(u, yr))}</b>${pills.join('')}</div>
     ${u.change ? `<div class="cnote">${esc(u.change)}</div>` : ''}${colChg}${u.note ? `<div class="muted">${esc(u.note)}</div>` : ''}${tnotes}</div>`;
 }
-export function trackSelect(name, value, yr, exclude){
-  return `<select data-ch="pf" data-k="${name}"><option value="">선택 안 함 (추천받기)</option>${selectableGroups(yr).map(g =>
-    `<optgroup label="${esc(g.label)}">${g.items.filter(i => i.key !== exclude).map(i =>
-      `<option value="${i.key}" ${i.key === value ? 'selected' : ''}>${esc(i.name)}${i.unit && i.unit.tracks.length ? ` · ${esc(uname(i.unit, yr))}` : ''}</option>`).join('')}</optgroup>`).join('')}</select>`;
+export function trackSelect(name, value, yr, other){
+  // 1트랙: 소속 안에서만 (이미 고른 값은 유지) · 2트랙: 자유. 학과·전공은 같은 것을 골라 단일전공으로
+  const ok = i => i.key === value || ((name !== 't1' || firstAllowed(i.key, st.profile.unit)) && (i.key !== other || canSingle(i.key)));
+  return `<select data-ch="pf" data-k="${name}"><option value="">선택 안 함 (추천받기)</option>${selectableGroups(yr).map(g => [g, g.items.filter(ok)]).filter(x => x[1].length).map(([g, items]) =>
+    `<optgroup label="${esc(g.label)}">${items.map(i =>
+      `<option value="${i.key}" ${i.key === value ? 'selected' : ''}>${esc(i.name)}${name === 't2' && i.key === other && canSingle(i.key) ? ' · 단일전공 (78학점)' : i.unit && i.unit.tracks.length ? ` · ${esc(uname(i.unit, yr))}` : ''}</option>`).join('')}</optgroup>`).join('')}</select>`;
 }
 
 export function render(){
@@ -91,6 +93,7 @@ function backupCard(first){
       ${first ? '' : `<button class="btn sm" data-act="bkAll">전체 백업 파일 받기</button><button class="btn ghost sm" data-act="bkRm">대표 로드맵만 파일로 받기</button>`}
       <label class="btn ghost sm" style="cursor:pointer">파일에서 가져오기<input type="file" accept="application/json,.json" data-ch="bkFile" class="sr"></label>
       <button class="btn ghost sm" data-act="bkPaste">붙여 넣어 가져오기</button>
+      ${first ? '' : '<button class="btn ghost sm" data-act="tkOpen">내가 들은 과목 가져오기</button>'}
     </div>
     <p class="muted" style="margin:10px 0 0">전체 백업을 가져오면 지금 데이터가 백업 내용으로 바뀌어요. 로드맵 파일은 새 로드맵으로 추가돼요.</p>
   </section>`;

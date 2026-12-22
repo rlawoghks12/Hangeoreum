@@ -1,6 +1,6 @@
 // 학과·전공·트랙 추천 (2순위 기능)
 // 간편 분석(선택형) · 상세 분석(직접 작성 → AI) · 흥미유형(직업선호도검사) · 이수내역 성적을 합쳐 점수를 계산해요.
-import { TAGS, INT_FLAT, HS, CAR_FLAT, COL, unitById, uname, ownCands, poolCands, candUnitLabel } from './data/units.js';
+import { TAGS, INT_FLAT, HS, CAR_FLAT, COL, unitById, uname, ownCands, poolCands, candUnitLabel, canSingle } from './data/units.js';
 import { courseById } from './data/catalog.js';
 import { semLabel } from './planner.js';
 import { st, rep } from './store.js';
@@ -181,6 +181,8 @@ export function combos(res, n = 3){
   const seen = new Set();
   return out.sort((x, y) => y.score - x.score).filter(c => { const k = [c.a.key, c.b.key].sort().join('|'); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0, n);
 }
+// 학과·전공 소속: 단일전공(78학점) 선택지
+export const singleOf = res => res.own.find(x => canSingle(x.key)) || null;
 
 export function keywordAnalyze(d){
   const pos = [d.like, d.good, d.exp, d.goal].join(' '), neg = d.avoid || '';

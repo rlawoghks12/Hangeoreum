@@ -1,5 +1,6 @@
 // 로드맵 달성률 · 졸업요건 계산
 import { REQ, hasReq, courseById, countsFor, isGyo, isMajor } from './data/catalog.js';
+import { isSingle } from './data/units.js';
 import { credits, points, termOf, semLabel, SEMS, capOf, ptGoalOf } from './planner.js';
 import { GP } from './ui.js';
 
@@ -18,7 +19,9 @@ export function stats(rm, yr = 2026){
       if(x.row !== 'course' || x.status === 'fail') return;
       const c = courseById(x.cid) || {cat:x.cat, owner:x.owner};
       const cat = x.cat || c.cat;
-      const bucket = rm.t1 && countsFor(c, rm.t1) ? s.t1 : rm.t2 && countsFor(c, rm.t2) ? s.t2 : isGyo(cat) ? s.gyo : s.other;
+      // 단일전공이면 앞의 39학점은 1트랙, 나머지는 2트랙 칸에 채워요 (합쳐서 78학점)
+      const over = isSingle(rm.t1, rm.t2) && REQ.track && s.t1.plan >= REQ.track;
+      const bucket = rm.t1 && !over && countsFor(c, rm.t1) ? s.t1 : rm.t2 && countsFor(c, rm.t2) ? s.t2 : isGyo(cat) ? s.gyo : s.other;
       const done = x.status === 'done';
       [bucket, s.total].forEach(b => { b.plan += x.cr || 0; if(done) b.done += x.cr || 0; });
       if(done) ss.crDone += x.cr || 0;

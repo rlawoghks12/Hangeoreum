@@ -1,7 +1,7 @@
 // 1순위 ③ 학기 중 모니터링 대시보드 (계획실행)
 import { st, save, rep, touch, publicList, logEvent, isSimple } from '../store.js';
 import { REQ, rq, CAT_CLS, isMajor, isGyo, upcoming, ddLabel } from '../data/catalog.js';
-import { keyName, findCand } from '../data/units.js';
+import { keyName, findCand, pairName } from '../data/units.js';
 import { SEMS, termOf, semLabel, semYear, credits, points, statusFor, capOf, ptGoalOf } from '../planner.js';
 import { stats, rates, cumulative } from '../metrics.js';
 import { esc, act, onInput, rerender, toast, gauge, bar, pct, STATUS, STATUS_CLS } from '../ui.js';
@@ -44,7 +44,7 @@ function detail(){
   const outRate = pct(outs.filter(x => x.status === 'done').length, outs.length);
   const todo = sem.items.filter(x => x.status === 'plan' || x.status === 'apply');
   const mentor = pickMentor(rm);
-  const t1n = keyName(rm.t1, yr()), t2n = keyName(rm.t2, yr());
+  const t1n = keyName(rm.t1, yr()), t2n = pairName(rm.t1, rm.t2, yr());
   const cap = capOf(sem), ptGoal = ptGoalOf(sem);
   // 기준(need)이 없으면 이수 학점만 보여요
   const kv = (l, a, need, unit = '학점', cls = '') => `<div class="kv"><span>${l}</span><b class="num">${a}${need ? `/${need}${unit} (${pct(a, need)}%)` : unit}</b></div>${need ? bar(a, need, cls) : ''}`;
@@ -161,7 +161,7 @@ function simple(){
     <span class="who">${esc(unitLabel())} · ${yr()}학번 · ${semLabel(cur)}</span>
     <h1>${p.name ? esc(p.name) + '님, ' : ''}${semLabel(cur)}도<br>한 걸음씩 가 볼까요?</h1>
     <p>★ ${esc(rm.title)} · ${items.length ? (items.length - done ? `할 일 ${items.length - done}개 남았어요` : '이번 학기 할 일을 모두 끝냈어요') : '이번 학기 계획을 채워 볼까요?'}</p>
-    <div class="tags2"><span><b>1트랙</b>${esc(keyName(rm.t1, yr()))}</span><span><b>2트랙</b>${esc(keyName(rm.t2, yr()))}</span></div></div>
+    <div class="tags2"><span><b>1트랙</b>${esc(keyName(rm.t1, yr()))}</span><span><b>2트랙</b>${esc(pairName(rm.t1, rm.t2, yr()))}</span></div></div>
     ${artSvg(p.unit)}</section>
   ${pastNote(rm)}
   <div class="grid2">

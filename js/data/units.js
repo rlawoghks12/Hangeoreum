@@ -198,3 +198,15 @@ export function selectableGroups(yr){
 }
 export const keyName = (key, yr) => { const c = key && findCand(key, yr); return c ? c.name : '미정'; };
 export const keyTags = (key, yr) => { const c = key && findCand(key, yr); return c ? c.tags : []; };
+
+/* ===== 1·2트랙 규정 (전공트랙제도, 학교 홈페이지) =====
+   1트랙은 소속 모집단위에서 골라야 하고(상상력인재학부는 자유), 2트랙은 자유예요.
+   학과·예술학부 전공 소속은 같은 학과(전공)만 78학점 듣는 '단일전공'도 고를 수 있어요. 트랙은 서로 다른 두 개를 골라요. */
+export function canSingle(key){
+  if(!key) return false;
+  const [uid, t] = key.split(':'), u = unitById(uid);
+  return !!u && (u.id === 'hum_art' ? !!t : u.kind === '학과' && !u.tracks.length);
+}
+export const isSingle = (t1, t2) => !!t1 && t1 === t2 && canSingle(t1);
+export const pairName = (t1, t2, yr) => isSingle(t1, t2) ? '단일전공 (같은 학과·전공)' : keyName(t2, yr);
+export function firstAllowed(key, unitId){ return unitId === 'cc_free' || !unitById(unitId) || key.split(':')[0] === unitId; }
