@@ -1,4 +1,5 @@
 // 1순위 ④ 대표 로드맵 + 최종 포트폴리오 추출 (결과확인)
+import { artSvg } from '../data/themes.js';
 import { st, rep, logEvent } from '../store.js';
 import { REQ, rq, hasReq } from '../data/catalog.js';
 import { COL, TAGS, keyName, keyTags, unitById, uname } from '../data/units.js';
@@ -15,7 +16,7 @@ export function render(){
   const rm = rep(), p = st.profile, u = unitById(p.unit), s = stats(rm, yr()), r = rates(s);
   const today = new Date().toLocaleDateString('ko-KR');
   return `
-  <div class="pagehead noprint"><h1>리포트</h1><span class="phase">결과확인</span>
+  <div class="pagehead noprint">${artSvg(st.profile.unit)}<h1>리포트</h1><span class="phase">결과확인</span>
     <p>대표 로드맵과 이수내역을 한 장으로 정리해요. 지도교수·진로·전공설계 상담 자료나 취업 준비(자기소개서)에 활용하세요.</p></div>
   <div class="row noprint" style="margin-bottom:12px">
     <div class="semtabs"><button class="${tab === 'report' ? 'on' : ''}" data-act="rTab" data-k="report">대표 로드맵 리포트</button><button class="${tab === 'pf' ? 'on' : ''}" data-act="rTab" data-k="pf">최종 포트폴리오</button></div>

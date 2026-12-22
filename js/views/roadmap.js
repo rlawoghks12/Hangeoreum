@@ -1,4 +1,5 @@
 // 1순위 ① 진로로드맵 계획수립 보드
+import { artSvg } from '../data/themes.js';
 // 1~4학년 8학기 × (교과목 · 비교과 · 학사제도 · 교외활동) + 졸업 후 5년
 import { st, save, active, rep, uid, touch, createRoadmap, cloneRoadmap, deleteRoadmap, logEvent, isSimple } from '../store.js';
 import { REQ, rq, hasReq, CATS, CAT_CLS, ROWS, catalogFor, courseById, extras, extraById, SYSTEMS, OUTSIDES, hasCourses } from '../data/catalog.js';
@@ -20,7 +21,7 @@ export function render(){
   const s = stats(rm, yr());
   if(isSimple()) return simpleView(rm, s);
   return `
-  <div class="pagehead"><h1>진로로드맵</h1><span class="phase">계획수립</span>
+  <div class="pagehead">${artSvg(st.profile.unit)}<h1>진로로드맵</h1><span class="phase">계획수립</span>
     <p>희망 진로와 1·2트랙에 맞춰 1~4학년 계획을 세우고, 졸업 후 5년 계획까지 적어 보세요.</p></div>
   <div class="rmtabs">
     ${st.roadmaps.map(r => `<button class="rmtab ${r.id === rm.id ? 'on' : ''}" data-act="rmSel" data-id="${r.id}">${r.id === st.repId ? '<span class="star" title="대표 로드맵">★</span>' : ''}${esc(r.title)}${r.public ? ' <span class="pill new">공개</span>' : ''}</button>`).join('')}

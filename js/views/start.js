@@ -7,6 +7,7 @@ import { hasCourses } from '../data/catalog.js';
 import { analyze, combos } from '../analysis.js';
 import { esc, act, onChange, onInput, rerender, toast } from '../ui.js';
 import { trackSelect } from './profile.js';
+import { themeOf, artSvg, stairsSvg } from '../data/themes.js';
 
 // 신입생이 고르기 쉬운 대표 관심사 16개
 const QUICK = ['웹사이트 만들기','앱 만들기','데이터 분석','인공지능','해킹·보안','게임·그래픽','전자·반도체','기계·로봇',
@@ -24,9 +25,9 @@ function dots(){
 
 export function render(){
   const again = st.roadmaps.length > 0;
-  return `<section class="wiz">
+  return `<section class="wiz ${again ? '' : 'first'}">
     ${again ? `<div class="pagehead"><h1>트랙 다시 추천받기</h1><p>관심사를 고르면 잘 맞는 1·2트랙 조합을 추천하고, 새 로드맵으로 만들어 드려요. 지금 로드맵은 그대로 남아요.</p></div>`
-      : `<div class="hero"><h1>한 걸음씩,<br><em>졸업 후 5년</em>까지</h1><p>3가지만 알려 주면 나에게 맞는 1·2트랙 조합을 추천하고, 1~4학년 로드맵을 만들어 드려요. 약 1분 걸려요.</p></div>`}
+      : `<div class="wtop"><div class="hero"><h1>한 걸음씩,<br><em>졸업 후 5년</em>까지</h1><p>3가지만 알려 주면 나에게 맞는 1·2트랙 조합을 추천하고, 1~4학년 로드맵을 만들어 드려요. 약 1분 걸려요.</p></div>${stairsSvg()}</div>`}
     ${dots()}
     <div class="card wcard">${step === 1 ? step1() : step === 2 ? step2() : step3()}</div>
     ${!again && step === 1 ? '<p class="muted" style="text-align:center">모든 항목을 직접 정하고 싶다면 위쪽 <b>상세</b> 모드에서 시작할 수 있어요.</p>' : ''}
@@ -39,15 +40,20 @@ function step1(){
     const us = UNITS.filter(x => x.col === col && avail(x, y));
     return us.length ? `<optgroup label="${COL[col][y]}">${us.map(x => `<option value="${x.id}" ${x.id === p.unit ? 'selected' : ''}>${esc(uname(x, y))}${x.aud ? ` · ${x.aud}` : ''}</option>`).join('')}</optgroup>` : '';
   }).join('');
-  return `<h2>어느 학부(과)에 다니고 있나요?</h2>
+  const tiles = UNITS.filter(x => !x.aud && avail(x, y)).map(x => { const t = themeOf(x.id), on = x.id === p.unit;
+    return `<button class="utile" style="--c:${t.c}" data-act="wUnit" data-id="${x.id}" aria-pressed="${on}"><span class="ud" aria-hidden="true"></span>${esc(uname(x, y))}</button>`; }).join('');
+  const cu = unitById(p.unit);
+  return `<h2>어느 학부(과)에 다니고 있나요?</h2><p class="desc">고른 학부의 색과 그림으로 앱 전체가 바뀌어요.</p>
+    <div class="utiles" role="group" aria-label="학부(과) 고르기">${tiles}</div>
     <div class="wform">
-      <label class="f" for="w-unit">소속</label><select id="w-unit" data-ch="w1" data-k="unit">${groups}</select>
+      <label class="f" for="w-unit">목록에서 찾기 <span class="muted">(외국인 유학생·성인학습자·계약학과 포함)</span></label><select id="w-unit" data-ch="w1" data-k="unit">${groups}</select>
       <div class="grid2">
         <div><label class="f" for="w-entry">학번</label><select id="w-entry" data-ch="w1" data-k="entry"><option value="2026" ${y === 2026 ? 'selected' : ''}>2026학번</option><option value="2027" ${y === 2027 ? 'selected' : ''}>2027학번 (신입생)</option></select></div>
         <div><label class="f" for="w-cur">지금 학기</label><select id="w-cur" data-ch="w1" data-k="cur">${[...Array(SEMS).keys()].map(i => `<option value="${i}" ${+p.cur === i ? 'selected' : ''}>${semLabel(i)}</option>`).join('')}</select></div>
       </div>
       <label class="f" for="w-name">이름 또는 닉네임 <span class="muted">(선택)</span></label><input id="w-name" type="text" data-in="w1" data-k="name" value="${esc(p.name)}" placeholder="예: 한성이">
     </div>
+    ${cu ? `<div class="uchosen">${artSvg(p.unit)}<span><b>${esc(uname(cu, y))} · ${y}학번 · ${semLabel(+p.cur)}</b>로 시작해요</span></div>` : ''}
     <div class="row wnav"><button class="btn lime right" data-act="wGo" data-to="2">다음 →</button></div>`;
 }
 
@@ -93,6 +99,7 @@ onChange('w1', el => {
 onInput('w1', el => { st.profile[el.dataset.k] = el.value; save(); });
 onInput('w2', el => { st.profile.career = el.value; save(); });
 onChange('w3', el => { st.profile[el.dataset.k] = el.value || null; save(); rerender(); });
+act('wUnit', el => { const p = st.profile; if(p.unit === el.dataset.id) return; p.unit = el.dataset.id; p.t1 = null; p.t2 = null; save(); rerender(); document.querySelector(`[data-act=wUnit][data-id="${p.unit}"]`)?.focus(); });
 act('wGo', el => { step = +el.dataset.to; if(step === 3) manual = false; rerender(); window.scrollTo(0, 0); });
 act('wManual', () => { manual = true; step = 3; rerender(); });
 act('wChip', el => {

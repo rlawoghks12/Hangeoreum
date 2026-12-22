@@ -7,6 +7,8 @@ import { stats, rates, cumulative } from '../metrics.js';
 import { esc, act, onInput, rerender, toast, gauge, bar, pct, STATUS, STATUS_CLS } from '../ui.js';
 import { findItem } from './roadmap.js';
 import { openLater } from './explore.js';
+import { artSvg, themeOf } from '../data/themes.js';
+import { unitById, uname } from '../data/units.js';
 
 let sel = null;   // 보고 있는 학기
 
@@ -47,7 +49,7 @@ function detail(){
   // 기준(need)이 없으면 이수 학점만 보여요
   const kv = (l, a, need, unit = '학점', cls = '') => `<div class="kv"><span>${l}</span><b class="num">${a}${need ? `/${need}${unit} (${pct(a, need)}%)` : unit}</b></div>${need ? bar(a, need, cls) : ''}`;
   return `
-  <div class="pagehead"><h1>${p.name ? esc(p.name) + '님의 ' : ''}대시보드</h1><span class="phase">계획실행</span>
+  <div class="pagehead">${artSvg(p.unit)}<h1>${p.name ? esc(p.name) + '님의 ' : ''}대시보드</h1><span class="phase">계획실행</span>
     <p>대표 로드맵 <b>★ ${esc(rm.title)}</b> 기준이에요. 학기 중·종강 후에 이수 여부와 성적, 포인트를 체크하면 달성률이 바로 바뀌어요.</p></div>
   ${ddayCard()}
   <div class="dtop">
@@ -140,6 +142,7 @@ act('dDone', el => {
 act('dMentor', el => { openLater(el.dataset.id); });
 
 /* ---------- 간편 모드 홈: 이번 학기 할 일 중심 ---------- */
+const unitLabel = () => { const u = unitById(st.profile.unit); return u ? uname(u, yr()) : '소속 미정'; };
 function ring(v, label){
   const r = 52, c = 2 * Math.PI * r;
   return `<div class="ring" role="img" aria-label="${label} ${v}%"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--track)" stroke-width="12"/>
@@ -154,8 +157,12 @@ function simple(){
   const line = (l, a, b, cls = '') => `<div class="gl"><span>${l}</span>${b ? bar(a, b, cls) : '<span class="muted">기준 미입력</span>'}<b class="num">${a}${b ? `<small>/${b}</small>` : ''}</b></div>`;
   const cap = capOf(sem), ptGoal = ptGoalOf(sem);
   return `
-  <div class="hello"><h1>${p.name ? esc(p.name) + '님, ' : ''}${semLabel(cur)}도 한 걸음씩 가 볼까요?</h1>
-    <p>★ ${esc(rm.title)} · 1트랙 ${esc(keyName(rm.t1, yr()))} · 2트랙 ${esc(keyName(rm.t2, yr()))}</p></div>
+  <section class="hello uhero"><div>
+    <span class="who">${esc(unitLabel())} · ${yr()}학번 · ${semLabel(cur)}</span>
+    <h1>${p.name ? esc(p.name) + '님, ' : ''}${semLabel(cur)}도<br>한 걸음씩 가 볼까요?</h1>
+    <p>★ ${esc(rm.title)} · ${items.length ? (items.length - done ? `할 일 ${items.length - done}개 남았어요` : '이번 학기 할 일을 모두 끝냈어요') : '이번 학기 계획을 채워 볼까요?'}</p>
+    <div class="tags2"><span><b>1트랙</b>${esc(keyName(rm.t1, yr()))}</span><span><b>2트랙</b>${esc(keyName(rm.t2, yr()))}</span></div></div>
+    ${artSvg(p.unit)}</section>
   <div class="grid2">
     <div class="card nowc">
       ${ring(pct(done, items.length), '이번 학기 완료')}

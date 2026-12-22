@@ -9,6 +9,7 @@ import * as recommend from './views/recommend.js';
 import * as admin from './views/admin.js';
 import * as profile from './views/profile.js';
 import * as start from './views/start.js';
+import { applyUnitTheme } from './data/themes.js';
 
 // 메뉴 아이콘 (선 아이콘, 장식용)
 const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -52,6 +53,7 @@ function render(){
   if(view !== lastView && view.enter) view.enter();
   lastView = view;
   applyTheme();
+  applyUnitTheme(st.profile.unit);
   document.getElementById('nav').innerHTML = ROUTES.filter(x => !x.hidden && (!simple || x.s)).map(x =>
     `<a href="#${x.k}" class="${x.k === r.k ? 'on' : ''} ${x.cls || ''}" ${x.k === r.k ? 'aria-current="page"' : ''}>${ICON[x.k] || ''}<span>${simple ? x.s : x.l}</span>${!simple && x.tag ? `<small>${x.tag}</small>` : ''}</a>`).join('');
   document.getElementById('modeSw').innerHTML =

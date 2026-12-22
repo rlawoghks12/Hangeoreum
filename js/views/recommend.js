@@ -1,4 +1,5 @@
 // 2순위 학과·전공·트랙 추천 + 1·2트랙 조합 비교
+import { artSvg } from '../data/themes.js';
 import { st, save, rep, publicList, createRoadmap, logEvent } from '../store.js';
 import { TAGS, INTERESTS, HS, CAREERS, CAR_FLAT, keyName, findCand, unitById, uname, candUnitLabel } from '../data/units.js';
 import { REQ, rq, trackCourses } from '../data/catalog.js';
@@ -15,7 +16,7 @@ export function render(){
   const p = st.profile;
   const gradedN = (rep() ? rep().sems.flatMap(s => s.items).filter(x => x.row === 'course' && x.status === 'done' && x.grade).length : 0);
   return `
-  <div class="pagehead"><h1>전공·트랙 추천</h1><span class="phase">추천</span>
+  <div class="pagehead">${artSvg(st.profile.unit)}<h1>전공·트랙 추천</h1><span class="phase">추천</span>
     <p>나를 이해하는 질문에 답하면 한성대에서 운영 중인 학과·트랙과 매칭하고, 1·2트랙 조합을 비교해 로드맵으로 바로 만들어요.</p></div>
   <div class="card">
     <h2>분석 방식</h2><p class="desc">대표 로드맵에 성적을 입력한 이수 과목 ${gradedN}개도 함께 반영돼요.</p>
