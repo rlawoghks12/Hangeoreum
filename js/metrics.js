@@ -39,7 +39,7 @@ export function stats(rm, yr = 2026){
   lack(s.gyo, REQ.gyo, '교양', '교양');
   lack(s.total, REQ.total, '총');
   if(REQ.pt && s.pt.plan < REQ.pt) s.warns.push({lv:'w', fix:'extra', t:`비교과 계획이 ${s.pt.plan}pt로 목표 ${REQ.pt}pt보다 적어요.`});
-  if(!hasReq()) s.warns.push({lv:'i', t:'졸업요건 기준이 아직 입력되지 않아 학점 점검은 하지 않았어요. (관리자 → 데이터 관리)'});
+  if(!hasReq()) s.warns.push({lv:'i', t:'졸업요건 기준이 아직 입력되지 않아 학점 점검은 하지 않았어요.'});
   s.req = hasReq();
   return s;
 }

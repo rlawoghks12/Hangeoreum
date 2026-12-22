@@ -1,6 +1,9 @@
 // 로그인 상태 확인 (모든 서버 함수가 함께 써요)
 // - 비밀번호 저장·확인과 메일 인증은 Netlify Identity가 해요. 우리 서버에는 비밀번호를 저장하지 않아요.
 // - 로그인 토큰은 HttpOnly 쿠키에만 둬서 화면의 자바스크립트가 읽을 수 없어요.
+import { createHash, randomBytes } from 'node:crypto';
+import { admin } from '@netlify/identity';
+import { admins } from './data.mjs';
 const AT = '__Host-hg_at', RT = '__Host-hg_rt';
 export const REMEMBER_DAYS = 14;
 
@@ -87,7 +90,31 @@ export async function userOf(token) {
   return null;
 }
 export async function requireUser(req) { return (await userOf(accessToken(req))) || fail(401, 'login'); }
-export async function requireAdmin(req) { const u = await requireUser(req); return u.admin ? u : fail(403, 'admin_only'); }
+
+/* ----- 관리자 로그인: 학생 로그인과 따로 써요 -----
+   학생 화면에서 로그인한 것만으로는 관리자 기능을 쓸 수 없어요. /admin에서 따로 로그인해야 해요. */
+const AD = '__Host-hg_admin';
+const hash = v => createHash('sha256').update(v).digest('hex');
+export const ADMIN_HOURS = 2;
+export async function openAdmin(user) {
+  const key = randomBytes(32).toString('hex'), exp = Date.now() + ADMIN_HOURS * 3600_000;
+  await admins().setJSON(hash(key), { id: user.id, email: user.email, exp });
+  return { cookies: [make(AD, key, ADMIN_HOURS * 3600)], exp };
+}
+export async function closeAdmin(req) {
+  const key = cookie(req, AD); if (key) await admins().delete(hash(key));
+  return [make(AD, '', 0)];
+}
+export async function adminOf(req) {
+  const key = cookie(req, AD); if (!/^[a-f0-9]{64}$/.test(key)) return null;
+  const s = await admins().get(hash(key), { type: 'json' });
+  if (!s) return null;
+  if (s.exp < Date.now()) { await admins().delete(hash(key)); return null; }
+  // 권한을 뺏긴 계정은 바로 막아요 (요청마다 확인)
+  let u; try { u = await admin.getUser(s.id); } catch (e) { if (e && e.status === 404) return null; fail(503, 'auth_down'); }
+  return (u.roles || []).includes('admin') ? { id: s.id, email: s.email, exp: s.exp, admin: true } : null;
+}
+export async function requireAdmin(req) { return (await adminOf(req)) || fail(403, 'admin_only'); }
 // 만료됐으면 refresh 토큰으로 다시 받아요 (/api/auth/me 에서만)
 export async function resume(req) {
   const at = accessToken(req), user = await userOf(at);
@@ -101,4 +128,17 @@ export async function resume(req) {
     } else if (r.status >= 500 || r.status === 429) fail(503, 'auth_down');
   }
   return { user: null, cookies: had ? clearCookies() : [] };
+}
+
+/* ----- 이메일 · 비밀번호 확인 ----- */
+const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
+export const mail = v => { const e = String(v || '').trim().toLowerCase(); return e.length <= 200 && EMAIL.test(e) ? e : fail(400, 'bad_email'); };
+export const msg = r => String((r.data && (r.data.error_description || r.data.msg || r.data.message)) || '');
+export async function grant(email, password) {
+  if (typeof password !== 'string' || !password || password.length > 200) fail(401, 'bad_login');
+  const r = await identity('/token', { form: { grant_type: 'password', username: email, password } });
+  if (r.ok && r.data && r.data.access_token) return r.data;
+  if (r.status === 429) fail(429, 'slow_down');
+  if (r.status >= 500) fail(503, 'auth_down');
+  return fail(401, 'bad_login');   // 이메일·비밀번호·메일 인증 중 무엇이 문제인지 구분해 주지 않아요
 }

@@ -1,29 +1,19 @@
 // 회원가입 · 로그인 · 로그아웃 · 비밀번호 · 탈퇴
 import { admin } from '@netlify/identity';
-import { handler, json, fail, body, identity, identityEnabled, resume, requireUser, userOf, accessToken, sessionCookies, clearCookies } from '../lib/session.mjs';
+import { handler, json, fail, body, identity, identityEnabled, resume, requireUser, userOf, grant, mail, msg, accessToken, sessionCookies, clearCookies } from '../lib/session.mjs';
 import { removeAll } from '../lib/data.mjs';
 
-const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
 const COMMON = /^(.)\1+$|^(password|passw0rd|qwerty|12345|abcd|hansung|hangeoreum|iloveyou|asdf)[a-z0-9!@#]*$/i;
-const mail = v => { const e = String(v || '').trim().toLowerCase(); return e.length <= 200 && EMAIL.test(e) ? e : fail(400, 'bad_email'); };
 export function checkPassword(p, email = '') {
   if (typeof p !== 'string' || p.length < 10) fail(400, 'weak_short');
   if (p.length > 72) fail(400, 'weak_long');
   if (COMMON.test(p) || (email && p.toLowerCase().includes(email.split('@')[0]) && email.split('@')[0].length >= 4)) fail(400, 'weak_common');
   return p;
 }
-const msg = r => String((r.data && (r.data.error_description || r.data.msg || r.data.message)) || '');
-async function grant(email, password) {
-  if (typeof password !== 'string' || !password || password.length > 200) fail(401, 'bad_login');
-  const r = await identity('/token', { form: { grant_type: 'password', username: email, password } });
-  if (r.ok && r.data && r.data.access_token) return r.data;
-  if (r.status === 429) fail(429, 'slow_down');
-  if (r.status >= 500) fail(503, 'auth_down');
-  return fail(401, 'bad_login');   // 이메일·비밀번호·메일 인증 중 무엇이 문제인지 구분해 주지 않아요
-}
+const show = u => u && { id: u.id, email: u.email };   // 학생 화면에는 관리자 여부를 내보내지 않아요
 async function signedIn(tok, remember) {
   const user = await userOf(tok.access_token); if (!user) fail(401, 'bad_login');
-  return json({ user }, 200, sessionCookies(tok, remember));
+  return json({ user: show(user) }, 200, sessionCookies(tok, remember));
 }
 // 비밀번호를 바꾸면 다른 기기의 로그인을 모두 풀고 새로 로그인해요
 async function changePassword(token, email, password, remember) {
@@ -87,7 +77,7 @@ export default handler(async req => {
   if (req.method === 'GET' && op === 'me') {
     if (!(await identityEnabled())) return json({ enabled: false });
     const { user, cookies } = await resume(req);
-    return json({ enabled: true, user }, 200, cookies);
+    return json({ enabled: true, user: show(user) }, 200, cookies);
   }
   if (req.method !== 'POST' || !Object.hasOwn(POST, op)) fail(404, 'not_found');
   return POST[op](req, await body(req));

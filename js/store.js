@@ -4,11 +4,15 @@ import { autoFill, emptySem, SEMS, statusFor } from './planner.js';
 import { emptyData } from './data/catalog.js';
 import { keyName, isSingle } from './data/units.js';
 
-const KEY = 'hangeoreum-v3';
+// 관리자 화면(/admin)은 저장 공간도 따로 써요 (학생 데이터와 섞이지 않게)
+export const isConsole = typeof document !== 'undefined' && document.documentElement.dataset.app === 'admin';
+const KEY = isConsole ? 'hangeoreum-admin-v3' : 'hangeoreum-v3';
 const emptyDetail = () => ({like:'', good:'', exp:'', goal:'', avoid:''});
 
 // 계정 상태 (js/cloud.js가 채워요). hooks: 저장·공유 때 cloud.js가 할 일
-export const cloud = {on:false, ready:false, user:null, shared:[], etag:null, locked:false, conflict:false, sync:'', view:'login', reset:null};
+export const cloud = {on:false, ready:false, user:null, shared:[], etag:null, locked:false, conflict:false, sync:'', view:'login', reset:null, admin:null, local:false};
+// 관리자 메뉴·링크를 보여도 되는 곳: 관리자 화면, 또는 서버 없이 파일만 연 경우
+export const localAdmin = () => isConsole || (cloud.ready && !cloud.on && cloud.local);
 export const hooks = {saved(){}, count(){}, unpublish(){}, save:() => save()};
 function fresh(){
   return {

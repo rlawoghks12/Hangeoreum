@@ -1,8 +1,8 @@
 // 3순위 시스템 관리자 대시보드
 // 운영 현황(로드맵·사용 기록 분석) · 데이터 관리(교육과정·비교과·졸업요건·학사 일정) · 추천 로드맵 업로드
 // 학교 공식 데이터를 기본으로 쓰고, 여기서 넣은 값이 있으면 그 값이 우선이에요. 예시 데이터는 없어요.
-import { st, save, publicList, uploadRecommended, removeUpload, exportData, logEvent, cloud } from '../store.js';
-import { publish, unpublish, errText } from '../cloud.js';
+import { st, save, publicList, uploadRecommended, removeUpload, exportData, logEvent, cloud, isConsole } from '../store.js';
+import { publish, unpublish, errText, loadStats } from '../cloud.js';
 import { keyName, TAGS, findCand } from '../data/units.js';
 import { REQ, REQ_FIELDS, setReq, hasReq, CATS, CAT_CLS, allCourses, extras, schedule, EVENT_KINDS, importCourses, importExtras,
   addEvent, removeBy, clearKind, ownerOptions, upcoming, ddLabel, officialOn, setOfficial, reqEdited } from '../data/catalog.js';
@@ -11,16 +11,19 @@ import { stats, rates } from '../metrics.js';
 import { esc, act, onChange, rerender, toast, pct, openModal, closeModal } from '../ui.js';
 
 const yr = () => +st.profile.entry;
-const TABS = [['ops', '운영 현황'], ['courses', '교육과정'], ['extras', '비교과'], ['req', '졸업요건'], ['schedule', '학사 일정'], ['upload', '추천 로드맵']];
+export const TABS = [['ops', '운영 현황'], ['courses', '교육과정'], ['extras', '비교과'], ['req', '졸업요건'], ['schedule', '학사 일정'], ['upload', '추천 로드맵']];
 const VIEW_L = {home:'대시보드', roadmap:'진로로드맵', explore:'로드맵 탐색', report:'리포트', recommend:'전공·트랙 추천', admin:'관리자', profile:'내 정보'};
 const EV_L = {view:'화면 조회', roadmap_create:'로드맵 생성', roadmap_edit:'로드맵 편집', item_status:'이수 상태 변경', item_edit:'항목 상세 입력',
   roadmap_import:'로드맵 가져오기', roadmap_view:'공유 로드맵 조회', roadmap_public:'공개 설정', recommend:'추천 분석', report_export:'리포트 추출', report_copy:'리포트 복사',
   onboard:'시작하기', admin_upload:'추천 로드맵 업로드', admin_data:'데이터 입력', mode:'화면 모드 변경', backup:'백업', restore:'가져오기'};
 const ui = {owner:'', courseFilter:'', last:null};
-const tab = () => TABS.some(t => t[0] === st.ui.adminTab) ? st.ui.adminTab : 'ops';
+const tab = () => isConsole ? (TABS.some(t => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'ops') : TABS.some(t => t[0] === st.ui.adminTab) ? st.ui.adminTab : 'ops';
 
 export function render(){
   const t = tab();
+  if(isConsole) return `<div class="pagehead"><h1>${TABS.find(x => x[0] === t)[1]}</h1></div>
+    ${['courses', 'extras', 'req', 'schedule'].includes(t) ? `<p class="notice">여기서 바꾼 내용은 바로 모든 학생 화면에 보여요.</p>${officialCard()}` : ''}
+    ${({ops:serverOps, courses:coursesTab, extras:extrasTab, req:reqTab, schedule:scheduleTab, upload:uploadTab})[t]()}`;
   return `
   <div class="pagehead"><h1>관리자</h1><span class="phase">운영</span>
     <p>학생 데이터를 분석하고, 학생 화면에 쓰일 교육과정·비교과·졸업요건·학사 일정을 넣어요. 학교 공식 데이터가 기본으로 들어 있고, 여기서 넣은 값이 우선이에요.</p></div>
@@ -42,6 +45,26 @@ function officialCard(){
     <button class="btn ghost sm right" data-act="adOfficial" aria-pressed="${on}">${on ? '끄기' : '켜기'}</button></div>
     <div class="muted" style="margin-top:6px">출처: ${Object.values(SOURCES).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(' · ')}</div></div>`;
 }
+/* ---------- 운영 현황 (서버 합계) ---------- */
+const UNIT_FEW = '그 밖의 소속';
+function serverOps(){
+  const s = cloud.stats; if(!s) return '<div class="card"><p class="loading">불러오는 중…</p></div>';
+  const bars = (o, name) => { const e = Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 8), m = Math.max(1, ...e.map(x => x[1]));
+    return e.length ? `<div class="hbars">${e.map(([k, v]) => `<div class="b"><span>${esc(name(k))}</span><div class="pbar"><i style="width:${pct(v, m)}%"></i></div><span class="muted">${v}</span></div>`).join('')}</div>` : '<p class="blank">아직 없어요.</p>'; };
+  const y = s.years || {};
+  return `<div class="grid4">
+    <div class="tile"><h3>회원</h3><div class="big">${s.members}</div><div class="muted">최근 7일 사용 ${s.active7}</div></div>
+    <div class="tile"><h3>로드맵</h3><div class="big">${s.roadmaps}</div><div class="muted">공개 중 ${s.shared}</div></div>
+    <div class="tile"><h3>평균 계획</h3><div class="big">${s.avgCredits}<small style="font-size:16px">학점</small></div><div class="muted">비교과 평균 ${s.avgPt}pt</div></div>
+    <div class="tile"><h3>학번</h3><div class="big">${(y[2026] || 0) + (y[2027] || 0)}</div><div class="muted">26학번 ${y[2026] || 0} · 27학번 ${y[2027] || 0}</div></div></div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card"><h2>1·2트랙 선택 분포</h2><p class="desc">회원 로드맵 기준 상위 8개</p>${bars(s.tracks, k => keyName(k, yr()))}</div>
+    <div class="card"><h2>소속 분포</h2><p class="desc">5명보다 적은 소속은 묶어서 보여요.</p>${bars(s.units, k => k === '_few' ? UNIT_FEW : keyName(k, yr()))}</div></div>
+  <div class="card"><h2>관리자 활동 기록</h2><p class="desc">내가 하지 않은 로그인이 보이면 바로 비밀번호를 바꾸세요.</p>
+    ${s.log.length ? `<div class="scroll" style="max-height:320px"><table class="tb"><tr><th>시각</th><th>관리자</th><th>한 일</th></tr>${s.log.map(l => `<tr><td class="num">${new Date(l.t).toLocaleString('ko-KR')}</td><td>${esc(l.email)}</td><td>${esc(l.what)}</td></tr>`).join('')}</table></div>` : '<p class="blank">아직 기록이 없어요.</p>'}
+    <div class="row" style="margin-top:12px"><span class="muted">로그인하지 않은 학생의 로드맵은 그 학생 브라우저에만 있어서 합계에 들어가지 않아요. 이름, 이메일, 성적은 모으지 않아요.</span><button class="btn ghost sm right" data-act="adStats">새로 고침</button></div></div>`;
+}
+act('adStats', () => loadStats());
 /* ---------- 운영 현황 ---------- */
 function ops(){
   const all = publicList(), mine = st.roadmaps;
@@ -183,11 +206,19 @@ function uploadTab(){
       <div><label class="f" for="ad-career">진로</label><input id="ad-career" type="text" placeholder="진로"></div>
       <div><label class="f" for="ad-org">소속·이력</label><input id="ad-org" type="text" placeholder="소속·이력"></div></div>
       <div class="row" style="margin-top:12px"><span class="muted">실제 서비스에서는 졸업생 동의를 받은 로드맵만 올려요.</span><button class="btn right" data-act="adUp">업로드</button></div>`
-      : '<p class="blank">올릴 로드맵이 없어요. 진로로드맵 화면에서 추천 로드맵을 먼저 만들어 주세요.</p>'}
-    ${all.some(e => e.uploaded) ? `<table class="tb" style="margin-top:14px"><tr><th>유형</th><th>진로</th><th>트랙</th><th>조회</th><th></th></tr>${all.filter(e => e.uploaded).map(e =>
+      : '<p class="blank">올릴 로드맵이 없어요. ' + (isConsole ? '<a href="#roadmap">로드맵 만들기</a>에서' : '진로로드맵 화면에서') + ' 추천 로드맵을 먼저 만들어 주세요.</p>'}
+    ${isConsole ? modList(all) : all.some(e => e.uploaded) ? `<table class="tb" style="margin-top:14px"><tr><th>유형</th><th>진로</th><th>트랙</th><th>조회</th><th></th></tr>${all.filter(e => e.uploaded).map(e =>
       `<tr><td>${esc(e.type)}</td><td>${esc(e.career)}</td><td>${esc(keyName(e.roadmap.t1, yr()))} + ${esc(keyName(e.roadmap.t2, yr()))}</td><td>${e.views}</td><td><button class="btn danger xs" data-act="adDel" data-id="${e.id}">내리기</button></td></tr>`).join('')}</table>` : ''}
   </div>`;
 }
+
+// 공유된 로드맵 전체 관리: 부적절한 내용이 있으면 내려요
+const modList = all => `</div><div class="card"><h2>공유된 로드맵 <span class="muted num">${all.length}</span></h2><p class="desc">학생이 익명으로 공개한 것도 포함돼요. 개인정보나 부적절한 내용이 있으면 내려 주세요.</p>
+  ${all.length ? `<div class="scroll" style="max-height:520px"><table class="tb"><tr><th>유형</th><th>진로</th><th>트랙</th><th>조회·가져오기</th><th></th></tr>${all.map(e => `<tr><td>${esc(e.type)}${e.uploaded ? ' <span class="pill new">추천</span>' : ''}</td><td>${esc(e.career)}</td><td>${esc(keyName(e.roadmap.t1, yr()))} + ${esc(keyName(e.roadmap.t2, yr()))}</td><td>${e.views}·${e.imports}</td>
+    <td><button class="btn ghost xs" data-act="xOpen" data-id="${e.id}">보기</button> <button class="btn danger xs" data-act="adTake" data-id="${e.id}">내리기</button></td></tr>`).join('')}</table></div>` : '<p class="blank">아직 공유된 로드맵이 없어요.</p>'}`;
+act('adTake', el => openModal(`<h3>이 로드맵을 내릴까요?</h3><p class="muted">학생들에게 더 이상 보이지 않아요. 올린 사람의 로드맵은 그대로 있어요.</p>
+  <div class="row"><button class="btn ghost sm" data-act="mClose">취소</button><button class="btn danger sm right" data-act="adTakeGo" data-id="${el.dataset.id}">내리기</button></div>`));
+act('adTakeGo', el => { unpublish(el.dataset.id).then(() => { closeModal(); toast('내렸어요.', 'ok'); rerender(); }).catch(e => { closeModal(); toast(errText(e), 'bad'); }); });
 
 /* ---------- 액션 ---------- */
 act('adOfficial', () => { setOfficial(!officialOn()); logEvent('admin_data', 'official'); save(); toast(officialOn() ? '학교 공식 데이터를 켰어요.' : '학교 공식 데이터를 껐어요. 직접 넣은 데이터만 써요.', 'ok'); rerender(); });

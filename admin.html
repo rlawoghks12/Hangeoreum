@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko" data-app="admin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한걸음 관리자</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101418">
+<script src="/js/theme.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip" href="#app" data-act="skip">본문으로 건너뛰기</a>
+<div class="shell">
+  <aside class="side" aria-label="사이드 메뉴">
+    <div class="brand">
+      <a class="logo" href="#ops" aria-label="관리자 홈">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#101418" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h4v-4h4v-4h4V6h4"/></svg></span>한걸음</a>
+      <span class="tag">관리자</span>
+      <span class="team">팀 영원환</span>
+    </div>
+    <nav class="steps" id="nav" aria-label="주요 메뉴"></nav>
+    <div class="tools">
+      <span class="tlabel" id="lblTheme">테마</span>
+      <div class="themesw" id="themeSw" role="group" aria-labelledby="lblTheme"></div>
+      <div id="adminBox"></div>
+      <a class="btn ghost sm loginlink" href="/">학생 화면 보기</a>
+    </div>
+  </aside>
+  <main id="app" tabindex="-1"><p class="loading">불러오는 중…</p></main>
+</div>
+<div class="mbg" id="mbg"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>

@@ -46,13 +46,14 @@ netlify.toml                   Netlify 배포 설정
 ## 계정과 보안
 
 - 로그인을 켜려면: Netlify 프로젝트 → **Identity** → **Enable Identity**. 켜기 전에는 예전처럼 브라우저에만 저장돼요.
-- 관리자 지정: Netlify → Identity에서 해당 회원의 역할(role)에 `admin`을 넣어요. 관리자 화면과 데이터 변경은 이 계정만 할 수 있어요.
+- 관리자 화면은 `/admin`이에요. 학생 화면과 로그인·세션·저장 공간이 따로예요. 2시간 뒤 자동으로 로그아웃돼요.
+- 관리자 지정: 학생 화면에서 가입 → Netlify → Identity에서 그 회원의 역할(role)에 `admin`을 넣기 → `/admin`에서 로그인. 역할을 빼면 바로 막혀요.
 - 비밀번호 저장·확인과 인증 메일은 Netlify Identity가 맡아요. 로그인 토큰은 HttpOnly·Secure·SameSite=Strict 쿠키에만 있어요.
-- 서버 함수: `auth`(가입·로그인·탈퇴), `state`(내 로드맵), `shared`(공유), `site`(관리자 데이터), `analyze`(AI). 데이터는 Netlify Blobs에 저장해요.
+- 서버 함수: `auth`(가입·로그인·탈퇴), `state`(내 로드맵), `shared`(공유), `site`(관리자 데이터), `admin`(관리자 로그인·운영 현황), `analyze`(AI). 데이터는 Netlify Blobs에 저장해요.
 - 공유할 때 성적·이수 상태·메모·학기 목표를 빼고, 올린 사람은 응답에 넣지 않아요.
 - 비로그인 사용자도 앱을 쓸 수 있고, 공유 로드맵 보기·가져오기도 돼요. 공개는 회원만 할 수 있어요.
 
-## 데이터 넣기 (관리자 → 상세 모드의 '관리자' 메뉴)
+## 데이터 넣기 (관리자 화면 `/admin`)
 
 | 탭 | 넣는 방법 |
 |---|---|
