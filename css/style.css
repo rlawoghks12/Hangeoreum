@@ -52,7 +52,7 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
 body{margin:0;font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
-  background:var(--bg);color:var(--text);font-size:15.5px;line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+  background:var(--bg);color:var(--text);font-size:15.5px;font-weight:500;line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--accent);text-underline-offset:3px}
@@ -671,3 +671,12 @@ label.chip:has(input:focus-visible){outline:3px solid var(--hl);outline-offset:2
 .wgrid label{font-size:12.5px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;gap:3px}
 .wgrid input{padding:6px 4px;text-align:center}
 @media (max-width:560px){.wgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ===== 학교 홈페이지와 같은 글꼴 굵기 (Pretendard 본문 Medium · 큰 제목 Black) ===== */
+h1,.pagehead h1,.wiz .hero h1,.onb h1,.authcard h1{font-weight:900}
+h2,h3{font-weight:800}
+input,select,textarea,button{font-weight:500}
+/* ===== 여러 개 고르기 · 영역 ===== */
+.cc.sel{border-color:var(--solid);background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--c),0 0 0 1px var(--solid)}
+.cc.sel .n::before{content:"✓ ";color:var(--accent);font-weight:800}
+.evs i.ar{background:var(--bg3);color:var(--text)}

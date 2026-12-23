@@ -7,7 +7,7 @@ import { REQ, rq, hasReq, CATS, CAT_CLS, ROWS, catalogFor, courseById, extras, e
 import { GYO_RULE_YEAR, SOURCES } from '../data/official.js';
 import { keyName, canSingle, pairName } from '../data/units.js';
 import './taken.js';
-import { SEMS, termOf, semLabel, semYear, credits, points, courseItem, extraItem, freeItem, autoFill, statusFor, capOf, ptGoalOf, EVS, cleanW, seasonName, seasonCredits } from '../planner.js';
+import { SEMS, termOf, semLabel, semYear, credits, points, courseItem, extraItem, freeItem, autoFill, statusFor, capOf, ptGoalOf, EVS, cleanW, seasonName, seasonCredits, AREAS, SEL_RULE } from '../planner.js';
 import { stats } from '../metrics.js';
 import { esc, act, onChange, onInput, rerender, openModal, closeModal, toast, bar, pct, STATUS, GRADES } from '../ui.js';
 import { trackSelect } from './profile.js';
@@ -148,7 +148,7 @@ function grid(rm, s){
   });
   return h + '</div>';
 }
-const evTags = x => { const w = Object.entries(x.w || {}), t = [...(x.season ? ['<i class="ss">계절학기</i>'] : []), ...(w.length ? w.sort((a, b) => b[1] - a[1]).map(([k, n]) => `<i>${k} ${n}%</i>`) : (x.ev || []).map(e => `<i>${e} 중요</i>`))]; return t.length ? `<span class="evs">${t.join('')}</span>` : ''; };
+const evTags = x => { const w = Object.entries(x.w || {}), t = [...(x.season ? ['<i class="ss">계절학기</i>'] : []), ...(x.cat === '선택필수교양' && x.area ? [`<i class="ar">${x.area.replace(' 상상력', '')}</i>`] : []), ...(w.length ? w.sort((a, b) => b[1] - a[1]).map(([k, n]) => `<i>${k} ${n}%</i>`) : (x.ev || []).map(e => `<i>${e} 중요</i>`))]; return t.length ? `<span class="evs">${t.join('')}</span>` : ''; };
 function itemHtml(x){
   const cls = x.row === 'course' ? CAT_CLS[x.cat] || 'c-free' : ROWCLS[x.row];
   const meta = x.row === 'course' ? `${x.cat} · ${x.cr}학점${x.status === 'done' && x.grade ? ' · ' + x.grade : ''}` : x.row === 'extra' ? `${x.pt || 0}pt` : (x.note || '');
@@ -158,10 +158,10 @@ function itemHtml(x){
 }
 
 // 확인할 것 목록 + 바로 해결하는 버튼
-const FIX = {'1트랙':'1트랙 과목 고르기', '2트랙':'2트랙 과목 고르기', '교양':'교양 과목 고르기', extra:'비교과 추가하기', gyoSem:'맞는 학기로 옮기기'};
+const FIX = {'1트랙':'1트랙 과목 고르기', '2트랙':'2트랙 과목 고르기', '교양':'교양 과목 고르기', extra:'비교과 추가하기', gyoSem:'맞는 학기로 옮기기', area:'영역 고르기'};
 function warnList(s){
   return `<ul class="warnlist">${s.warns.map(w => `<li class="w-${w.lv}"><span>${esc(w.t)}</span>${w.fix ? ` <button class="btn ghost xs" data-act="warnFix" data-k="${w.fix}">${FIX[w.fix]}</button>` : ''}</li>`).join('')}</ul>
-    ${s.warns.some(w => w.fix === '교양') ? '<p class="muted">선택필수교양은 5개 영역 중 4개 영역 이상에서 1과목 이상, 모두 15학점을 골라야 해요. 과목의 영역은 수강신청 안내에서 확인하세요. (24학번 이후 기준)</p>' : ''}`;
+    ${s.sel && s.sel.n ? `<p class="muted">선택필수교양 ${s.sel.cr}/${SEL_RULE.credits}학점 · 영역 ${s.sel.areas.length}/${s.sel.need}개 (${s.sel.areas.map(a => a.replace(' 상상력', '')).join(', ') || '아직 없음'}). 과목의 영역은 수강신청 책자에서 확인해 과목을 눌러 골라 주세요.</p>` : ''}`;
 }
 // 1학년 교양필수를 우리 단과대학이 듣는 학기로 옮겨요 (성적을 넣었거나 직접 가져온 과목은 그대로)
 function fixGyo(){
@@ -170,10 +170,20 @@ function fixGyo(){
   mv.forEach(([i, x]) => { x.status = statusFor(i, cur()); rm.sems[i].items.push(x); });
   touch(rm); save(); closeModal(); toast(`${mv.length}과목을 맞는 학기로 옮겼어요.`, 'ok'); rerender();
 }
+// 선택필수교양 영역을 한 화면에서 골라요 (과목별 영역은 학교가 공개한 목록이 없어서 학생이 직접 골라요)
+const areaSel = (x, id) => `<select ${id ? `id="${id}"` : `data-ch="areaSet" data-uid="${x.uid}"`} aria-label="${esc(x.name)} 영역"><option value="">영역 선택</option>${AREAS.map(a => `<option ${x.area === a ? 'selected' : ''}>${a}</option>`).join('')}</select>`;
+function openAreas(){
+  const rm = active(), sel = rm.sems.flatMap(m => m.items).filter(x => x.row === 'course' && x.cat === '선택필수교양');
+  openModal(`<h3>선택필수교양 영역 고르기</h3><div class="meta">5개 영역 중 ${stats(rm, yr()).sel.need}개 영역 이상에서 1과목 이상, 모두 ${SEL_RULE.credits}학점을 들어야 해요. 과목의 영역은 수강신청 책자나 종합정보시스템에서 확인하세요.</div>
+    <div class="tklist">${sel.map(x => `<div class="tk" style="grid-template-columns:minmax(0,1fr) 190px"><span class="n">${esc(x.name)}<small>${x.cr}학점</small></span>${areaSel(x)}</div>`).join('')}</div>
+    <div class="row" style="margin-top:12px"><button class="btn sm right" data-act="mClose">완료</button></div>`);
+}
+onChange('areaSet', el => { const rm = active(), f = findItem(rm, el.dataset.uid); if(f){ f.it.area = el.value; touch(rm); rerender(); } });
 // 27학번: 새 교양 기준이 나오기 전이라는 안내
 const gyoNote = rm => yr() > GYO_RULE_YEAR && officialOn() && rm.sems.some(m => m.items.some(x => x.cat === '교양필수')) ? `<p class="muted" id="gyoNote" style="margin:8px 0 0">${yr()}학년도 교양필수 기준은 아직 발표 전이에요. '한성 이마기난스'는 없어질 예정이라고 해서 넣지 않았고, 나머지는 ${GYO_RULE_YEAR}학년도 기준이에요. 공식 발표가 나오면 다시 확인하세요.</p>` : '';
 act('warnFix', el => {
   if(el.dataset.k === 'gyoSem') return fixGyo();
+  if(el.dataset.k === 'area') return openAreas();
   const rm = active(), k = el.dataset.k, from = cur() + 1 < SEMS ? cur() + 1 : cur();
   // 다음 학기부터 과목을 하나 더 넣을 수 있는 가장 가까운 학기를 골라 줘요
   const list = [...Array(SEMS).keys()].slice(from);
@@ -431,6 +441,17 @@ act('pick', el => {
 });
 act('pickGo', el => { place(active(), el.dataset.k, +el.dataset.sem); closeModal(); toast(`${semLabel(+el.dataset.sem)}에 넣었어요.`, 'ok'); rerender(); });
 
+// 여러 개 고르기: 누르면 선택, 다시 누르면 해제. 아래 버튼으로 한 번에 넣어요
+act('pickSel', el => {
+  const on = el.classList.toggle('sel'); el.setAttribute('aria-pressed', on);
+  const sel = [...document.querySelectorAll('#modal .cc.sel')], b = document.getElementById('ca-add'), cr = sel.reduce((a, x) => a + (+x.dataset.cr || 0), 0);
+  b.disabled = !sel.length; b.textContent = sel.length ? `선택한 ${sel.length}개 추가${cr ? ` (${cr}학점)` : ''}` : '여러 개를 골라 한 번에 추가';
+});
+act('pickAdd', el => {
+  const rm = active(), i = +el.dataset.sem, row = el.dataset.row, skip = []; let n = 0;
+  [...document.querySelectorAll('#modal .cc.sel')].forEach(b => { const why = check(rm, b.dataset.k, i, row); if(why) skip.push(b.querySelector('.n').textContent); else { place(rm, b.dataset.k, i); n++; } });
+  closeModal(); toast(skip.length ? `${n}개를 넣었어요. 수강 상한을 넘거나 이미 있는 ${skip.length}개(${skip.slice(0, 2).join(', ')}${skip.length > 2 ? ' 등' : ''})는 넣지 못했어요.` : `${semLabel(i)}에 ${n}개를 넣었어요.`, skip.length ? 'bad' : 'ok'); rerender();
+});
 // 칸의 + 추가
 act('cellAdd', el => openAdd(+el.dataset.sem, el.dataset.row));
 // 고르기 창: 과목이 많아서 묶음(1트랙·2트랙·교양)과 검색으로 좁혀요
@@ -444,14 +465,14 @@ function openAdd(i, row, grp = ''){
     if(!gs.includes(grp)) grp = '';
     opts = `<label class="f" for="ca-q">${termOf(i)}학기 개설 과목</label>
       ${list.length ? `<input id="ca-q" type="search" data-in="caF" placeholder="과목명 검색"><div class="chips" id="ca-g" style="margin:8px 0">${['', ...gs].map(g => `<button class="chip ${g === grp ? 'on' : ''}" data-act="caG" data-g="${g}" aria-pressed="${g === grp}">${g || '전체'}</button>`).join('')}</div>` : ''}<div class="catlist" id="ca-list" style="max-height:240px">${list.length ? '' : '<p class="blank">이 학기에 넣을 수 있는 등록 과목이 없어요. 아래에 직접 입력해 주세요.</p>'}${list.map(c =>
-      `<button class="cc ${CAT_CLS[c.cat]}" data-g="${c.group}" ${grp && c.group !== grp ? 'hidden' : ''} data-act="pickGo" data-k="c:${c.id}" data-sem="${i}" ${check(rm, 'c:' + c.id, i, row) ? 'disabled' : ''}><span class="cat">${c.cat}</span><span class="n">${esc(c.name)}</span><span class="m">${c.group} · ${c.cr}학점</span></button>`).join('')}</div>
+      `<button class="cc ${CAT_CLS[c.cat]}" data-g="${c.group}" ${grp && c.group !== grp ? 'hidden' : ''} data-act="pickSel" aria-pressed="false" data-cr="${c.cr}" data-k="c:${c.id}" data-sem="${i}" ${check(rm, 'c:' + c.id, i, row) ? 'disabled' : ''}><span class="cat">${c.cat}</span><span class="n">${esc(c.name)}</span><span class="m">${c.group} · ${c.cr}학점</span></button>`).join('')}</div>
       <div class="sect"><label class="f">직접 입력</label><div class="row"><input id="ca-name" type="text" placeholder="과목명" style="flex:2" data-enter="cellAddGo">
         <select id="ca-cat" style="flex:1">${CATS.map(c => `<option>${c}</option>`).join('')}</select>
         <input id="ca-cr" type="number" min="1" max="6" value="3" style="width:70px" aria-label="학점"></div></div>`;
   } else if(row === 'extra'){
     const xs = extras().filter(x => x.terms.includes(termOf(i)));
     opts = `<label class="f">비교과 프로그램</label><div class="catlist" style="max-height:240px">${xs.length ? '' : '<p class="blank">등록된 비교과 프로그램이 없어요. 아래에 직접 입력해 주세요.</p>'}${xs.map(x =>
-      `<button class="cc r-extra" data-act="pickGo" data-k="x:${x.id}" data-sem="${i}"><span class="n">${esc(x.name)}</span><span class="m">${x.pt}pt</span></button>`).join('')}</div>
+      `<button class="cc r-extra" data-act="pickSel" aria-pressed="false" data-k="x:${x.id}" data-sem="${i}"><span class="n">${esc(x.name)}</span><span class="m">${x.pt}pt</span></button>`).join('')}</div>
       <div class="sect"><label class="f">직접 입력</label><div class="row"><input id="ca-name" type="text" placeholder="프로그램명" style="flex:2" data-enter="cellAddGo"><input id="ca-pt" type="number" min="0" step="10" value="" placeholder="pt" style="width:90px" aria-label="포인트"></div></div>`;
   } else {
     const arr = row === 'system' ? SYSTEMS : OUTSIDES, p = row === 'system' ? 's' : 'o';
@@ -459,7 +480,7 @@ function openAdd(i, row, grp = ''){
       <div class="sect"><label class="f">직접 입력</label><input id="ca-name" type="text" placeholder="${row === 'system' ? '예: 교환학생 (미국)' : '예: 토익 800점 목표'}" data-enter="cellAddGo"></div>`;
   }
   openModal(`<h3>${semLabel(i)} · ${ROWS.find(r => r.k === row).l} 추가</h3><div class="meta">${semYear(i, yr())}${row === 'course' ? ` · 현재 ${credits(rm.sems[i])}${capOf(rm.sems[i]) ? '/' + capOf(rm.sems[i]) : ''}학점` : ''}</div>${opts}
-    <div class="row"><button class="btn ghost sm" data-act="mClose">닫기</button><button class="btn sm right" data-act="cellAddGo" data-sem="${i}" data-row="${row}">직접 입력한 항목 추가</button></div>`);
+    <div class="row"><button class="btn ghost sm" data-act="mClose">닫기</button><button class="btn ghost sm right" data-act="cellAddGo" data-sem="${i}" data-row="${row}">직접 입력한 항목 추가</button>${row === 'course' || row === 'extra' ? `<button class="btn sm" id="ca-add" data-act="pickAdd" data-sem="${i}" data-row="${row}" disabled>여러 개를 골라 한 번에 추가</button>` : ''}</div>`);
 }
 function caFilter(){
   const g = document.querySelector('#ca-g .on')?.dataset.g || '', q = (document.getElementById('ca-q')?.value || '').replace(/\s/g, '').toLowerCase();
@@ -495,6 +516,7 @@ act('itemEdit', (el, e) => {
     ${x.row === 'extra' ? `<div class="sect"><label class="f" for="ie-pt">비교과 포인트</label><input id="ie-pt" type="number" min="0" step="10" value="${x.pt || 0}"></div>` : ''}
     <div class="sect"><label class="f">진행 상태</label><div class="seg" id="ie-st">${Object.entries(STATUS).map(([k, l]) => `<button class="${x.status === k ? 'on' : ''}" data-act="segPick" data-v="${k}">${l}</button>`).join('')}</div></div>
     ${isC ? `<div class="sect"><label class="f" for="ie-gr">최종 성적 (이수 후)</label><select id="ie-gr"><option value="">미입력</option>${GRADES.map(g => `<option ${x.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>` : ''}
+    ${isC && x.cat === '선택필수교양' ? `<div class="sect"><label class="f" for="ie-area">선택필수교양 영역</label>${areaSel(x, 'ie-area')}</div>` : ''}
     ${isC ? `<div class="sect"><label class="f" id="ie-evl">평가에서 중요한 것 <span class="muted">(여러 개 고를 수 있어요)</span></label><div class="evpick" id="ie-ev" role="group" aria-labelledby="ie-evl">${EVS.map(v => `<button type="button" class="${(x.ev || []).includes(v) ? 'on' : ''}" aria-pressed="${(x.ev || []).includes(v)}" data-act="evPick" data-v="${v}">${v}</button>`).join('')}</div></div>` : ''}
     ${isC ? `<div class="sect"><label class="f" id="ie-wl">수업계획서 평가 비중 <span class="muted">(%, 아는 것만)</span></label><div class="wgrid" role="group" aria-labelledby="ie-wl">${EVS.map(v => `<label>${v}<input type="number" min="0" max="100" step="5" inputmode="numeric" data-w="${v}" value="${(x.w || {})[v] || ''}"></label>`).join('')}</div>
       <p class="muted" style="margin:6px 0 0">수업계획서는 <a href="${SOURCES.syllabus[1]}" target="_blank" rel="noopener noreferrer">${SOURCES.syllabus[0]} ↗</a>에 로그인하면 볼 수 있어요.</p></div>
@@ -521,6 +543,7 @@ act('itemSave', el => {
     x.w = cleanW(Object.fromEntries([...document.querySelectorAll('.wgrid input')].map(n => [n.dataset.w, n.value])));
     const sum = Object.values(x.w).reduce((a, b) => a + b, 0); if(sum > 100){ toast(`평가 비중 합계가 ${sum}%예요. 100%를 넘지 않게 고쳐 주세요.`, 'bad'); return; }
     x.season = document.getElementById('ie-season').checked;
+    const ar = document.getElementById('ie-area'); if(ar) x.area = ar.value;
   }
   if(to !== f.i){ rm.sems[f.i].items.splice(f.j, 1); x.mine = true; rm.sems[to].items.push(x); }
   touch(rm); logEvent('item_edit', x.status); closeModal(); rerender();
