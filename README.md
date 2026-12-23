@@ -43,13 +43,13 @@ netlify.toml                   Netlify 배포 설정
 학부·학과·트랙 구조(`js/data/units.js`)는 한성대 공식 홈페이지 기준 실제 데이터예요.
 교과목·졸업요건·학사 일정은 학교 공식 데이터가 기본으로 들어 있고(아래 '학교 공식 데이터' 참고), 비교과는 비어 있어요. 데이터가 없는 트랙은 빈 칸으로 만들어지고, 학생이 직접 입력할 수 있어요.
 
-## 배포 (Cloudflare Pages)
+## 배포 (Cloudflare Workers)
 
-- 빌드 명령 `npm run build`, 출력 폴더 `dist`. 서버 코드는 `functions/`(진입점)와 `server/`에 있어요.
-- 필요한 연결: D1 데이터베이스를 `DB`라는 이름으로 바인딩. 표는 처음 요청 때 자동으로 만들어요.
+- 배포 명령 `npx wrangler deploy` (설정은 `wrangler.jsonc`, 빌드는 자동). 서버 코드는 `server/`에 있어요.
+- D1 데이터베이스(`DB`)는 첫 배포 때 자동으로 만들어지고, 표는 처음 요청 때 자동으로 만들어요.
 - 환경변수(모두 비밀 값): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_CODE`(12자 이상), `ANTHROPIC_API_KEY`
 - 구글 OAuth 클라이언트의 승인된 리디렉션 URI: `https://<사이트 주소>/api/auth/callback`
-- 로컬 실행: `npx wrangler pages dev dist --d1 DB=local-db --binding ...`
+- 로컬 실행: `npx wrangler dev`
 
 ## 계정과 보안
 

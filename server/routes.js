@@ -1,4 +1,4 @@
-// 한걸음 서버 API (Cloudflare Pages Functions)
+// 한걸음 서버 API (Cloudflare Workers)
 import { HttpError, fail, json, redirect, sameOrigin, body, ipOf, sha, rand, now, one, all, run, kvGet, kvSet, cookie, setCookie,
   openSession, closeSession, userOf, requireUser, requireMember, codeReady, checkCode, openAdmin, closeAdmin, adminOf, requireAdmin, audit, limit, db } from './core.js';
 import { cleanRoadmap, deepClean, text } from '../js/sanitize.js';
