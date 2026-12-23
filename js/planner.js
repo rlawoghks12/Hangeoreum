@@ -13,12 +13,16 @@ export const emptySem = () => ({goal:'', cap:null, ptGoal:null, items:[]});
 export const capOf = sem => sem.cap || REQ.cap || null;
 export const ptGoalOf = sem => sem.ptGoal || REQ.ptSem || null;
 const fits = (sem, cr) => { const c = capOf(sem); return !c || credits(sem) + cr <= c; };
-export const credits = sem => sem.items.filter(x => x.row === 'course').reduce((s, x) => s + (x.cr || 0), 0);
+export const seasonName = i => termOf(i) === 1 ? '여름 계절학기' : '겨울 계절학기';   // 그 학기가 끝난 뒤의 계절학기
+export const seasonCredits = sem => sem.items.filter(x => x.row === 'course' && x.season).reduce((s, x) => s + (x.cr || 0), 0);
+export const credits = sem => sem.items.filter(x => x.row === 'course' && !x.season).reduce((s, x) => s + (x.cr || 0), 0);
 export const points = (sem, onlyDone) => sem.items.filter(x => x.row === 'extra' && (!onlyDone || x.status === 'done')).reduce((s, x) => s + (x.pt || 0), 0);
 export const statusFor = (i, cur) => i < cur ? 'done' : i === cur ? 'apply' : 'plan';
 
 // 평가에서 중요한 요소 (학생이나 관리자가 직접 표시해요)
 export const EVS = ['출석', '태도', '과제', '시험', '팀플', '발표'];
+// 수업계획서 평가 비중(%): {출석:20, 시험:50 …}
+export const cleanW = w => { const o = {}; if(w && typeof w === 'object') EVS.forEach(k => { const n = Math.round(+w[k]); if(n > 0 && n <= 100) o[k] = n; }); return o; };
 export const cleanEv = v => (Array.isArray(v) ? v : String(v || '').split(/[\/·,\s]+/)).filter((x, i, a) => EVS.includes(x) && a.indexOf(x) === i);
 export function courseItem(c, uid, status = 'plan'){
   return {uid, row:'course', cid:c.id, name:c.name, cat:c.cat, cr:c.cr, owner:c.owner, status, grade:'', note:'', ev:cleanEv(c.ev)};

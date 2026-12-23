@@ -15,7 +15,7 @@ function findSem(line){
   const m = line.match(/(20\d{2})\s*(?:학년도|년도|년|[-./])?\s*[-./]?\s*(?:제\s*)?(1|2|여름|하계|겨울|동계)\s*(?:계절)?\s*(?:학기)?(?![\d])/);
   if(!m) return null;
   const i = (+m[1] - yr()) * 2 + TERM[m[2]];
-  return i >= 0 && i < SEMS ? i : null;
+  return i >= 0 && i < SEMS ? {i, season:!/^[12]$/.test(m[2])} : null;
 }
 const gradeOf = t => { const g = t.toUpperCase().replace(/\s/g, ''); const f = /^[ABCD]$/.test(g) ? g + '0' : g === 'PASS' ? 'P' : g; return GRADES.includes(f) ? f : ''; };
 // 과목명으로 볼 수 없는 칸 (이수구분·교수·코드 등)
@@ -26,10 +26,10 @@ export function parseTaken(text){
   const dict = new Map();
   [...mine, ...allCourses()].forEach(c => { const k = key(c.name); if(k.length >= 2 && !dict.has(k)) dict.set(k, c); });
   const mineIds = new Set(mine.map(c => c.id)), names = [...dict.keys()].filter(k => k.length >= 4).sort((a, b) => b.length - a.length);
-  const out = [], seen = new Set(); let sem = null;
+  const out = [], seen = new Set(); let sem = null, season = false;
   text.split(/\r?\n/).forEach(raw => {
     const line = raw.replace(/\u00a0/g, ' ').trim(); if(!line) return;
-    const f = findSem(line); if(f !== null) sem = f;
+    const f0 = findSem(line), f = f0 ? f0.i : null; if(f0){ sem = f0.i; season = f0.season; }
     const cells = (line.includes('\t') ? line.split('\t') : line.split(/\s{2,}|\s*[|,]\s*/)).map(s => s.trim()).filter(Boolean);
     const words = line.split(/\s+/);
     // 1) 칸 하나가 과목명과 똑같음 → 2) 줄 안에 과목명이 들어 있음(긴 이름 먼저)
@@ -41,14 +41,14 @@ export function parseTaken(text){
     if(!c){
       // 목록에 없는 과목: 성적이나 학점이 같이 있는 줄만, 가장 긴 글자 칸을 이름으로 봐요
       if(!grade && !crTok) return;
-      name = cells.filter(x => /[가-힣A-Za-z]{2,}/.test(x) && !NOISE.test(x.replace(/\s/g, '')) && !gradeOf(x) && findSem(x) === null && !/^[A-Z]{1,4}\d{3,}/.test(x)).sort((a, b) => b.length - a.length)[0] || '';
+      name = cells.filter(x => /[가-힣A-Za-z]{2,}/.test(x) && !NOISE.test(x.replace(/\s/g, '')) && !gradeOf(x) && !findSem(x) && !/^[A-Z]{1,4}\d{3,}/.test(x)).sort((a, b) => b.length - a.length)[0] || '';
       if(!name || name.length > 50 || /합계|소계|평균|총/.test(name)) return;
     }
     const nm = c ? c.name : name, k = key(nm);
-    if(seen.has(k)){ const r = out.find(z => key(z.name) === k); if(r){ if(grade) r.grade = grade; if(f !== null) r.sem = sem; } return; }
+    if(seen.has(k)){ const r = out.find(z => key(z.name) === k); if(r){ if(grade) r.grade = grade; if(f !== null){ r.sem = sem; r.season = season; } } return; }
     seen.add(k);
     out.push({name:nm, cid:c && mineIds.has(c.id) ? c.id : null, cat:c ? (mineIds.has(c.id) || !isMajor(c.cat) ? c.cat : '일반선택') : '일반선택',
-      cr:c ? c.cr : Math.round(+crTok) || 3, grade, sem, known:!!c, on:true});
+      cr:c ? c.cr : Math.round(+crTok) || 3, grade, sem, season:sem !== null && season, known:!!c, on:true});
   });
   return out;
 }
@@ -80,7 +80,7 @@ function preview(){
     ${g ? `<p class="cnote">${g}개는 학기를 찾지 못해 '${semLabel(Math.max(0, cur() - 1))}'로 뒀어요. 실제 학기로 바꿔 주세요.</p>` : ''}
     ${un ? `<p class="cnote">${un}개는 학교 과목 목록에 없는 이름이에요. 과목이 아닌 줄이면 체크를 풀어 주세요.</p>` : ''}
     <div class="tklist">${rows.map((r, i) => `<div class="tk"><input type="checkbox" id="tk-on-${i}" checked aria-label="${esc(r.name)} 가져오기">
-      <label for="tk-on-${i}" class="n">${esc(r.name)}<small>${r.cat} · ${r.cr}학점${r.known ? '' : ' · 목록에 없음'}</small></label>
+      <label for="tk-on-${i}" class="n">${esc(r.name)}<small>${r.cat} · ${r.cr}학점${r.season ? ' · 계절학기' : ''}${r.known ? '' : ' · 목록에 없음'}</small></label>
       <select id="tk-s-${i}" aria-label="${esc(r.name)} 학기">${[...Array(SEMS).keys()].map(s => `<option value="${s}" ${s === r.sem ? 'selected' : ''}>${semLabel(s)}</option>`).join('')}</select>
       <select id="tk-g-${i}" aria-label="${esc(r.name)} 성적"><option value="">성적</option>${GRADES.map(x => `<option ${x === r.grade ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`).join('')}</div>
     <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;cursor:pointer;font-size:14.5px"><input type="checkbox" id="tk-clean" checked style="margin-top:4px"> <span>지난 학기에 자동으로 넣어 둔 과목 중 이 목록에 없는 과목은 빼기</span></label>
@@ -98,7 +98,7 @@ act('tkApply', () => {
     let it = null;
     rm.sems.forEach(s => { const j = s.items.findIndex(x => x.row === 'course' && key(x.name) === key(r.name)); if(j > -1) it = s.items.splice(j, 1)[0]; });
     if(!it){ const c = courseById(r.cid); it = c ? courseItem(c, uid()) : {uid:uid(), row:'course', name:r.name, cat:r.cat, cr:r.cr, note:''}; }
-    it.grade = r.grade; it.mine = true; it.status = r.grade === 'F' ? 'fail' : r.sem < c0 || r.grade ? 'done' : r.sem === c0 ? 'apply' : 'plan';
+    it.grade = r.grade; it.mine = true; it.season = !!r.season; it.status = r.grade === 'F' ? 'fail' : r.sem < c0 || r.grade ? 'done' : r.sem === c0 ? 'apply' : 'plan';
     rm.sems[r.sem].items.push(it);
   });
   rm.pastOk = true;

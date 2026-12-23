@@ -3,8 +3,8 @@ import { artSvg } from '../data/themes.js';
 import { st, save, rep, publicList, createRoadmap, logEvent } from '../store.js';
 import { TAGS, INTERESTS, HS, CAREERS, CAR_FLAT, keyName, findCand, unitById, uname, candUnitLabel, canSingle } from '../data/units.js';
 import { REQ, rq, trackCourses } from '../data/catalog.js';
-import { analyze, combos, detailResult, detailAnalyze, detailLen, DETAIL_Q, DETAIL_DEMO, RIASEC } from '../analysis.js';
-import { esc, josa, act, onInput, rerender, toast } from '../ui.js';
+import { analyze, combos, detailResult, detailAnalyze, detailLen, DETAIL_Q, DETAIL_DEMO, RIASEC, MBTI_TYPES, mbtiOf } from '../analysis.js';
+import { esc, josa, act, onInput, onChange, rerender, toast } from '../ui.js';
 
 const ui = {busy:false, err:'', cmp:[null, null]};
 const yr = () => +st.profile.entry;
@@ -37,6 +37,8 @@ function simpleBlocks(p){
     <div class="card">
       <h2>흥미유형 <span class="muted">(선택)</span></h2><p class="desc">고용24 직업선호도검사 등에서 받은 흥미유형(RIASEC)이 있다면 최대 2개 골라 주세요.</p>
       <div class="chips">${RIASEC.map(r => chipBtn('riasec', r.k, r.l)).join('')}</div>
+      <h2 style="margin-top:18px">MBTI <span class="muted">(선택)</span></h2><p class="desc">재미로 보는 참고용이라 추천에는 아주 조금만 반영해요.</p>
+      <select data-ch="rcMbti" aria-label="MBTI" style="max-width:220px"><option value="">선택 안 함</option>${MBTI_TYPES.map(m => `<option ${mbtiOf(p) === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
       <h2 style="margin-top:18px">고등학교 때 좋아했던 과목</h2><p class="desc">이수 과목이 적은 신입생을 위한 보조 정보예요.</p>
       <div class="chips">${HS.map(o => chipBtn('hs', o.l)).join('')}</div>
     </div></div>
@@ -143,7 +145,7 @@ act('rcRun', async () => {
   const p = st.profile;
   if(ui.busy) return;
   if(p.mode === 'simple'){
-    if(!p.interests.length && !p.careers.length && !p.riasec.length){ ui.err = '관심 분야, 흥미유형, 희망 진로 중 하나 이상 골라 주세요.'; rerender(); return; }
+    if(!p.interests.length && !p.careers.length && !p.riasec.length && !mbtiOf(p)){ ui.err = '관심 분야, 흥미유형, MBTI, 희망 진로 중 하나 이상 골라 주세요.'; rerender(); return; }
     st.analysis = {mode:'simple'};
   } else {
     if(detailLen(p.detail) < 30){ ui.err = '상세 분석은 전체 30자 이상 써야 해요.'; rerender(); return; }
@@ -169,3 +171,5 @@ act('rcBuild', el => {
   toast('이 조합으로 로드맵 초안을 만들었어요.', 'ok');
   location.hash = '#roadmap';
 });
+
+onChange('rcMbti', el => { st.profile.mbti = el.value; save(); });
