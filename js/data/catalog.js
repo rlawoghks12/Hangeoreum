@@ -3,7 +3,7 @@
 // 지금은 브라우저(localStorage)에 저장되고, 배포 단계에서 store.js만 DB로 바꾸면 돼요.
 import { st } from '../store.js';
 import { selectableGroups, unitById } from './units.js';
-import { OFFICIAL_COURSES, OFFICIAL_REQ, OFFICIAL_REQ_FP, OFFICIAL_SCHEDULE, normName } from './official.js';
+import { OFFICIAL_COURSES, OFFICIAL_REQ, OFFICIAL_REQ_FP, OFFICIAL_SCHEDULE, normName, gyoTerm } from './official.js';
 
 /* ===== 이수구분 ===== */
 export const CATS = ['전공기초', '전공필수', '전공선택', '교양필수', '선택필수교양', '일반교양', '일반선택'];
@@ -66,8 +66,17 @@ export function trackCourses(key){
   const uid = key.split(':')[0];
   return allCourses().filter(c => c.owner === key || c.owner === `unit:${uid}`).sort(byOrder);
 }
-// 공식 교양필수는 소속에 따라 달라요: 외국인 유학생은 별도 과목, 미래플러스대학은 기준이 달라 넣지 않아요
-export const gyoCourses = () => { const a = col() === 'glo' ? 'glo' : col() === 'fp' ? '' : 'dom'; return allCourses().filter(c => c.owner === 'gyo' && (!c.official || c.aud === a || (a && c.aud === 'all'))).sort(byOrder); };
+// 공식 교양필수는 소속에 따라 달라요: 외국인 유학생은 별도 과목, 미래플러스대학은 기준이 달라 넣지 않아요.
+// 듣는 학기도 단과대학별로 정해져 있어요. 상상력인재학부는 '한성 이마기난스' 대신 'AI+X 전공탐색'을 들어요.
+const forMe = c => {
+  if(!c.official || c.aud === 'all') return !c.official || ['hum', 'soc', 'des', 'it', 'cc', 'glo', ''].includes(col());
+  const free = st.profile.unit === 'cc_free';
+  if(c.aud === 'free') return free;
+  if(c.aud === 'glo') return col() === 'glo';
+  return !['glo', 'fp'].includes(col()) && !(free && c.name === '한성 이마기난스');
+};
+export const myGyoTerm = c => c && c.official && c.cat === '교양필수' && forMe(c) ? gyoTerm(c.name, col()) : null;
+export const gyoCourses = () => allCourses().filter(c => c.owner === 'gyo' && forMe(c)).map(c => { const t = myGyoTerm(c); return t ? Object.assign({}, c, {terms:[t]}) : c; }).sort(byOrder);
 export const freeCourses = () => allCourses().filter(c => c.owner === 'free').sort(byOrder);
 export const courseById = id => id ? (allCourses().find(c => c.id === id) || null) : null;
 export const hasCourses = key => trackCourses(key).length > 0;

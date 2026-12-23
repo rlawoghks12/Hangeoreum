@@ -41,6 +41,7 @@ export const CHECKED = '2026-12-22';
 export const SOURCES = {
   courses:['단과대학별 교육과정 소개', 'https://www.hansung.ac.kr/hansung/6212/subview.do'],
   gyo:['교양교육과정 이수학점', 'https://www.hansung.ac.kr/hansung/6219/subview.do'],
+  gyoSem:['2026학년도 학업이수가이드', 'https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do'],
   req:['교과 및 비교과 교육과정 이수체계', 'https://www.hansung.ac.kr/hansung/6217/subview.do'],
   schedule:['2027학년도 학부 학사일정', 'https://www.hansung.ac.kr/hansung/6096/subview.do'],
 };
@@ -65,13 +66,27 @@ const track = (RAW + '\n' + MECH).split('\n').filter(Boolean).flatMap(line => {
   return line.slice(eq + 1).split(',').map(o => { const [k, c] = o.split('.'); return make(name, CAT[c], +(cr || 3), y, terms, KEY[k], (TAG[k] || []).slice(0, 4)); });
 });
 const G = (name, cr, aud) => make(name, '교양필수', cr, 1, [1, 2], 'gyo', [], aud);
-const gyo = [G('사고와 표현', 3, 'dom'), G('영어커뮤니케이션 독해·작문', 2, 'dom'), G('영어커뮤니케이션 청취·회화', 2, 'dom'), G('AI와 SW 기초', 3, 'dom'), G('한성 이마기난스', 3, 'dom'),
+const gyo = [G('사고와 표현', 3, 'dom'), G('영어커뮤니케이션 독해·작문', 2, 'dom'), G('영어커뮤니케이션 청취·회화', 2, 'dom'), G('AI와 SW 기초', 3, 'dom'), G('한성 이마기난스', 3, 'dom'), G('AI+X 전공탐색', 3, 'free'),
   G('창의적 사고와 한국어 작문', 3, 'glo'), G('학술적 소통을 위한 한국어 청취', 3, 'glo'), G('비판적 사고와 한국어 독해', 3, 'glo'), G('한국어 발표와 토론', 3, 'glo'), G('유학생을 위한 대학생활 길라잡이', 1, 'glo')];
 // 선택필수교양·일반교양 (유학생 전용 한국어 과목은 유학생에게만 보여요)
 const pick = GYO_RAW.split('\n').filter(l => !l.endsWith('=q')).map(l => {
   const eq = l.lastIndexOf('='), [name, t, cr] = l.slice(0, eq).split('|');
   return make(name, l.endsWith('=e') ? '선택필수교양' : '일반교양', +(cr || 3), 1, [...t].map(Number), 'gyo', [], /한국어 (텍스트|회화|말하기|작문)|^한국어/.test(name) ? 'glo' : 'all');
 });
+/* ----- 교양필수를 듣는 학기: 1학년 때 단과대학별로 정해져 있고 학교가 일괄 신청해요 -----
+   출처: 2026학년도 1학기 수강신청 안내 및 학업이수가이드 3.2 '교양필수 교과목 단과대학별 개설 학기'
+   2027학년도 기준은 2026-12-23 현재 발표 전이에요. 발표되면 여기만 고치면 돼요. */
+export const GYO_RULE_YEAR = 2026;
+const FIRST = ['사고와 표현', '영어커뮤니케이션 청취·회화', '한성 이마기난스'], SECOND = ['영어커뮤니케이션 독해·작문', 'AI와 SW 기초'];
+// 상상력인재학부·유학생 과목은 교육과정 소개에 적힌 개설 학기
+const OTHER = {'AI+X 전공탐색':1, '유학생을 위한 대학생활 길라잡이':1, '학술적 소통을 위한 한국어 청취':1, '창의적 사고와 한국어 작문':1, '비판적 사고와 한국어 독해':2, '한국어 발표와 토론':2};
+// 인문·사회·디자인은 FIRST가 1학기, IT·창의융합은 반대. 해당 없으면 null
+export function gyoTerm(name, col){
+  if(name in OTHER) return OTHER[name];
+  const early = ['hum', 'soc', 'des'].includes(col), late = ['it', 'cc'].includes(col);
+  if(!early && !late) return null;
+  return FIRST.includes(name) ? (early ? 1 : 2) : SECOND.includes(name) ? (early ? 2 : 1) : null;
+}
 export const OFFICIAL_COURSES = [...track, ...gyo, ...pick];
 
 /* ===== 2027학년도 학사일정 ===== */
