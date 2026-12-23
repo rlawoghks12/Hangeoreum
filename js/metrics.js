@@ -27,8 +27,8 @@ export function stats(rm, yr = 2026){
       [bucket, s.total].forEach(b => { b.plan += x.cr || 0; if(done) b.done += x.cr || 0; });
       if(done) ss.crDone += x.cr || 0;
       if(done && x.grade && GP[x.grade] !== undefined){ gpSum += GP[x.grade] * x.cr; gpCr += x.cr; }
-      const gt = i < 2 && i >= +st.profile.cur && !x.grade && !x.mine && myGyoTerm(c); if(gt && gt !== i + 1) off.push(`${x.name} → ${gt}학기`);
-      if(c.terms && !c.terms.includes(termOf(i))) s.warns.push({lv:'w', t:`${semLabel(i)}의 '${x.name}'은 ${c.terms.map(t => t + '학기').join('·')}에만 개설돼요.`, i});
+      const gt = i < 2 && i >= +st.profile.cur && !x.grade && !x.mine && !x.season && !/^영어커뮤니케이션/.test(x.name) && myGyoTerm(c); if(gt && gt !== i + 1) off.push(`${x.name} → ${gt}학기`);
+      if(c.terms && !x.season && !c.terms.includes(termOf(i))) s.warns.push({lv:'w', t:`${semLabel(i)}의 '${x.name}'은 ${c.terms.map(t => t + '학기').join('·')}에만 개설돼요.`, i});
     });
     if(ss.cap && ss.cr > ss.cap) s.warns.push({lv:'x', t:`${semLabel(i)} 수강 학점 ${ss.cr}학점이 상한 ${ss.cap}학점을 넘어요.`, i});
     s.sems.push(ss);

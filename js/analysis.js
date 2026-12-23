@@ -124,6 +124,11 @@ function gradedCourses(yr){
     .map(x => { const c = courseById(x.cid, yr); return {name:x.name, grade:x.grade, tags: c ? c.tags : []}; }).filter(x => x.tags.length);
 }
 
+// MBTI는 적성을 정확히 알려 주는 검사가 아니라서, 가볍게 참고만 해요 (관심사보다 훨씬 낮은 비중)
+export const MBTI_TYPES = ['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP','ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
+const MBTI_TAGS = {E:['biz','media','edu','startup'], I:['programming','data','math','security'], S:['mech','elec','industrial','mobility'], N:['ai','design','content','xr'],
+  T:['programming','data','security','econ','law'], F:['edu','lang','design','beauty','content'], J:['law','industrial','biz','security'], P:['media','graphics','startup','art']};
+export const mbtiOf = p => MBTI_TYPES.includes(p.mbti) ? p.mbti : '';
 export function analyze(p){
   const yr = +p.entry, u = unitById(p.unit);
   const tag = {}; Object.keys(TAGS).forEach(k => tag[k] = 0);
@@ -135,6 +140,8 @@ export function analyze(p){
     p.interests.forEach(l => { const it = INT_FLAT.find(x => x.l === l); it && it.t.forEach(t => tag[t] += 3); });
     p.hs.forEach(l => { const it = HS.find(x => x.l === l); it && it.t.forEach(t => tag[t] += 1.5); });
   }
+  const mb = mbtiOf(p), mbTags = new Set([...mb].flatMap(ch => MBTI_TAGS[ch] || []).filter(t => t in tag));
+  [...mb].forEach(ch => (MBTI_TAGS[ch] || []).forEach(t => { if(t in tag) tag[t] += 1.2; }));
   (p.riasec || []).forEach(k => { const r = RIASEC.find(x => x.k === k); r && r.t.forEach(t => tag[t] += 2.5); });
   const graded = gradedCourses(yr);
   graded.forEach(g => g.tags.forEach(t => tag[t] += (GP[g.grade] - 2.5) * 0.8));
@@ -155,6 +162,8 @@ export function analyze(p){
       if(ints.length) r.push(`관심 분야 '${ints.join("', '")}'${josa(ints[ints.length - 1], '과', '와')} 직접 연결돼요.`);
     }
     const ria = (p.riasec || []).map(k => RIASEC.find(x => x.k === k)).filter(x => x && x.t.some(t => w[t]));
+    const mh = c.tags.filter(t => mbTags.has(t)).slice(0, 2);
+    if(mh.length) r.push(`MBTI ${mb} 성향에서 흔히 이야기하는 ${mh.map(t => TAGS[t]).join('·')} 쪽과 겹쳐요. (참고용)`);
     if(ria.length) r.push(`흥미유형 ${ria.map(x => x.l.split(' ')[0]).join('·')} 성향과 맞아요.`);
     const best = graded.filter(g => GP[g.grade] >= 3.5 && g.tags.some(t => w[t])).sort((a, b) => GP[b.grade] - GP[a.grade])[0];
     if(best){ const t = best.tags.find(t => w[t]); r.push(`이수한 '${best.name}' ${best.grade} 성적을 보면 ${TAGS[t]} 쪽 기초가 탄탄한 편이에요.`); }

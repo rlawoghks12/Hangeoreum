@@ -4,7 +4,7 @@ import { st, save, createRoadmap, logEvent, syncStatus, cloud } from '../store.j
 import { COL, COL_ORDER, UNITS, CAR_FLAT, unitById, uname, avail, keyName, candUnitLabel } from '../data/units.js';
 import { semLabel, SEMS } from '../planner.js';
 import { hasCourses } from '../data/catalog.js';
-import { analyze, combos, singleOf, detailAnalyze, detailLen, detailResult } from '../analysis.js';
+import { analyze, combos, singleOf, detailAnalyze, detailLen, detailResult, MBTI_TYPES, mbtiOf } from '../analysis.js';
 import { esc, act, onChange, onInput, rerender, toast } from '../ui.js';
 import { trackSelect } from './profile.js';
 import { themeOf, artSvg, stairsSvg } from '../data/themes.js';
@@ -72,12 +72,15 @@ function step2(){
     <div class="row wnav">${back}<button class="btn lime right" id="w-ai" data-act="wAI" ${busy || detailLen(p.detail) < 30 ? 'disabled' : ''}>${busy ? 'AI가 글을 읽고 있어요…' : 'AI 추천 받기 →'}</button></div>`;
   return `<h2>요즘 관심 있는 걸 골라 주세요</h2>${way}<p class="desc">최대 ${MAX}개까지 고를 수 있어요. (${picked.length}/${MAX})</p>
     <div class="chips wchips">${QUICK.map(l => `<button class="chip ${picked.includes(l) ? 'on' : ''}" data-act="wChip" data-val="${esc(l)}">${esc(l)}</button>`).join('')}</div>
+    <label class="f" for="w-mbti" style="margin-top:18px">MBTI <span class="muted">(선택 · MBTI만 골라도 추천받을 수 있어요)</span></label>
+    <select id="w-mbti" data-ch="wMbti" style="max-width:220px"><option value="">선택 안 함</option>${MBTI_TYPES.map(m => `<option ${mbtiOf(p) === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
+    <p class="muted" style="margin:6px 0 0">MBTI는 재미로 보는 참고용이에요. 관심사를 함께 고르면 더 잘 맞아요.</p>
     <label class="f" for="w-career" style="margin-top:18px">되고 싶은 직업이 있나요? <span class="muted">(선택)</span></label>
     <input id="w-career" type="text" list="wCareers" data-in="w2" value="${esc(p.career)}" placeholder="예: 웹 개발자 · 아직 몰라도 괜찮아요">
     <datalist id="wCareers">${CAR_FLAT.filter(c => c.t.length).map(c => `<option value="${esc(c.l)}">`).join('')}</datalist>
     <div class="row wnav">${st.roadmaps.length ? '<a class="btn ghost" href="#roadmap">취소</a>' : '<button class="btn ghost" data-act="wGo" data-to="1">← 이전</button>'}
       <button class="btn ghost sm right" data-act="wManual">트랙을 이미 정했어요</button>
-      <button class="btn lime" data-act="wGo" data-to="3" ${picked.length ? '' : 'disabled'}>추천 받기 →</button></div>`;
+      <button class="btn lime" data-act="wGo" data-to="3" ${picked.length || mbtiOf(p) ? '' : 'disabled'}>추천 받기 →</button></div>`;
 }
 
 function step3(){
@@ -128,6 +131,7 @@ act('wAI', async () => {
   save(); step = 3; manual = false; rerender(); window.scrollTo(0, 0);
 });
 act('wManual', () => { manual = true; step = 3; rerender(); });
+onChange('wMbti', el => { const p = st.profile; p.mbti = el.value; p.mode = 'simple'; st.analysis = {mode:'simple'}; st.analyzed = true; save(); rerender(); });
 act('wChip', el => {
   const p = st.profile, v = el.dataset.val;
   p.interests = p.interests.filter(l => QUICK.includes(l));

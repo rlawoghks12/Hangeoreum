@@ -42,6 +42,7 @@ export const SOURCES = {
   courses:['단과대학별 교육과정 소개', 'https://www.hansung.ac.kr/hansung/6212/subview.do'],
   gyo:['교양교육과정 이수학점', 'https://www.hansung.ac.kr/hansung/6219/subview.do'],
   gyoSem:['2026학년도 학업이수가이드', 'https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do'],
+  syllabus:['종합정보시스템', 'https://info.hansung.ac.kr/'],
   req:['교과 및 비교과 교육과정 이수체계', 'https://www.hansung.ac.kr/hansung/6217/subview.do'],
   schedule:['2027학년도 학부 학사일정', 'https://www.hansung.ac.kr/hansung/6096/subview.do'],
 };
@@ -85,6 +86,9 @@ export function gyoTerm(name, col){
   if(name in OTHER) return OTHER[name];
   const early = ['hum', 'soc', 'des'].includes(col), late = ['it', 'cc'].includes(col);
   if(!early && !late) return null;
+  // 영어는 가이드 표와 실제 수강 기록(26학번 IT공과대학: 1학기 청취·회화, 2학기 독해·작문)이 달라서 실제 기록을 따랐어요
+  if(late && name === '영어커뮤니케이션 청취·회화') return 1;
+  if(late && name === '영어커뮤니케이션 독해·작문') return 2;
   return FIRST.includes(name) ? (early ? 1 : 2) : SECOND.includes(name) ? (early ? 2 : 1) : null;
 }
 export const OFFICIAL_COURSES = [...track, ...gyo, ...pick];

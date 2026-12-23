@@ -15,7 +15,7 @@ function item(x, i, priv){
   if(!x || typeof x !== 'object' || !ROW.includes(x.row)) return null;
   const name = text(x.name, 60); if(!name) return null;
   const o = {uid:'x' + i, row:x.row, name, status:priv && STATUS.includes(x.status) ? x.status : 'plan', note:priv ? text(x.note, 500) : ''};
-  if(x.row === 'course') Object.assign(o, {cid:id(x.cid), cat:CAT.includes(x.cat) ? x.cat : '일반선택', cr:num(x.cr, 24), owner:id(x.owner), ev:(Array.isArray(x.ev) ? x.ev : []).filter((v, i, a) => EV.includes(v) && a.indexOf(v) === i), grade:priv && GRADE.includes(x.grade) ? x.grade : ''});
+  if(x.row === 'course') Object.assign(o, {cid:id(x.cid), cat:CAT.includes(x.cat) ? x.cat : '일반선택', cr:num(x.cr, 24), owner:id(x.owner), season:x.season === true, w:Object.fromEntries(EV.map(k => [k, Math.round(+((x.w || {})[k]))]).filter(([, n]) => n > 0 && n <= 100)), ev:(Array.isArray(x.ev) ? x.ev : []).filter((v, i, a) => EV.includes(v) && a.indexOf(v) === i), grade:priv && GRADE.includes(x.grade) ? x.grade : ''});
   if(x.row === 'extra') Object.assign(o, {xid:id(x.xid), pt:num(x.pt, 2000)});
   return o;
 }

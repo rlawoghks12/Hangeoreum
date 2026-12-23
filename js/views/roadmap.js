@@ -4,10 +4,10 @@ import { artSvg } from '../data/themes.js';
 import { st, save, active, rep, uid, touch, createRoadmap, cloneRoadmap, deleteRoadmap, logEvent, isSimple, cloud } from '../store.js';
 import { togglePublic } from '../cloud.js';
 import { REQ, rq, hasReq, CATS, CAT_CLS, ROWS, catalogFor, courseById, extras, extraById, SYSTEMS, OUTSIDES, hasCourses, sameCourse, myGyoTerm, officialOn } from '../data/catalog.js';
-import { GYO_RULE_YEAR } from '../data/official.js';
+import { GYO_RULE_YEAR, SOURCES } from '../data/official.js';
 import { keyName, canSingle, pairName } from '../data/units.js';
 import './taken.js';
-import { SEMS, termOf, semLabel, semYear, credits, points, courseItem, extraItem, freeItem, autoFill, statusFor, capOf, ptGoalOf, EVS } from '../planner.js';
+import { SEMS, termOf, semLabel, semYear, credits, points, courseItem, extraItem, freeItem, autoFill, statusFor, capOf, ptGoalOf, EVS, cleanW, seasonName, seasonCredits } from '../planner.js';
 import { stats } from '../metrics.js';
 import { esc, act, onChange, onInput, rerender, openModal, closeModal, toast, bar, pct, STATUS, GRADES } from '../ui.js';
 import { trackSelect } from './profile.js';
@@ -137,7 +137,7 @@ function grid(rm, s){
     for(let i = 0; i < SEMS; i++){
       const sem = rm.sems[i], items = sem.items.filter(x => x.row === r.k);
       let foot = '';
-      if(r.k === 'course'){ const cr = credits(sem), cap = capOf(sem); foot = `<span class="${cap && cr > cap ? 'w-x' : ''}">${cr}${cap ? ` / ${cap}` : ''}학점</span>`; }
+      if(r.k === 'course'){ const cr = credits(sem), cap = capOf(sem); const sc = seasonCredits(sem); foot = `<span class="${cap && cr > cap ? 'w-x' : ''}">${cr}${cap ? ` / ${cap}` : ''}학점${sc ? ` + 계절 ${sc}` : ''}</span>`; }
       if(r.k === 'extra'){ const g = ptGoalOf(sem); foot = `<span>${points(sem)}${g ? ` / ${g}` : ''}pt</span>`; }
       h += `<div class="cell ${i === c ? 'cur' : ''}" data-cell="${i}:${r.k}">
         ${items.map(x => itemHtml(x)).join('')}
@@ -148,13 +148,13 @@ function grid(rm, s){
   });
   return h + '</div>';
 }
-const evTags = ev => ev && ev.length ? `<span class="evs">${ev.map(e => `<i>${e} 중요</i>`).join('')}</span>` : '';
+const evTags = x => { const w = Object.entries(x.w || {}), t = [...(x.season ? ['<i class="ss">계절학기</i>'] : []), ...(w.length ? w.sort((a, b) => b[1] - a[1]).map(([k, n]) => `<i>${k} ${n}%</i>`) : (x.ev || []).map(e => `<i>${e} 중요</i>`))]; return t.length ? `<span class="evs">${t.join('')}</span>` : ''; };
 function itemHtml(x){
   const cls = x.row === 'course' ? CAT_CLS[x.cat] || 'c-free' : ROWCLS[x.row];
   const meta = x.row === 'course' ? `${x.cat} · ${x.cr}학점${x.status === 'done' && x.grade ? ' · ' + x.grade : ''}` : x.row === 'extra' ? `${x.pt || 0}pt` : (x.note || '');
   return `<div class="bi ${cls} ${x.status}" draggable="true" data-drag="i:${x.uid}" data-act="itemEdit" data-uid="${x.uid}">
     <input type="checkbox" ${x.status === 'done' ? 'checked' : ''} data-act="toggleDone" data-uid="${x.uid}" aria-label="${esc(x.name)} 이수 완료" title="이수 완료">
-    <span class="t" role="button" tabindex="0" data-act="itemEdit" data-uid="${x.uid}">${esc(x.name)}${meta ? `<small>${esc(meta)}${x.status === 'apply' ? ' · 신청' : x.status === 'fail' ? ' · 미이수' : ''}</small>` : ''}${evTags(x.ev)}</span></div>`;
+    <span class="t" role="button" tabindex="0" data-act="itemEdit" data-uid="${x.uid}">${esc(x.name)}${meta ? `<small>${esc(meta)}${x.status === 'apply' ? ' · 신청' : x.status === 'fail' ? ' · 미이수' : ''}</small>` : ''}${evTags(x)}</span></div>`;
 }
 
 // 확인할 것 목록 + 바로 해결하는 버튼
@@ -222,6 +222,7 @@ function simpleView(rm, s){
 }
 function semCard(rm, i, c){
   const sem = rm.sems[i], cr = credits(sem), pt = points(sem);
+  const sc = seasonCredits(sem);
   // 지금 학년의 지난 학기는 접어서, 이번 학기가 먼저 보이게
   const fold = i < c && (i >> 1) === (c >> 1), open = !fold || ui.past;
   if(!open) return `<div class="card scard past"><div class="row"><h2 style="margin:0">${termOf(i)}학기</h2><span class="muted">${semYear(i, yr())}</span><span class="pill new">지난 학기</span></div>
@@ -238,7 +239,7 @@ function semCard(rm, i, c){
       ${i === c ? '<span class="pill" style="background:var(--navy);color:#fff">지금</span>' : i < c ? '<span class="pill new">지난 학기</span>' : ''}
       <button class="set right" data-act="semSet" data-sem="${i}" title="목표·상한 설정" aria-label="${semLabel(i)} 설정">⚙</button></div>
     ${sem.goal ? `<p class="muted" style="margin:4px 0 0">목표 · ${esc(sem.goal)}</p>` : ''}
-    ${part('course', '과목', `${cr}${capOf(sem) ? '/' + capOf(sem) : ''}학점`)}
+    ${part('course', '과목', `${cr}${capOf(sem) ? '/' + capOf(sem) : ''}학점${sc ? ` + 계절 ${sc}학점` : ''}`)}
     ${part('extra', '비교과', `${pt}${ptGoalOf(sem) ? '/' + ptGoalOf(sem) : ''}pt`)}
     ${part('system', '학사제도', '')}
     ${part('outside', '교외활동', '')}
@@ -495,6 +496,9 @@ act('itemEdit', (el, e) => {
     <div class="sect"><label class="f">진행 상태</label><div class="seg" id="ie-st">${Object.entries(STATUS).map(([k, l]) => `<button class="${x.status === k ? 'on' : ''}" data-act="segPick" data-v="${k}">${l}</button>`).join('')}</div></div>
     ${isC ? `<div class="sect"><label class="f" for="ie-gr">최종 성적 (이수 후)</label><select id="ie-gr"><option value="">미입력</option>${GRADES.map(g => `<option ${x.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>` : ''}
     ${isC ? `<div class="sect"><label class="f" id="ie-evl">평가에서 중요한 것 <span class="muted">(여러 개 고를 수 있어요)</span></label><div class="evpick" id="ie-ev" role="group" aria-labelledby="ie-evl">${EVS.map(v => `<button type="button" class="${(x.ev || []).includes(v) ? 'on' : ''}" aria-pressed="${(x.ev || []).includes(v)}" data-act="evPick" data-v="${v}">${v}</button>`).join('')}</div></div>` : ''}
+    ${isC ? `<div class="sect"><label class="f" id="ie-wl">수업계획서 평가 비중 <span class="muted">(%, 아는 것만)</span></label><div class="wgrid" role="group" aria-labelledby="ie-wl">${EVS.map(v => `<label>${v}<input type="number" min="0" max="100" step="5" inputmode="numeric" data-w="${v}" value="${(x.w || {})[v] || ''}"></label>`).join('')}</div>
+      <p class="muted" style="margin:6px 0 0">수업계획서는 <a href="${SOURCES.syllabus[1]}" target="_blank" rel="noopener noreferrer">${SOURCES.syllabus[0]} ↗</a>에 로그인하면 볼 수 있어요.</p></div>
+    <div class="sect"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="ie-season" ${x.season ? 'checked' : ''}> <span>계절학기로 듣기 <span class="muted">(${seasonName(f.i)} · 학기 수강 상한에 넣지 않아요)</span></span></label></div>` : ''}
     <div class="sect"><label class="f" for="ie-note">메모</label><textarea id="ie-note" rows="2" placeholder="${x.row === 'outside' ? '예: 토익 850 목표' : '예: 팀플 많음, 미리 선배에게 질문'}">${esc(x.note || '')}</textarea></div>
     <div class="sect"><label class="f" for="ie-sem">학기 이동</label><select id="ie-sem">${[...Array(SEMS).keys()].map(i => `<option value="${i}" ${i === f.i ? 'selected' : ''}>${semLabel(i)} (${semYear(i, yr())})</option>`).join('')}</select></div>
     <div class="row"><button class="btn danger sm" data-act="itemDel" data-uid="${x.uid}">삭제</button><button class="btn ghost sm right" data-act="mClose">취소</button><button class="btn sm" data-act="itemSave" data-uid="${x.uid}">저장</button></div>`);
@@ -512,7 +516,12 @@ act('itemSave', el => {
   if(x.row === 'extra') x.pt = Math.max(0, +document.getElementById('ie-pt').value || 0);
   x.status = document.querySelector('#ie-st .on').dataset.v;
   x.note = document.getElementById('ie-note').value.trim();
-  if(x.row === 'course') x.ev = [...document.querySelectorAll('#ie-ev .on')].map(b => b.dataset.v);
+  if(x.row === 'course'){
+    x.ev = [...document.querySelectorAll('#ie-ev .on')].map(b => b.dataset.v);
+    x.w = cleanW(Object.fromEntries([...document.querySelectorAll('.wgrid input')].map(n => [n.dataset.w, n.value])));
+    const sum = Object.values(x.w).reduce((a, b) => a + b, 0); if(sum > 100){ toast(`평가 비중 합계가 ${sum}%예요. 100%를 넘지 않게 고쳐 주세요.`, 'bad'); return; }
+    x.season = document.getElementById('ie-season').checked;
+  }
   if(to !== f.i){ rm.sems[f.i].items.splice(f.j, 1); x.mine = true; rm.sems[to].items.push(x); }
   touch(rm); logEvent('item_edit', x.status); closeModal(); rerender();
 });

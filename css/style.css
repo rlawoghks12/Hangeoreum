@@ -664,3 +664,10 @@ label.chip:has(input:focus-visible){outline:3px solid var(--hl);outline-offset:2
 .evpick{display:flex;flex-wrap:wrap;gap:6px}
 .evpick button{border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:6px 14px;min-height:36px;font-size:13.5px;font-weight:700;color:var(--sub)}
 .evpick button.on{background:var(--solid);border-color:var(--solid);color:var(--on-solid)}
+
+/* ===== 계절학기 · 평가 비중 ===== */
+.evs i.ss{background:var(--solid);color:var(--on-solid)}
+.wgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.wgrid label{font-size:12.5px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;gap:3px}
+.wgrid input{padding:6px 4px;text-align:center}
+@media (max-width:560px){.wgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
