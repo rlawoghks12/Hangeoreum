@@ -129,7 +129,7 @@ function coursesTab(){
         이수구분은 ${CATS.join(' · ')} 중 하나 · 개설학기는 <code>1</code>, <code>2</code>, <code>1/2</code><br>
         첫 줄이 제목 줄(과목명…)이면 건너뛰어요. 엑셀에서 복사한 탭 구분도 돼요.</div>
       <label class="f" for="ad-csv">붙여 넣기</label>
-      <textarea id="ad-csv" class="csvbox" placeholder="과목명,이수구분,학점,권장학년,개설학기"></textarea>
+      <textarea id="ad-csv" class="csvbox" placeholder="과목명,이수구분,학점,권장학년,개설학기,평가요소(선택: 출석/태도/과제/시험/팀플/발표)"></textarea>
       <div class="row" style="margin-top:10px"><button class="btn" data-act="adCourses">교과목 넣기</button>${ui.last ? `<span class="muted">${esc(ui.last)}</span>` : ''}</div>
     </div>
     <div class="card"><div class="row"><h2 style="margin:0">등록된 교과목 <span class="muted num">${allCourses().length}</span></h2>

@@ -7,7 +7,7 @@ import { REQ, rq, hasReq, CATS, CAT_CLS, ROWS, catalogFor, courseById, extras, e
 import { GYO_RULE_YEAR } from '../data/official.js';
 import { keyName, canSingle, pairName } from '../data/units.js';
 import './taken.js';
-import { SEMS, termOf, semLabel, semYear, credits, points, courseItem, extraItem, freeItem, autoFill, statusFor, capOf, ptGoalOf } from '../planner.js';
+import { SEMS, termOf, semLabel, semYear, credits, points, courseItem, extraItem, freeItem, autoFill, statusFor, capOf, ptGoalOf, EVS } from '../planner.js';
 import { stats } from '../metrics.js';
 import { esc, act, onChange, onInput, rerender, openModal, closeModal, toast, bar, pct, STATUS, GRADES } from '../ui.js';
 import { trackSelect } from './profile.js';
@@ -98,7 +98,7 @@ function catalog(rm){
       (!ui.grp || c.group === ui.grp) && (!ui.cat || c.cat === ui.cat) && (!ui.term || c.terms.includes(+ui.term)) && (!ui.q || c.name.includes(ui.q)));
     const none = !catalogFor(rm.t1, rm.t2).length;
     list = all.map(c => `<button class="cc ${CAT_CLS[c.cat]} ${used.has(c.id) ? 'used' : ''}" draggable="true" data-drag="c:${c.id}" data-act="pick" data-k="c:${c.id}" title="${esc(c.name)}">
-      <span class="cat">${c.cat}</span><span class="n">${esc(c.name)}</span><span class="m">${c.cr}학점 · ${c.terms.join('·')}학기</span></button>`).join('')
+      <span class="cat">${c.cat}</span><span class="n">${esc(c.name)}</span><span class="m">${c.cr}학점 · ${c.terms.join('·')}학기${c.ev && c.ev.length ? ' · ' + c.ev.join('·') + ' 중요' : ''}</span></button>`).join('')
       || (none ? '<p class="blank">등록된 교과목이 없어요. 학기 칸의 <b>+</b>로 직접 넣어 주세요.</p>' : '<p class="muted">조건에 맞는 과목이 없어요.</p>');
   } else if(ui.tab === 'extra'){
     list = extras().filter(x => !ui.q || x.name.includes(ui.q)).map(x => `<button class="cc r-extra ${used.has(x.id) ? 'used' : ''}" draggable="true" data-drag="x:${x.id}" data-act="pick" data-k="x:${x.id}">
@@ -148,12 +148,13 @@ function grid(rm, s){
   });
   return h + '</div>';
 }
+const evTags = ev => ev && ev.length ? `<span class="evs">${ev.map(e => `<i>${e} 중요</i>`).join('')}</span>` : '';
 function itemHtml(x){
   const cls = x.row === 'course' ? CAT_CLS[x.cat] || 'c-free' : ROWCLS[x.row];
   const meta = x.row === 'course' ? `${x.cat} · ${x.cr}학점${x.status === 'done' && x.grade ? ' · ' + x.grade : ''}` : x.row === 'extra' ? `${x.pt || 0}pt` : (x.note || '');
   return `<div class="bi ${cls} ${x.status}" draggable="true" data-drag="i:${x.uid}" data-act="itemEdit" data-uid="${x.uid}">
     <input type="checkbox" ${x.status === 'done' ? 'checked' : ''} data-act="toggleDone" data-uid="${x.uid}" aria-label="${esc(x.name)} 이수 완료" title="이수 완료">
-    <span class="t" role="button" tabindex="0" data-act="itemEdit" data-uid="${x.uid}">${esc(x.name)}${meta ? `<small>${esc(meta)}${x.status === 'apply' ? ' · 신청' : x.status === 'fail' ? ' · 미이수' : ''}</small>` : ''}</span></div>`;
+    <span class="t" role="button" tabindex="0" data-act="itemEdit" data-uid="${x.uid}">${esc(x.name)}${meta ? `<small>${esc(meta)}${x.status === 'apply' ? ' · 신청' : x.status === 'fail' ? ' · 미이수' : ''}</small>` : ''}${evTags(x.ev)}</span></div>`;
 }
 
 // 확인할 것 목록 + 바로 해결하는 버튼
@@ -165,12 +166,12 @@ function warnList(s){
 // 1학년 교양필수를 우리 단과대학이 듣는 학기로 옮겨요 (성적을 넣었거나 직접 가져온 과목은 그대로)
 function fixGyo(){
   const rm = active(), mv = [];
-  [0, 1].forEach(i => { rm.sems[i].items = rm.sems[i].items.filter(x => { const t = x.row === 'course' && x.status !== 'fail' && !x.grade && !x.mine && myGyoTerm(courseById(x.cid)); if(t && t !== i + 1){ mv.push([t - 1, x]); return false; } return true; }); });
+  [0, 1].filter(i => i >= cur()).forEach(i => { rm.sems[i].items = rm.sems[i].items.filter(x => { const t = x.row === 'course' && x.status !== 'fail' && !x.grade && !x.mine && myGyoTerm(courseById(x.cid)); if(t && t !== i + 1){ mv.push([t - 1, x]); return false; } return true; }); });
   mv.forEach(([i, x]) => { x.status = statusFor(i, cur()); rm.sems[i].items.push(x); });
   touch(rm); save(); closeModal(); toast(`${mv.length}과목을 맞는 학기로 옮겼어요.`, 'ok'); rerender();
 }
 // 27학번: 새 교양 기준이 나오기 전이라는 안내
-const gyoNote = rm => yr() > GYO_RULE_YEAR && officialOn() && rm.sems.some(m => m.items.some(x => x.cat === '교양필수')) ? `<p class="muted" style="margin:8px 0 0">${yr()}학년도 교양필수 기준은 아직 발표 전이라 ${GYO_RULE_YEAR}학년도 기준으로 넣었어요. 과목이나 듣는 학기가 바뀔 수 있어요.</p>` : '';
+const gyoNote = rm => yr() > GYO_RULE_YEAR && officialOn() && rm.sems.some(m => m.items.some(x => x.cat === '교양필수')) ? `<p class="muted" id="gyoNote" style="margin:8px 0 0">${yr()}학년도 교양필수 기준은 아직 발표 전이에요. '한성 이마기난스'는 없어질 예정이라고 해서 넣지 않았고, 나머지는 ${GYO_RULE_YEAR}학년도 기준이에요. 공식 발표가 나오면 다시 확인하세요.</p>` : '';
 act('warnFix', el => {
   if(el.dataset.k === 'gyoSem') return fixGyo();
   const rm = active(), k = el.dataset.k, from = cur() + 1 < SEMS ? cur() + 1 : cur();
@@ -310,7 +311,7 @@ function place(rm, key, sem){
   else if(kind === 'x') s.items.push(extraItem(extraById(id), uid(), st0));
   else if(kind === 's') s.items.push(freeItem('system', id, uid(), 'plan'));
   else if(kind === 'o') s.items.push(freeItem('outside', id, uid(), 'plan'));
-  else if(kind === 'i'){ const f = findItem(rm, id); if(f && f.i !== sem){ rm.sems[f.i].items.splice(f.j, 1); s.items.push(f.it); } }
+  else if(kind === 'i'){ const f = findItem(rm, id); if(f && f.i !== sem){ rm.sems[f.i].items.splice(f.j, 1); f.it.mine = true; s.items.push(f.it); } }   // 직접 옮긴 항목은 그대로 존중해요
   touch(rm); logEvent('roadmap_edit', kind);
 }
 
@@ -364,11 +365,11 @@ act('rmCopy', () => { closeModal(); const rm = cloneRoadmap(active(), {title: ac
 act('rmDel', () => openModal(`<h3>'${esc(active().title)}'을 삭제할까요?</h3><p class="muted">삭제하면 되돌릴 수 없어요.</p>
   <div class="row"><button class="btn ghost sm" data-act="mClose">취소</button><button class="btn danger sm right" data-act="rmDelGo">삭제</button></div>`));
 act('rmDelGo', () => { deleteRoadmap(active().id); closeModal(); toast('삭제했어요.'); if(!st.roadmaps.length) location.hash = '#profile'; rerender(); });
-act('rmRefill', () => openModal(`<h3>자동 배치를 다시 할까요?</h3><p class="muted">지금 1·2트랙 기준으로, 등록된 교과목·비교과 데이터를 새로 배치해요. 직접 넣은 항목과 이수 체크는 사라지고, 학기 목표·수강 상한과 졸업 후 5년 계획은 그대로 남아요.</p>
+act('rmRefill', () => openModal(`<h3>자동 배치를 다시 할까요?</h3><p class="muted">지금 1·2트랙 기준으로, 등록된 교과목·비교과 데이터를 새로 배치해요. <b>지난 학기는 그대로 두고</b> 이번 학기부터만 바꿔요. 이번 학기 이후에 직접 넣은 항목은 사라지고, 학기 목표·수강 상한과 졸업 후 5년 계획은 그대로 남아요.</p>
   <div class="row"><button class="btn ghost sm" data-act="mClose">취소</button><button class="btn lime sm right" data-act="rmRefillGo">다시 배치</button></div>`));
 act('rmRefillGo', () => {
   const rm = active(), old = rm.sems;
-  rm.sems = autoFill({t1:rm.t1, t2:rm.t2, yr:yr(), cur:cur(), uid});
+  rm.sems = autoFill({t1:rm.t1, t2:rm.t2, yr:yr(), cur:cur(), uid, keep:old.slice(0, cur()).map(m => m.items)});
   rm.sems.forEach((s, i) => { if(old[i]) Object.assign(s, {goal:old[i].goal, cap:old[i].cap, ptGoal:old[i].ptGoal}); });   // 학기 설정은 남겨요
   touch(rm); closeModal(); toast('새로 배치했어요.', 'ok'); rerender();
 });
@@ -493,10 +494,12 @@ act('itemEdit', (el, e) => {
     ${x.row === 'extra' ? `<div class="sect"><label class="f" for="ie-pt">비교과 포인트</label><input id="ie-pt" type="number" min="0" step="10" value="${x.pt || 0}"></div>` : ''}
     <div class="sect"><label class="f">진행 상태</label><div class="seg" id="ie-st">${Object.entries(STATUS).map(([k, l]) => `<button class="${x.status === k ? 'on' : ''}" data-act="segPick" data-v="${k}">${l}</button>`).join('')}</div></div>
     ${isC ? `<div class="sect"><label class="f" for="ie-gr">최종 성적 (이수 후)</label><select id="ie-gr"><option value="">미입력</option>${GRADES.map(g => `<option ${x.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>` : ''}
+    ${isC ? `<div class="sect"><label class="f" id="ie-evl">평가에서 중요한 것 <span class="muted">(여러 개 고를 수 있어요)</span></label><div class="evpick" id="ie-ev" role="group" aria-labelledby="ie-evl">${EVS.map(v => `<button type="button" class="${(x.ev || []).includes(v) ? 'on' : ''}" aria-pressed="${(x.ev || []).includes(v)}" data-act="evPick" data-v="${v}">${v}</button>`).join('')}</div></div>` : ''}
     <div class="sect"><label class="f" for="ie-note">메모</label><textarea id="ie-note" rows="2" placeholder="${x.row === 'outside' ? '예: 토익 850 목표' : '예: 팀플 많음, 미리 선배에게 질문'}">${esc(x.note || '')}</textarea></div>
     <div class="sect"><label class="f" for="ie-sem">학기 이동</label><select id="ie-sem">${[...Array(SEMS).keys()].map(i => `<option value="${i}" ${i === f.i ? 'selected' : ''}>${semLabel(i)} (${semYear(i, yr())})</option>`).join('')}</select></div>
     <div class="row"><button class="btn danger sm" data-act="itemDel" data-uid="${x.uid}">삭제</button><button class="btn ghost sm right" data-act="mClose">취소</button><button class="btn sm" data-act="itemSave" data-uid="${x.uid}">저장</button></div>`);
 });
+act('evPick', el => { const on = el.classList.toggle('on'); el.setAttribute('aria-pressed', on); });
 act('itemSave', el => {
   const rm = active(), f = findItem(rm, el.dataset.uid); if(!f) return;
   const x = f.it, to = +document.getElementById('ie-sem').value;
@@ -509,7 +512,8 @@ act('itemSave', el => {
   if(x.row === 'extra') x.pt = Math.max(0, +document.getElementById('ie-pt').value || 0);
   x.status = document.querySelector('#ie-st .on').dataset.v;
   x.note = document.getElementById('ie-note').value.trim();
-  if(to !== f.i){ rm.sems[f.i].items.splice(f.j, 1); rm.sems[to].items.push(x); }
+  if(x.row === 'course') x.ev = [...document.querySelectorAll('#ie-ev .on')].map(b => b.dataset.v);
+  if(to !== f.i){ rm.sems[f.i].items.splice(f.j, 1); x.mine = true; rm.sems[to].items.push(x); }
   touch(rm); logEvent('item_edit', x.status); closeModal(); rerender();
 });
 act('itemDel', el => { const rm = active(), f = findItem(rm, el.dataset.uid); if(f){ rm.sems[f.i].items.splice(f.j, 1); touch(rm); } closeModal(); rerender(); });

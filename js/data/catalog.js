@@ -73,7 +73,8 @@ const forMe = c => {
   const free = st.profile.unit === 'cc_free';
   if(c.aud === 'free') return free;
   if(c.aud === 'glo') return col() === 'glo';
-  return !['glo', 'fp'].includes(col()) && !(free && c.name === '한성 이마기난스');
+  if(c.name === '한성 이마기난스' && (free || +st.profile.entry >= 2027)) return false;   // 2027학년도부터 없어질 예정 (교수 안내, 공식 발표 전)
+  return !['glo', 'fp'].includes(col());
 };
 export const myGyoTerm = c => c && c.official && c.cat === '교양필수' && forMe(c) ? gyoTerm(c.name, col()) : null;
 export const gyoCourses = () => allCourses().filter(c => c.owner === 'gyo' && forMe(c)).map(c => { const t = myGyoTerm(c); return t ? Object.assign({}, c, {terms:[t]}) : c; }).sort(byOrder);
@@ -137,6 +138,8 @@ function splitLine(line){
 export function parseTable(text){
   return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(splitLine);
 }
+const EV_SET = ['출석', '태도', '과제', '시험', '팀플', '발표'];
+const cleanEv = v => String(v || '').split(/[\/·,\s]+/).filter((x, i, a) => EV_SET.includes(x) && a.indexOf(x) === i);
 const parseTerms = v => { const s = String(v || ''); const t = [1, 2].filter(n => s.includes(String(n))); return t.length ? t : [1, 2]; };
 const isHeader = row => /과목|프로그램|이름|name/i.test(row[0] || '');
 let seq = 0;
@@ -147,11 +150,11 @@ export function importCourses(text, owner, tags = []){
   const rows = parseTable(text), added = [], errors = [];
   rows.forEach((r, i) => {
     if(i === 0 && isHeader(r)) return;
-    const [name, cat, cr, y, terms] = r;
+    const [name, cat, cr, y, terms, ev] = r;
     if(!name){ errors.push(`${i + 1}번째 줄: 과목명이 비어 있어요.`); return; }
     if(!CATS.includes(cat)){ errors.push(`${i + 1}번째 줄 '${name}': 이수구분은 ${CATS.join('·')} 중 하나여야 해요.`); return; }
     const c = {id:newId('c'), name:name.slice(0, 60), cat, cr:Math.max(1, Math.min(6, Math.round(+cr) || 3)), y:Math.max(1, Math.min(4, Math.round(+y) || 1)),
-      terms:parseTerms(terms), owner, tags:tags.slice(0, 4)};
+      terms:parseTerms(terms), owner, tags:tags.slice(0, 4), ev:cleanEv(ev)};
     if(D().courses.some(x => x.owner === owner && x.name === c.name)){ errors.push(`${i + 1}번째 줄 '${name}': 이미 등록된 과목이에요.`); return; }
     D().courses.push(c); added.push(c);
   });

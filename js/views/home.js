@@ -68,7 +68,7 @@ function detail(){
   <div class="card">
     <div class="row"><h2 style="margin:0">나의 로드맵 현황</h2>
       <div class="semtabs right" role="tablist" aria-label="학기 선택">${[...Array(SEMS).keys()].map(i =>
-        `<button class="${i === sel ? 'on' : ''} ${i === cur ? 'cur' : ''}" data-act="dSel" data-sem="${i}" title="${semLabel(i)}">${i + 1}</button>`).join('')}</div></div>
+        `<button class="${i === sel ? 'on' : ''} ${i === cur ? 'cur' : ''}" data-act="dSel" data-sem="${i}" title="${semLabel(i)}" aria-label="${semLabel(i)}">${(i >> 1) + 1}-${(i % 2) + 1}</button>`).join('')}</div></div>
     <div class="goal"><b>${semLabel(sel)} 목표</b><input type="text" data-in="dGoal" value="${esc(sem.goal)}" placeholder="예: ${esc(rm.career || '희망 진로')}를 위한 전공기초 다지기" aria-label="학기 목표"></div>
     ${monRow('교과 이수 목표', `${cap ? `${cap}학점 상한 · ` : ''}신청 ${ss.cr}학점`, courses, x => `<span class="cat ${CAT_CLS[x.cat] || 'c-free'}">${x.cat}</span>`)}
     ${monRow('비교과 이수 목표', ptGoal ? `${ptGoal}pt 획득` : `계획 ${ss.pt}pt`, byRow('extra'), x => `<b style="color:var(--r-extra)">${x.pt || 0}pt</b>`)}

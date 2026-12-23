@@ -92,7 +92,9 @@ export const active = () => rmById(st.activeId) || rep();
 
 export function createRoadmap({title, career, t1, t2, blank = false} = {}){
   const p = st.profile, yr = +p.entry;
-  const sems = blank ? Array.from({length:SEMS}, emptySem) : autoFill({t1, t2, yr, cur:+p.cur, uid});
+  // 지난 학기에 들은 과목은 사실이라서, 이미 로드맵이 있으면 그 기록을 그대로 가져와요 (새로 만들 때마다 위치가 바뀌지 않게)
+  const base = rep(), keep = base && +p.cur > 0 ? base.sems.slice(0, +p.cur).map(s => s.items.filter(x => x.row === 'course' || x.status === 'done').map(x => Object.assign({}, x, {uid:uid()}))) : null;
+  const sems = blank ? Array.from({length:SEMS}, emptySem) : autoFill({t1, t2, yr, cur:+p.cur, uid, keep});
   const rm = {
     id:'r' + uid().slice(1), title: title || defaultTitle(career, t1, t2, yr),
     career: career || '', t1: t1 || null, t2: t2 || null,
