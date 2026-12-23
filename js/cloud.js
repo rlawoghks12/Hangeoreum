@@ -195,7 +195,7 @@ export function togglePublic(rm, on){
 export function askPublish(rm){
   const c = cleanRoadmap(rm), a5 = c.after5.filter(Boolean);
   openModal(`<h3>${rm.shareId ? '공개한 내용을 새로 고칠까요?' : '이 로드맵을 익명으로 공개할까요?'}</h3>
-    <p style="margin:6px 0"><b>보이는 것</b>: 로드맵 이름, 희망 진로, 트랙, 학기별 과목·활동 이름${a5.length ? ', 졸업 후 5년 계획' : ''}</p>
+    <p style="margin:6px 0"><b>보이는 것</b>: 로드맵 이름, 희망 진로, 트랙, 학기별 과목·활동 이름, 과목에 표시한 평가요소${a5.length ? ', 졸업 후 5년 계획' : ''}</p>
     <p style="margin:6px 0"><b>보이지 않는 것</b>: 이름, 이메일, 성적, 이수 여부, 메모, 학기 목표</p>
     <div class="blank" style="margin:10px 0"><b>${esc(c.title)}</b>${c.career ? ` · ${esc(c.career)}` : ''}${a5.length ? `<br>${a5.map(esc).join('<br>')}` : ''}</div>
     <p class="muted">직접 쓴 글에 이름이나 연락처가 들어 있지 않은지 확인해 주세요. 나중에 고친 내용은 자동으로 공개되지 않아요.</p>

@@ -3,6 +3,7 @@
 const ROW = ['course', 'extra', 'system', 'outside'];
 const CAT = ['전공기초', '전공필수', '전공선택', '교양필수', '선택필수교양', '일반교양', '일반선택'];
 const STATUS = ['plan', 'apply', 'done', 'fail'];
+const EV = ['출석', '태도', '과제', '시험', '팀플', '발표'];
 const GRADE = ['A+', 'A0', 'B+', 'B0', 'C+', 'C0', 'D+', 'D0', 'F', 'P'];
 // 꺾쇠와 제어 문자를 빼고 길이를 제한해요
 export const text = (v, n = 80) => typeof v === 'string' ? v.replace(/[<>\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ').trim().slice(0, n) : '';
@@ -14,7 +15,7 @@ function item(x, i, priv){
   if(!x || typeof x !== 'object' || !ROW.includes(x.row)) return null;
   const name = text(x.name, 60); if(!name) return null;
   const o = {uid:'x' + i, row:x.row, name, status:priv && STATUS.includes(x.status) ? x.status : 'plan', note:priv ? text(x.note, 500) : ''};
-  if(x.row === 'course') Object.assign(o, {cid:id(x.cid), cat:CAT.includes(x.cat) ? x.cat : '일반선택', cr:num(x.cr, 24), owner:id(x.owner), grade:priv && GRADE.includes(x.grade) ? x.grade : ''});
+  if(x.row === 'course') Object.assign(o, {cid:id(x.cid), cat:CAT.includes(x.cat) ? x.cat : '일반선택', cr:num(x.cr, 24), owner:id(x.owner), ev:(Array.isArray(x.ev) ? x.ev : []).filter((v, i, a) => EV.includes(v) && a.indexOf(v) === i), grade:priv && GRADE.includes(x.grade) ? x.grade : ''});
   if(x.row === 'extra') Object.assign(o, {xid:id(x.xid), pt:num(x.pt, 2000)});
   return o;
 }
