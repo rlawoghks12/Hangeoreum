@@ -4,11 +4,11 @@ import { cleanRoadmap } from './sanitize.js';
 import { esc, act, openModal, closeModal, rerender, toast } from './ui.js';
 
 const MSG = {
-  bad_email:'이메일 주소를 확인해 주세요.', weak_short:'비밀번호는 10자 이상이어야 해요.', weak_long:'비밀번호는 72자까지 쓸 수 있어요.',
-  weak_common:'추측하기 쉬운 비밀번호예요. 이메일이나 흔한 단어를 빼고 다시 정해 주세요.', need_agree:'필수 항목에 동의해 주세요.',
-  bad_code:'코드가 맞지 않아요. 5번 틀리면 15분 동안 막혀요.', locked:'여러 번 틀려서 잠겼어요. 15분 뒤에 다시 해 주세요.', no_code:'관리자 코드가 아직 설정되지 않았어요.', bad_login:'이메일 또는 비밀번호가 맞지 않아요. 가입 직후라면 메일로 온 인증 링크를 먼저 눌러 주세요.', slow_down:'요청이 너무 많아요. 잠시 후 다시 해 주세요.',
-  signup_closed:'지금은 새 회원가입을 받지 않아요.', bad_token:'링크가 만료됐거나 이미 사용됐어요. 메일을 다시 받아 주세요.', login:'로그인이 필요해요.',
-  auth_down:'로그인 서버에 연결하지 못했어요. 잠시 후 다시 해 주세요.', too_many:'로드맵은 10개까지 공개할 수 있어요.', too_big:'저장할 내용이 너무 커요.', not_yours:'내가 올린 로드맵만 바꿀 수 있어요.', admin_only:'관리자 접속이 끝났어요. 코드를 다시 입력해 주세요.',
+  need_agree:'필수 항목에 동의해 주세요.', need_consent:'개인정보 수집·이용에 동의해야 계정에 저장할 수 있어요.', need_confirm:"확인 칸에 '탈퇴'라고 적어 주세요.",
+  slow_down:'요청이 너무 많아요. 잠시 후 다시 해 주세요.', login:'로그인이 필요해요.', no_db:'서버 저장소가 아직 연결되지 않았어요.',
+  too_many:'로드맵은 10개까지 공개할 수 있어요.', too_big:'저장할 내용이 너무 커요.', not_yours:'내가 올린 로드맵만 바꿀 수 있어요.',
+  bad_code:'코드가 맞지 않아요. 5번 틀리면 15분 동안 막혀요.', locked:'여러 번 틀려서 잠겼어요. 15분 뒤에 다시 해 주세요.', no_code:'관리자 코드가 아직 설정되지 않았어요.',
+  admin_only:'관리자 접속이 끝났어요. 코드를 다시 입력해 주세요.',
 };
 export const errText = e => MSG[e && e.code] || (e && e.status === 429 ? MSG.slow_down : '연결에 문제가 있어요. 잠시 후 다시 해 주세요.');
 
@@ -23,44 +23,58 @@ async function raw(path, {method = 'GET', data, keepalive} = {}){
   return out;
 }
 const me = () => meFlight || (meFlight = raw('auth/me').finally(() => { meFlight = null; }));
-// 로그인 토큰이 만료됐으면 한 번 새로 받고 다시 시도해요
+// 로그인이 풀렸으면(401) 화면을 잠가요
 export async function api(path, opt){
   try{ return await raw(path, opt); }
-  catch(e){
-    if(e.status !== 401 || e.code !== 'login' || !cloud.user) throw e;
-    const m = await me();
-    if(!m.user || m.user.id !== cloud.user.id){ lock(); throw e; }
-    return raw(path, opt);
-  }
+  catch(e){ if(e.status === 401 && e.code === 'login' && cloud.user) lock(); throw e; }
 }
 // 글을 쓰는 중에는 화면을 새로 그리지 않아요 (입력이 끊기지 않게). 다음에 화면이 바뀔 때 보여요
 const soft = () => { const a = document.activeElement; if(a && a.matches('#app input:not([type=checkbox]),#app textarea')) return; if(location.hash === '#account' && !cloud.user) return; rerender(); };
 const post = (path, data) => api(path, {method:'POST', data});
 
 /* ----- 시작 ----- */
+const LOGIN_MSG = {cancel:'로그인을 취소했어요.', fail:'로그인하지 못했어요. 다시 시도해 주세요.', off:'로그인이 아직 준비되지 않았어요.'};
 export async function initCloud(){
-  const h = new URLSearchParams(location.hash.slice(1));
-  const confirm = h.get('confirmation_token'), recover = h.get('recovery_token');
-  // 메일 링크의 토큰은 주소창과 방문 기록에 남지 않게 바로 지워요
-  if(confirm || recover || h.get('error')) history.replaceState(null, '', location.pathname + '#account');
+  // 구글 로그인에서 돌아왔을 때의 결과 표시 (주소는 바로 정리해요)
+  const why = new URLSearchParams(location.search).get('login');
+  if(why){ history.replaceState(null, '', location.pathname + location.hash); toast(LOGIN_MSG[why] || LOGIN_MSG.fail, 'bad'); }
   let m;
   try{ m = await me(); }catch(e){ cloud.ready = true; cloud.local = [404, 405, 501].includes(e.status); return; }
   cloud.on = !!m.enabled; cloud.ready = true;
   if(!cloud.on){ cloud.local = true; return; }
-  if(recover){ cloud.reset = recover; cloud.view = 'reset'; }
-  else if(confirm){
-    try{ m.user = (await raw('auth/confirm', {method:'POST', data:{token:confirm}})).user; toast('이메일 인증이 끝났어요. 환영해요!', 'ok'); }
-    catch(e){ toast(errText(e), 'bad'); }
-  }
   loadSite(); loadShared();
-  if(m.user) await enter(m.user);
+  if(m.user && !m.user.consent){ cloud.pending = m.user; askConsent(); }
+  else if(m.user) await enter(m.user).catch(() => {});
   else if(st.owner) lock();   // 로그인이 풀린 기기에서는 내용을 가려요
 }
+// 처음 로그인한 사람: 개인정보 동의를 받은 뒤에만 계정에 저장해요
+export function askConsent(){
+  openModal(`<h3>처음 오셨네요. 동의가 필요해요</h3><div class="meta">${esc(cloud.pending.email)}</div>
+    ${privacyHtml()}
+    <label class="agree"><input type="checkbox" id="cs-agree"> <span>[필수] 개인정보 수집·이용에 동의해요</span></label>
+    <label class="agree"><input type="checkbox" id="cs-age"> <span>[필수] 만 14세 이상이에요</span></label>
+    <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="csNo">동의하지 않고 나가기</button><button class="btn sm right" data-act="csYes">동의하고 시작</button></div>`, false, true);
+}
+export const privacyHtml = () => `<div class="privacy"><table class="tb"><tr><th>무엇을</th><td>구글 계정의 이메일과 계정 번호, 닉네임, 소속·학번 연도·학기, 관심사, 로드맵, 직접 넣은 성적과 메모</td></tr>
+  <tr><th>왜</th><td>로그인, 여러 기기에서 이어 쓰기, 트랙 추천과 졸업요건 점검, 로드맵 공유</td></tr>
+  <tr><th>언제까지</th><td>회원 탈퇴할 때까지. 탈퇴하면 바로 지워요.</td></tr>
+  <tr><th>어디에</th><td>Cloudflare(미국 회사)의 서버. 비밀번호는 받지도 저장하지도 않아요. 로그인은 구글이 확인해요.</td></tr>
+  <tr><th>AI 추천</th><td>'글로 쓰기'로 추천받을 때만 쓴 글, 소속·학기, 입력한 성적이 Anthropic(미국 회사)의 AI로 보내져요. 이메일과 이름은 보내지 않아요.</td></tr>
+  <tr><th>공유</th><td>직접 공개한 로드맵만 익명으로 보여요. 성적·메모는 빼요.</td></tr></table>
+  <p class="muted">동의하지 않아도 로그인 없이 쓸 수 있어요. 그때는 내용이 이 브라우저에만 저장돼요.</p></div>`;
+act('csYes', async el => {
+  if(!document.getElementById('cs-agree').checked || !document.getElementById('cs-age').checked){ toast('필수 항목 두 가지에 체크해 주세요.', 'bad'); return; }
+  el.disabled = true;
+  try{ const r = await auth('consent', {agree:true, age:true}); cloud.pending = null; closeModal(true); if(st.owner && st.owner !== r.user.id) wipe(); await enter(r.user); toast('환영해요! 이제 계정에 저장돼요.', 'ok'); rerender(); }
+  catch(e){ el.disabled = false; toast(errText(e), 'bad'); }
+});
+act('csNo', async () => { try{ await auth('remove', {}); }catch(e){} cloud.pending = null; closeModal(true); toast('동의하지 않아 계정을 만들지 않았어요.'); rerender(); });
 export function lock(){ cloud.user = null; cloud.locked = !!st.owner; if(cloud.locked && location.hash !== '#account') location.hash = '#account'; rerender(); }
 
 /* ----- 로그인한 다음: 서버의 내 데이터 불러오기 ----- */
 export async function enter(user){
   let r;
+  if(st.owner && st.owner !== user.id) wipe();   // 다른 사람이 쓰던 내용은 섞지 않아요
   cloud.user = user; cloud.locked = false;
   try{ r = await api('state'); }
   catch(e){ if(st.owner !== user.id){ cloud.user = null; cloud.locked = !!st.owner; throw e; } cloud.sync = 'error'; return; }

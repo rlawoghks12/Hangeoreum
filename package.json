@@ -2,9 +2,11 @@
   "name": "hangeoreum",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
-  "dependencies": {
-    "@netlify/blobs": "^11.1.15",
-    "@netlify/identity": "^2.0.1"
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {},
+  "scripts": {
+    "build": "rm -rf dist && mkdir dist && cp -r index.html admin.html css js _headers dist/"
   }
 }

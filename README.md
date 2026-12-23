@@ -43,13 +43,21 @@ netlify.toml                   Netlify 배포 설정
 학부·학과·트랙 구조(`js/data/units.js`)는 한성대 공식 홈페이지 기준 실제 데이터예요.
 교과목·졸업요건·학사 일정은 학교 공식 데이터가 기본으로 들어 있고(아래 '학교 공식 데이터' 참고), 비교과는 비어 있어요. 데이터가 없는 트랙은 빈 칸으로 만들어지고, 학생이 직접 입력할 수 있어요.
 
+## 배포 (Cloudflare Pages)
+
+- 빌드 명령 `npm run build`, 출력 폴더 `dist`. 서버 코드는 `functions/`(진입점)와 `server/`에 있어요.
+- 필요한 연결: D1 데이터베이스를 `DB`라는 이름으로 바인딩. 표는 처음 요청 때 자동으로 만들어요.
+- 환경변수(모두 비밀 값): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_CODE`(12자 이상), `ANTHROPIC_API_KEY`
+- 구글 OAuth 클라이언트의 승인된 리디렉션 URI: `https://<사이트 주소>/api/auth/callback`
+- 로컬 실행: `npx wrangler pages dev dist --d1 DB=local-db --binding ...`
+
 ## 계정과 보안
 
-- 로그인을 켜려면: Netlify 프로젝트 → **Identity** → **Enable Identity**. 켜기 전에는 예전처럼 브라우저에만 저장돼요.
-- 관리자 화면은 `/admin`이에요. 관리자 코드로 들어가고, 학생 화면과 세션·저장 공간이 따로예요. 2시간 뒤 자동으로 닫혀요.
-- 관리자 코드: Netlify 환경변수 `ADMIN_CODE`(12자 이상)에 넣고 다시 배포해요. 코드를 GitHub에 올리지 마세요. 5번 틀리면 15분 동안 막혀요. 코드를 바꾸면 들어와 있던 사람도 모두 나가요.
-- 비밀번호 저장·확인과 인증 메일은 Netlify Identity가 맡아요. 로그인 토큰은 HttpOnly·Secure·SameSite=Strict 쿠키에만 있어요.
-- 서버 함수: `auth`(가입·로그인·탈퇴), `state`(내 로드맵), `shared`(공유), `site`(관리자 데이터), `admin`(관리자 로그인·운영 현황), `analyze`(AI). 데이터는 Netlify Blobs에 저장해요.
+- 로그인은 구글 계정으로만 해요. 비밀번호를 받지도 저장하지도 않고, 구글이 알려 준 계정 번호와 이메일만 저장해요.
+- 처음 로그인하면 개인정보 동의를 받은 뒤에만 계정에 저장해요. 동의하지 않으면 계정을 만들지 않아요.
+- 세션 값은 HttpOnly·Secure 쿠키에만 있고, DB에는 해시만 저장해요. 다른 사이트에서 온 요청은 Origin 확인으로 막아요.
+- 관리자 화면은 `/admin`이에요. 관리자 코드(`ADMIN_CODE`)로 들어가고, 5번 틀리면 15분 잠겨요. 2시간 뒤 자동으로 닫혀요.
+- 서버 API: `auth`(구글 로그인·동의·탈퇴), `state`(내 로드맵), `shared`(공유), `site`(관리자 데이터), `admin`, `analyze`(AI)
 - 공유할 때 성적·이수 상태·메모·학기 목표를 빼고, 올린 사람은 응답에 넣지 않아요.
 - 비로그인 사용자도 앱을 쓸 수 있고, 공유 로드맵 보기·가져오기도 돼요. 공개는 회원만 할 수 있어요.
 

@@ -1,13 +1,7 @@
-// [e-Advisor] 한걸음 · 상세 분석 AI 서버 함수 (Netlify Functions)
-// 브라우저는 이 함수(/api/analyze)만 부르고, AI API 키는 서버 환경변수에만 보관해요.
-// 필요한 환경변수: ANTHROPIC_API_KEY  (선택: ANTHROPIC_MODEL)
-
-import { sameOrigin } from '../lib/session.mjs';
-const MODEL = process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5';
+// 상세 분석 AI: 브라우저는 /api/analyze만 부르고, AI API 키는 서버 환경변수에만 있어요.
+// 필요한 환경변수: ANTHROPIC_API_KEY (선택: ANTHROPIC_MODEL, AI_DAILY_LIMIT)
+import { json, fail, limit, ipOf } from './core.js';
 const LIMIT = { field: 600, cands: 60, text: 80, tags: 40 };
-
-const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const isKey = k => typeof k === 'string' && /^[a-z]{2,15}$/.test(k);
@@ -68,39 +62,29 @@ function extractJson(text) {
   try { return JSON.parse(text.slice(a, b + 1)); } catch { return null; }
 }
 
-export default async (req) => {
-  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
-  try { sameOrigin(req); } catch { return json({ error: 'bad_origin' }, 403); }   // 다른 사이트에서 우리 AI 크레딧을 쓰지 못하게
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return json({ error: 'no_key' }, 500);
-
-  let body;
-  try { const t = await req.text(); if (t.length > 60000) return json({ error: 'too_big' }, 413); body = JSON.parse(t); } catch { return json({ error: 'bad_request' }, 400); }
-  const data = validate(body);
-  if (!data) return json({ error: 'bad_request' }, 400);
-
+export async function analyze(req, env) {
+  if (req.method !== 'POST') fail(405, 'method');
+  const key = env.ANTHROPIC_API_KEY;
+  if (!key) fail(500, 'no_key');
+  // API 크레딧 보호: 같은 IP 1분 30번(학교 와이파이는 여럿이 같은 IP), 사이트 전체 하루 상한
+  if (env.DB) { await limit(env, 'ai:' + ipOf(req), 30, 60); await limit(env, 'ai:day', +env.AI_DAILY_LIMIT || 1500, 86400); }
+  let b;
+  try { const t = await req.text(); if (t.length > 60000) fail(413, 'too_big'); b = JSON.parse(t); } catch (e) { if (e.status) throw e; fail(400, 'bad_request'); }
+  const data = validate(b);
+  if (!data) fail(400, 'bad_request');
   let r;
   try {
-    r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
+    r = await fetch(env.ANTHROPIC_URL || 'https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: AbortSignal.timeout(25000),
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODEL, max_tokens: 2000, messages: [{ role: 'user', content: buildPrompt(data) }] }),
+      body: JSON.stringify({ model: env.ANTHROPIC_MODEL || 'claude-haiku-5-5', max_tokens: 2000, messages: [{ role: 'user', content: buildPrompt(data) }] }),
     });
-  } catch {
-    return json({ error: 'upstream' }, 502);
-  }
-  if (r.status === 429) return json({ error: 'rate_limited' }, 429);
-  if (!r.ok) return json({ error: 'upstream', status: r.status }, 502);
-
+  } catch { fail(502, 'upstream'); }
+  if (r.status === 429) fail(429, 'rate_limited');
+  if (!r.ok) fail(502, 'upstream');
   const res = await r.json().catch(() => null);
   const text = (res && Array.isArray(res.content) ? res.content : []).filter(c => c.type === 'text').map(c => c.text).join('');
   const out = extractJson(text);
-  if (!out) return json({ error: 'parse' }, 502);
+  if (!out) fail(502, 'parse');
   return json(out);
-};
-
-// 같은 IP에서 너무 자주 부르지 못하게 막아요 (1분에 30번, 학교 와이파이처럼 여럿이 같은 IP를 쓰는 경우 고려) — API 크레딧 보호
-export const config = { path: '/api/analyze', rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
-
-// 테스트용으로 내보내요.
-export { validate, buildPrompt, extractJson };
+}

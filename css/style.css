@@ -680,3 +680,7 @@ input,select,textarea,button{font-weight:500}
 .cc.sel{border-color:var(--solid);background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--c),0 0 0 1px var(--solid)}
 .cc.sel .n::before{content:"✓ ";color:var(--accent);font-weight:800}
 .evs i.ar{background:var(--bg3);color:var(--text)}
+
+/* ===== 구글 로그인 버튼 ===== */
+.gbtn{width:100%;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #747775;margin-top:6px}
+.gbtn:hover{background:#f6f8fb}
