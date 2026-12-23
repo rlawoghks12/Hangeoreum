@@ -98,7 +98,7 @@ act('tkApply', () => {
     let it = null;
     rm.sems.forEach(s => { const j = s.items.findIndex(x => x.row === 'course' && key(x.name) === key(r.name)); if(j > -1) it = s.items.splice(j, 1)[0]; });
     if(!it){ const c = courseById(r.cid); it = c ? courseItem(c, uid()) : {uid:uid(), row:'course', name:r.name, cat:r.cat, cr:r.cr, note:''}; }
-    it.grade = r.grade; it.status = r.grade === 'F' ? 'fail' : r.sem < c0 || r.grade ? 'done' : r.sem === c0 ? 'apply' : 'plan';
+    it.grade = r.grade; it.mine = true; it.status = r.grade === 'F' ? 'fail' : r.sem < c0 || r.grade ? 'done' : r.sem === c0 ? 'apply' : 'plan';
     rm.sems[r.sem].items.push(it);
   });
   rm.pastOk = true;

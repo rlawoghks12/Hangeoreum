@@ -1,5 +1,5 @@
 // 로드맵 달성률 · 졸업요건 계산
-import { REQ, hasReq, courseById, countsFor, isGyo, isMajor } from './data/catalog.js';
+import { REQ, myGyoTerm, hasReq, courseById, countsFor, isGyo, isMajor } from './data/catalog.js';
 import { isSingle } from './data/units.js';
 import { credits, points, termOf, semLabel, SEMS, capOf, ptGoalOf } from './planner.js';
 import { GP } from './ui.js';
@@ -8,7 +8,7 @@ export function stats(rm, yr = 2026){
   const z = () => ({plan:0, done:0});
   const s = {t1:z(), t2:z(), gyo:z(), other:z(), total:z(), pt:z(), items:{all:0, done:0}, gpa:null, gpaN:0, warns:[], sems:[]};
   if(!rm) return s;
-  let gpSum = 0, gpCr = 0;
+  let gpSum = 0, gpCr = 0; const off = [];
   rm.sems.forEach((sem, i) => {
     const ss = {i, cr:credits(sem), cap:capOf(sem), pt:points(sem), ptDone:points(sem, true), ptGoal:ptGoalOf(sem),
       n:sem.items.length, done:sem.items.filter(x => x.status === 'done').length,
@@ -26,12 +26,14 @@ export function stats(rm, yr = 2026){
       [bucket, s.total].forEach(b => { b.plan += x.cr || 0; if(done) b.done += x.cr || 0; });
       if(done) ss.crDone += x.cr || 0;
       if(done && x.grade && GP[x.grade] !== undefined){ gpSum += GP[x.grade] * x.cr; gpCr += x.cr; }
+      const gt = i < 2 && !x.grade && !x.mine && myGyoTerm(c); if(gt && gt !== i + 1) off.push(`${x.name} → ${gt}학기`);
       if(c.terms && !c.terms.includes(termOf(i))) s.warns.push({lv:'w', t:`${semLabel(i)}의 '${x.name}'은 ${c.terms.map(t => t + '학기').join('·')}에만 개설돼요.`, i});
     });
     if(ss.cap && ss.cr > ss.cap) s.warns.push({lv:'x', t:`${semLabel(i)} 수강 학점 ${ss.cr}학점이 상한 ${ss.cap}학점을 넘어요.`, i});
     s.sems.push(ss);
   });
   if(gpCr){ s.gpa = Math.round(gpSum / gpCr * 100) / 100; s.gpaN = gpCr; }
+  if(off.length) s.warns.push({lv:'w', fix:'gyoSem', t:`교양필수는 단과대학마다 듣는 학기가 정해져 있어요. 우리 단과대학 기준: ${off.join(', ')}`});
   // 졸업요건은 관리자가 입력한 항목만 점검해요
   const lack = (b, need, label, fix) => { if(need && b.plan < need) s.warns.push({lv:'x', fix, t:`${label} 계획 학점이 ${b.plan}학점으로 졸업요건 ${need}학점보다 ${need - b.plan}학점 부족해요.`}); };
   if(rm.t1) lack(s.t1, REQ.track, '1트랙', '1트랙'); else s.warns.push({lv:'w', t:'1트랙이 아직 정해지지 않았어요.'});

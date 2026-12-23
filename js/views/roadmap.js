@@ -3,7 +3,8 @@ import { artSvg } from '../data/themes.js';
 // 1~4학년 8학기 × (교과목 · 비교과 · 학사제도 · 교외활동) + 졸업 후 5년
 import { st, save, active, rep, uid, touch, createRoadmap, cloneRoadmap, deleteRoadmap, logEvent, isSimple, cloud } from '../store.js';
 import { togglePublic } from '../cloud.js';
-import { REQ, rq, hasReq, CATS, CAT_CLS, ROWS, catalogFor, courseById, extras, extraById, SYSTEMS, OUTSIDES, hasCourses, sameCourse } from '../data/catalog.js';
+import { REQ, rq, hasReq, CATS, CAT_CLS, ROWS, catalogFor, courseById, extras, extraById, SYSTEMS, OUTSIDES, hasCourses, sameCourse, myGyoTerm, officialOn } from '../data/catalog.js';
+import { GYO_RULE_YEAR } from '../data/official.js';
 import { keyName, canSingle, pairName } from '../data/units.js';
 import './taken.js';
 import { SEMS, termOf, semLabel, semYear, credits, points, courseItem, extraItem, freeItem, autoFill, statusFor, capOf, ptGoalOf } from '../planner.js';
@@ -51,7 +52,7 @@ export function render(){
     ${sumbar(s)}
     ${s.warns.length ? `<details class="more" style="margin-top:8px"><summary>확인이 필요한 항목 ${s.warns.length}개</summary>
       ${warnList(s)}</details>` : '<p class="muted" style="margin:8px 0 0">✓ 졸업요건을 모두 채우는 계획이에요.</p>'}
-    ${pastNote(rm)}
+    ${pastNote(rm)}${gyoNote(rm)}
   </div>
   <div class="boardwrap">
     ${catalog(rm)}
@@ -156,12 +157,22 @@ function itemHtml(x){
 }
 
 // 확인할 것 목록 + 바로 해결하는 버튼
-const FIX = {'1트랙':'1트랙 과목 고르기', '2트랙':'2트랙 과목 고르기', '교양':'교양 과목 고르기', extra:'비교과 추가하기'};
+const FIX = {'1트랙':'1트랙 과목 고르기', '2트랙':'2트랙 과목 고르기', '교양':'교양 과목 고르기', extra:'비교과 추가하기', gyoSem:'맞는 학기로 옮기기'};
 function warnList(s){
   return `<ul class="warnlist">${s.warns.map(w => `<li class="w-${w.lv}"><span>${esc(w.t)}</span>${w.fix ? ` <button class="btn ghost xs" data-act="warnFix" data-k="${w.fix}">${FIX[w.fix]}</button>` : ''}</li>`).join('')}</ul>
     ${s.warns.some(w => w.fix === '교양') ? '<p class="muted">선택필수교양은 5개 영역 중 4개 영역 이상에서 1과목 이상, 모두 15학점을 골라야 해요. 과목의 영역은 수강신청 안내에서 확인하세요. (24학번 이후 기준)</p>' : ''}`;
 }
+// 1학년 교양필수를 우리 단과대학이 듣는 학기로 옮겨요 (성적을 넣었거나 직접 가져온 과목은 그대로)
+function fixGyo(){
+  const rm = active(), mv = [];
+  [0, 1].forEach(i => { rm.sems[i].items = rm.sems[i].items.filter(x => { const t = x.row === 'course' && x.status !== 'fail' && !x.grade && !x.mine && myGyoTerm(courseById(x.cid)); if(t && t !== i + 1){ mv.push([t - 1, x]); return false; } return true; }); });
+  mv.forEach(([i, x]) => { x.status = statusFor(i, cur()); rm.sems[i].items.push(x); });
+  touch(rm); save(); closeModal(); toast(`${mv.length}과목을 맞는 학기로 옮겼어요.`, 'ok'); rerender();
+}
+// 27학번: 새 교양 기준이 나오기 전이라는 안내
+const gyoNote = rm => yr() > GYO_RULE_YEAR && officialOn() && rm.sems.some(m => m.items.some(x => x.cat === '교양필수')) ? `<p class="muted" style="margin:8px 0 0">${yr()}학년도 교양필수 기준은 아직 발표 전이라 ${GYO_RULE_YEAR}학년도 기준으로 넣었어요. 과목이나 듣는 학기가 바뀔 수 있어요.</p>` : '';
 act('warnFix', el => {
+  if(el.dataset.k === 'gyoSem') return fixGyo();
   const rm = active(), k = el.dataset.k, from = cur() + 1 < SEMS ? cur() + 1 : cur();
   // 다음 학기부터 과목을 하나 더 넣을 수 있는 가장 가까운 학기를 골라 줘요
   const list = [...Array(SEMS).keys()].slice(from);
@@ -196,7 +207,7 @@ function simpleView(rm, s){
       <div class="gl"><span>확인할 것</span>${xs ? `<a href="#" data-act="rmWarns" class="w-x"><b>${xs}개 보기</b></a>` : '<b class="ok">없어요 ✓</b>'}</div></div>
     <p class="muted" style="margin:6px 0 0">계획 기준 학점이에요. 이수 완료는 체크박스로 표시해요.</p>
   </div>
-  ${pastNote(rm)}
+  ${pastNote(rm)}${gyoNote(rm)}
   <div class="row" style="margin-bottom:10px">
     <div class="semtabs yeartabs">${[0, 1, 2, 3].map(y => `<button class="${ui.year === y ? 'on' : ''} ${(c >> 1) === y ? 'cur' : ''}" data-act="rmYear" data-y="${y}">${y + 1}학년</button>`).join('')}
       <button class="${ui.year === 4 ? 'on' : ''}" data-act="rmYear" data-y="4">졸업 후 5년</button></div>
