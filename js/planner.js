@@ -20,6 +20,9 @@ export const points = (sem, onlyDone) => sem.items.filter(x => x.row === 'extra'
 export const statusFor = (i, cur) => i < cur ? 'done' : i === cur ? 'apply' : 'plan';
 
 // 평가에서 중요한 요소 (학생이나 관리자가 직접 표시해요)
+// 선택필수교양 배분이수 영역 (교양교육과정 이수학점, 24학번 이후)
+export const AREAS = ['인문학적 상상력', '사회과학적 상상력', '과학기술 상상력', '예술과 스포츠 상상력', '융합적 상상력'];
+export const SEL_RULE = {credits:15, areas:4, areasGlo:3};
 export const EVS = ['출석', '태도', '과제', '시험', '팀플', '발표'];
 // 수업계획서 평가 비중(%): {출석:20, 시험:50 …}
 export const cleanW = w => { const o = {}; if(w && typeof w === 'object') EVS.forEach(k => { const n = Math.round(+w[k]); if(n > 0 && n <= 100) o[k] = n; }); return o; };

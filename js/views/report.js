@@ -33,7 +33,7 @@ function reportHtml(rm, p, u, s, r, today){
     <div class="meta">${esc(p.name || '이름 미입력')} · ${esc(COL[u.col][yr()])} ${esc(uname(u, yr()))} · ${yr()}학번 · 현재 ${semLabel(+p.cur)} · 희망 진로 <b>${esc(rm.career || p.career || '미정')}</b> · 작성일 ${today}</div>
     <div class="kpis">
       <div class="kpi"><b>${s.total.done}${REQ.total ? `<small style="font-size:13px">/${REQ.total}</small>` : ''}</b><span>이수 학점${r.credit !== null ? ` (졸업학점의 ${r.credit}%)` : ''}</span></div>
-      <div class="kpi"><b>${s.t1.done}/${s.t2.done}</b><span>1·2트랙 이수 학점${REQ.track ? ` (각 ${REQ.track})` : ''}</span></div>
+      <div class="kpi"><b>${s.t1.done}/${s.t2.done}<small style="font-size:13px"> · 전체 ${s.total.done}${REQ.total ? '/' + REQ.total : ''}</small></b><span>1·2트랙 이수 학점${REQ.track ? ` (각 ${REQ.track})` : ''} · 전체 이수 학점</span></div>
       <div class="kpi"><b>${s.gyo.done}${REQ.gyo ? `<small style="font-size:13px">/${REQ.gyo}</small>` : ''}</b><span>교양 이수 학점</span></div>
       <div class="kpi"><b>${s.pt.done}${REQ.pt ? `<small style="font-size:13px">/${REQ.pt}</small>` : ''}</b><span>비교과 포인트${r.pt !== null ? ` (${r.pt}%)` : ''}</span></div>
       <div class="kpi"><b>${s.gpa ?? '–'}</b><span>평균 평점 · 진행률 ${r.items}%</span></div>

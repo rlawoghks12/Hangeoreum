@@ -2,6 +2,9 @@
 import { REQ, myGyoTerm, hasReq, courseById, countsFor, isGyo, isMajor } from './data/catalog.js';
 import { isSingle } from './data/units.js';
 import { st } from './store.js';
+import { AREAS, SEL_RULE } from './planner.js';
+import { officialOn } from './data/catalog.js';
+import { unitById } from './data/units.js';
 import { credits, points, termOf, semLabel, SEMS, capOf, ptGoalOf } from './planner.js';
 import { GP } from './ui.js';
 
@@ -40,6 +43,18 @@ export function stats(rm, yr = 2026){
   if(rm.t1) lack(s.t1, REQ.track, '1트랙', '1트랙'); else s.warns.push({lv:'w', t:'1트랙이 아직 정해지지 않았어요.'});
   if(rm.t2) lack(s.t2, REQ.track, '2트랙', '2트랙'); else s.warns.push({lv:'w', t:'2트랙이 아직 정해지지 않았어요.'});
   lack(s.gyo, REQ.gyo, '교양', '교양');
+  // 선택필수교양: 영역 4개 이상(유학생 3개)에서 1과목 이상, 모두 15학점
+  const col = (unitById(st.profile.unit) || {}).col;
+  if(officialOn() && col !== 'fp'){
+    const sel = rm.sems.flatMap(m => m.items).filter(x => x.row === 'course' && x.status !== 'fail' && x.cat === '선택필수교양');
+    const cr = sel.reduce((a, x) => a + (x.cr || 0), 0), got = AREAS.filter(a => sel.some(x => x.area === a)), none = sel.filter(x => !AREAS.includes(x.area)).length, need = col === 'glo' ? SEL_RULE.areasGlo : SEL_RULE.areas;
+    s.sel = {cr, need, areas:got, none, n:sel.length};
+    if(cr < SEL_RULE.credits) s.warns.push({lv:'x', fix:'교양', t:`선택필수교양 계획이 ${cr}학점이에요. ${SEL_RULE.credits}학점이 필요해요.`});
+    if(got.length < need){
+      if(none) s.warns.push({lv:'w', fix:'area', t:`선택필수교양 ${none}과목의 영역을 아직 고르지 않았어요. 지금 확인된 영역은 ${got.length}개이고, ${need}개 영역 이상이 필요해요.`});
+      else if(sel.length) s.warns.push({lv:'x', fix:'교양', t:`선택필수교양이 ${got.length}개 영역뿐이에요. ${need}개 영역 이상에서 1과목 이상 들어야 해요. 남은 영역: ${AREAS.filter(a => !got.includes(a)).map(a => a.replace(' 상상력', '').replace('적', '')).join(', ')}`});
+    }
+  }
   lack(s.total, REQ.total, '총');
   if(REQ.pt && s.pt.plan < REQ.pt) s.warns.push({lv:'w', fix:'extra', t:`비교과 계획이 ${s.pt.plan}pt로 목표 ${REQ.pt}pt보다 적어요.`});
   if(!hasReq()) s.warns.push({lv:'i', t:'졸업요건 기준이 아직 입력되지 않아 학점 점검은 하지 않았어요.'});
