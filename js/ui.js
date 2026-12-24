@@ -28,7 +28,7 @@ export function openModal(html, wide, must = false){
   const h = m.querySelector('h3'); if(h) h.id = 'mTitle';   // 스크린리더가 모달 제목을 읽어요
   bg.classList.add('on');
   const f = m.querySelector('[autofocus]') || m.querySelector('input,select,textarea,button');
-  if(f) setTimeout(() => f.focus(), 30);
+  if(f) setTimeout(() => { if(!m.contains(document.activeElement)) f.focus(); }, 30);   // 벌써 다른 칸에 입력 중이면 옮기지 않아요
 }
 export function closeModal(force){
   if(sticky && force !== true) return;

@@ -13,6 +13,7 @@ import { esc, act, onChange, onInput, rerender, openModal, closeModal, toast, ba
 import { trackSelect } from './profile.js';
 
 const ui = {tab:'course', grp:'', cat:'', term:'', q:'', year:null};
+export const showYear = y => { ui.year = y; };   // 홈의 8학기 여정에서 학기를 누르면 그 학년으로 열어요
 const ROWCLS = {course:'c-base', extra:'r-extra', system:'r-system', outside:'r-outside'};
 const yr = () => +st.profile.entry;
 const cur = () => +st.profile.cur;
@@ -533,6 +534,9 @@ act('itemSave', el => {
     const why = check(rm, 'i:' + x.uid, to, x.row);
     if(why){ toast(why, 'bad'); return; }
   }
+  // 거절될 입력은 아무것도 바꾸기 전에 먼저 확인해요
+  const w = cleanW(Object.fromEntries([...document.querySelectorAll('.wgrid input')].map(n => [n.dataset.w, n.value])));
+  const sum = Object.values(w).reduce((a, b) => a + b, 0); if(sum > 100){ toast(`평가 비중 합계가 ${sum}%예요. 100%를 넘지 않게 고쳐 주세요.`, 'bad'); return; }
   x.name = document.getElementById('ie-name').value.trim() || x.name;
   if(x.row === 'course'){ x.cat = document.getElementById('ie-cat').value; x.cr = Math.max(1, Math.min(6, +document.getElementById('ie-cr').value || x.cr)); x.grade = document.getElementById('ie-gr').value; }
   if(x.row === 'extra') x.pt = Math.max(0, +document.getElementById('ie-pt').value || 0);
@@ -540,8 +544,7 @@ act('itemSave', el => {
   x.note = document.getElementById('ie-note').value.trim();
   if(x.row === 'course'){
     x.ev = [...document.querySelectorAll('#ie-ev .on')].map(b => b.dataset.v);
-    x.w = cleanW(Object.fromEntries([...document.querySelectorAll('.wgrid input')].map(n => [n.dataset.w, n.value])));
-    const sum = Object.values(x.w).reduce((a, b) => a + b, 0); if(sum > 100){ toast(`평가 비중 합계가 ${sum}%예요. 100%를 넘지 않게 고쳐 주세요.`, 'bad'); return; }
+    x.w = w;
     x.season = document.getElementById('ie-season').checked;
     const ar = document.getElementById('ie-area'); if(ar) x.area = ar.value;
   }

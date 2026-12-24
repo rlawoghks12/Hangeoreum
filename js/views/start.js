@@ -42,9 +42,9 @@ function step1(){
     return us.length ? `<optgroup label="${COL[col][y]}">${us.map(x => `<option value="${x.id}" ${x.id === p.unit ? 'selected' : ''}>${esc(uname(x, y))}${x.aud ? ` · ${x.aud}` : ''}</option>`).join('')}</optgroup>` : '';
   }).join('');
   const tiles = UNITS.filter(x => !x.aud && avail(x, y)).map(x => { const t = themeOf(x.id), on = x.id === p.unit;
-    return `<button class="utile" style="--c:${t.c}" data-act="wUnit" data-id="${x.id}" aria-pressed="${on}"><span class="ud" aria-hidden="true"></span>${esc(uname(x, y))}</button>`; }).join('');
+    return `<button class="utile" style="--c:${t.c}" data-act="wUnit" data-id="${x.id}" aria-pressed="${on}"><span class="ud" style="--th:${t.c}" aria-hidden="true"><svg viewBox="0 0 40 40">${t.m}</svg></span>${esc(uname(x, y))}</button>`; }).join('');
   const cu = unitById(p.unit);
-  return `<h2>어느 학부(과)에 다니고 있나요?</h2><p class="desc">고른 학부의 색과 그림으로 앱 전체가 바뀌어요.</p>
+  return `<h2>어느 학부(과)에 다니고 있나요?</h2><p class="desc">학과마다 색, 그림, 화면 모양이 달라요. 골라서 바로 확인해 보세요.</p>
     <div class="utiles" role="group" aria-label="학부(과) 고르기">${tiles}</div>
     <div class="wform">
       <label class="f" for="w-unit">목록에서 찾기 <span class="muted">(외국인 유학생·성인학습자·계약학과 포함)</span></label><select id="w-unit" data-ch="w1" data-k="unit">${groups}</select>
@@ -54,7 +54,7 @@ function step1(){
       </div>
       <label class="f" for="w-name">이름 또는 닉네임 <span class="muted">(선택)</span></label><input id="w-name" type="text" data-in="w1" data-k="name" value="${esc(p.name)}" placeholder="예: 한성이">
     </div>
-    ${cu ? `<div class="uchosen">${artSvg(p.unit)}<span><b>${esc(uname(cu, y))} · ${y}학번 · ${semLabel(+p.cur)}</b>로 시작해요</span></div>` : ''}
+    ${cu ? `<div class="uchosen uhero">${artSvg(p.unit)}<span><b>${esc(uname(cu, y))} · ${y}학번 · ${semLabel(+p.cur)}</b>로 시작해요<br><span class="say">${themeOf(p.unit).say}</span></span></div>` : ''}
     <div class="row wnav"><button class="btn lime right" data-act="wGo" data-to="2">다음 →</button></div>${loginHint()}`;
 }
 

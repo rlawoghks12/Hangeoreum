@@ -1,6 +1,6 @@
-// 학부별 테마: 대표색 1개 + 플랫 일러스트 1장 (화면 구조는 모든 학부가 같아요)
+// 학부(과)별 그림과 테마 적용. 학과마다 다른 설정은 skins.js에 있어요.
 // 연한색·글자색은 CSS에서 대표색(--th)을 섞어 만들어서 다크 모드에서도 자동으로 맞춰져요.
-import { unitById } from './units.js';
+import { SKINS, BASE_SKIN, yOf, linePath } from './skins.js';
 
 const ART = {
   book: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M70 40 Q95 30 120 42 L120 92 Q95 80 70 90Z" fill="${c}"/><path d="M170 40 Q145 30 120 42 L120 92 Q145 80 170 90Z" fill="${c}" opacity=".7"/><path d="M80 54 Q98 48 112 54 M80 64 Q98 58 112 64 M128 54 Q142 48 160 54" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
@@ -14,31 +14,34 @@ const ART = {
   flow: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M104 45 h32 M151 56 v8 q0 8 -8 8 h-8 M89 56 v8 q0 8 8 8 h8" stroke="#101418" stroke-width="3" fill="none"/><rect x="74" y="34" width="30" height="22" rx="5" fill="${c}"/><rect x="136" y="34" width="30" height="22" rx="5" fill="#fff" stroke="${c}" stroke-width="3"/><rect x="105" y="72" width="30" height="22" rx="5" fill="#101418"/>`,
   bulb: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M120 22a24 24 0 0 0-14 43c3 2 4 5 4 8v4h20v-4c0-3 1-6 4-8a24 24 0 0 0-14-43z" fill="${c}"/><rect x="110" y="81" width="20" height="5" rx="2" fill="#101418"/><rect x="113" y="89" width="14" height="5" rx="2" fill="#101418"/><path d="M86 30 l-8-6 M154 30 l8-6 M80 52 h-10 M160 52 h10" stroke="#101418" stroke-width="3" stroke-linecap="round"/>`,
   quill: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><rect x="74" y="40" width="58" height="46" rx="6" fill="#101418"/><rect x="80" y="48" width="46" height="30" rx="3" fill="${c}"/><path d="M89 56 l14 7 l-14 7z" fill="#fff"/><path d="M170 22 c-26 6 -40 26 -44 54 l6 2 c10 -24 24 -40 38 -56z" fill="#fff" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`,
-  nodes: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M84 38 L120 60 L84 82 M120 60 L156 34 M120 60 L156 84 M84 38 L84 82" stroke="${c}" stroke-width="3"/><circle cx="84" cy="38" r="9" fill="${c}"/><circle cx="84" cy="82" r="9" fill="${c}"/><circle cx="120" cy="60" r="13" fill="#101418"/><circle cx="156" cy="34" r="9" fill="#8fd0ff" stroke="#101418" stroke-width="2"/><circle cx="156" cy="84" r="9" fill="${c}"/>`,
+  nodes: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M84 38 L120 60 L84 82 M120 60 L156 34 M120 60 L156 84 M84 38 L84 82" stroke="${c}" stroke-width="3" fill="none"/><circle cx="84" cy="38" r="9" fill="${c}"/><circle cx="84" cy="82" r="9" fill="${c}"/><circle cx="120" cy="60" r="13" fill="#101418"/><circle cx="156" cy="34" r="9" fill="#8fd0ff" stroke="#101418" stroke-width="2"/><circle cx="156" cy="84" r="9" fill="${c}"/>`,
   shield: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M120 18 l34 12 v24 c0 22 -16 36 -34 42 c-18 -6 -34 -20 -34 -42 v-24z" fill="${c}"/><path d="M112 56 v-7 a8 8 0 0 1 16 0 v7" stroke="#fff" stroke-width="4" fill="none"/><rect x="106" y="55" width="28" height="22" rx="4" fill="#fff"/><circle cx="120" cy="65" r="3.5" fill="${c}"/>`,
   car: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M60 92 h120" stroke="#101418" stroke-width="2" stroke-dasharray="10 8"/><path d="M76 76 v-12 c0-6 4-10 10-11 l10-15 h44 l14 15 c6 1 10 5 10 11 v12z" fill="${c}"/><path d="M102 42 h14 v12 h-22z M122 42 h14 l10 12 h-24z" fill="#fff"/><circle cx="94" cy="78" r="9" fill="#101418"/><circle cx="146" cy="78" r="9" fill="#101418"/>`,
   robot: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M120 22 v10" stroke="#101418" stroke-width="3"/><circle cx="120" cy="20" r="5" fill="#8fd0ff" stroke="#101418" stroke-width="2"/><rect x="88" y="32" width="64" height="44" rx="12" fill="${c}"/><circle cx="108" cy="54" r="7" fill="#fff"/><circle cx="132" cy="54" r="7" fill="#fff"/><rect x="100" y="80" width="40" height="18" rx="5" fill="#101418"/>`,
   globe: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><circle cx="120" cy="58" r="32" fill="#fff" stroke="${c}" stroke-width="4"/><ellipse cx="120" cy="58" rx="14" ry="32" fill="none" stroke="${c}" stroke-width="3"/><path d="M88 58 h64 M94 42 h52 M94 74 h52" stroke="${c}" stroke-width="3"/>`,
   bag: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M100 44 v-8 h24 v8" stroke="#101418" stroke-width="4" fill="none"/><rect x="80" y="44" width="64" height="44" rx="8" fill="${c}"/><rect x="80" y="60" width="64" height="5" fill="#101418"/><circle cx="156" cy="40" r="16" fill="#fff" stroke="#101418" stroke-width="3"/><path d="M156 32 v8 l6 4" stroke="#101418" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  hangul: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M78 24 h70 a10 10 0 0 1 10 10 v38 a10 10 0 0 1 -10 10 h-40 l-16 16 v-16 h-14 a10 10 0 0 1 -10 -10 v-38 a10 10 0 0 1 10 -10z" fill="${c}"/><path d="M88 38 h22 c0 14 -6 24 -18 32 M128 34 v40 M128 52 h12" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ship: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><rect x="84" y="46" width="20" height="16" fill="${c}"/><rect x="106" y="46" width="20" height="16" fill="#8fd0ff"/><rect x="95" y="29" width="20" height="16" fill="#101418"/><path d="M134 62 v-34 h16 v34z" fill="#fff" stroke="#101418" stroke-width="2"/><rect x="138" y="34" width="8" height="6" fill="${c}"/><path d="M70 62 h100 l-14 26 h-72z" fill="${c}"/><path d="M64 94 q9 -8 18 0 t18 0 t18 0 t18 0 t18 0 t18 0" stroke="#101418" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  clap: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><rect x="76" y="46" width="88" height="48" rx="5" fill="#101418"/><path d="M75 44 l84 -24 l4 13 l-84 24z" fill="${c}"/><path d="M92 39 l10 11 M112 33 l10 11 M132 28 l10 11" stroke="#fff" stroke-width="6"/><path d="M112 58 l22 12 l-22 12z" fill="#fff"/>`,
+  handbag: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M88 46 v-8 a14 14 0 0 1 28 0 v8" stroke="#101418" stroke-width="4" fill="none"/><path d="M76 44 h52 l7 46 h-66z" fill="${c}"/><circle cx="102" cy="58" r="5" fill="#fff"/><path d="M138 62 c2 14 10 22 32 24 v6 h-20 c-8 0 -11 -6 -12 -12 v14 h-4 v-26z" fill="#101418"/>`,
+  stack: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M120 60 l44 18 l-44 18 l-44 -18z" fill="#101418"/><path d="M120 40 l44 18 l-44 18 l-44 -18z" fill="#8fd0ff"/><path d="M120 18 l44 19 l-44 19 l-44 -19z" fill="${c}"/><path d="M108 32 l-9 5 l9 5 M132 32 l9 5 l-9 5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  rocket: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M106 72 l-16 14 l18 2z M134 72 l16 14 l-18 2z" fill="#101418"/><path d="M120 12 c17 15 20 36 15 66 h-30 c-5 -30 -2 -51 15 -66z" fill="${c}"/><circle cx="120" cy="42" r="8" fill="#fff" stroke="#101418" stroke-width="3"/><path d="M111 82 q9 26 18 0z" fill="#8fd0ff"/><circle cx="84" cy="34" r="3" fill="#101418"/><circle cx="160" cy="50" r="3" fill="#101418"/>`,
+  summit: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M120 26 l44 22 h-88z" fill="${c}"/><path d="M88 52 h10 v28 h-10z M108 52 h10 v28 h-10z M126 52 h10 v28 h-10z M144 52 h10 v28 h-10z" fill="#fff" stroke="#101418" stroke-width="2"/><rect x="76" y="81" width="88" height="10" fill="#101418"/><path d="M120 26 v-16 h18 l-4 5 l4 5 h-18" fill="#8fd0ff" stroke="#101418" stroke-width="2"/>`,
+  stamp: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><rect x="80" y="18" width="58" height="76" rx="5" fill="#fff" stroke="#101418" stroke-width="2.5"/><path d="M90 34 h38 M90 45 h38 M90 56 h22" stroke="#101418" stroke-width="3" stroke-linecap="round"/><circle cx="142" cy="74" r="19" fill="${c}"/><path d="M133 74 l7 7 l12 -13" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  cloche: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><circle cx="120" cy="30" r="6" fill="#101418"/><path d="M80 78 a40 42 0 0 1 80 0z" fill="${c}"/><path d="M92 70 a28 28 0 0 1 16 -22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="68" y="80" width="104" height="9" rx="4.5" fill="#101418"/>`,
+  compact: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><circle cx="104" cy="40" r="22" fill="#fff" stroke="${c}" stroke-width="6"/><path d="M95 45 l16 -14" stroke="#8fd0ff" stroke-width="4" stroke-linecap="round"/><ellipse cx="104" cy="78" rx="28" ry="15" fill="${c}"/><ellipse cx="104" cy="75" rx="19" ry="8" fill="#fff" opacity=".65"/><path d="M146 92 l6 -40" stroke="#101418" stroke-width="7" stroke-linecap="round"/><path d="M144 50 q-2 -20 12 -30 q8 16 4 32z" fill="${c}"/>`,
+  magnify: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M138 72 l24 22" stroke="#101418" stroke-width="10" stroke-linecap="round"/><circle cx="112" cy="50" r="32" fill="#fff" stroke="${c}" stroke-width="7"/><path d="M97 64 v-10 M112 64 v-20 M127 64 v-28" stroke="${c}" stroke-width="8"/>`,
+  tablet: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><rect x="74" y="26" width="76" height="62" rx="8" fill="#101418"/><rect x="81" y="33" width="62" height="48" rx="3" fill="#fff"/><path d="M89 70 c10 -34 18 10 28 -12 s12 -8 18 -14" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M136 48 l26 -30 l8 7 l-26 30 l-10 3z" fill="${c}" stroke="#101418" stroke-width="2" stroke-linejoin="round"/>`,
+  chip: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M104 18 v80 M120 18 v80 M136 18 v80 M80 42 h80 M80 58 h80 M80 74 h80" stroke="#101418" stroke-width="4"/><rect x="90" y="28" width="60" height="60" rx="8" fill="${c}"/><path d="M120 38 l5 15 l15 5 l-15 5 l-5 15 l-5 -15 l-15 -5 l15 -5z" fill="#fff"/>`,
+  cap: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M94 54 v22 c14 12 38 12 52 0 v-22z" fill="#101418"/><path d="M120 24 l52 22 l-52 22 l-52 -22z" fill="${c}"/><path d="M120 46 l40 6 v24" stroke="#8fd0ff" stroke-width="3.5" fill="none"/><circle cx="160" cy="80" r="5" fill="#8fd0ff"/>`,
+  perfume: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><rect x="110" y="14" width="20" height="15" rx="2" fill="#101418"/><rect x="106" y="29" width="28" height="7" fill="#8fd0ff"/><path d="M102 38 h36 l14 14 v32 a10 10 0 0 1 -10 10 h-44 a10 10 0 0 1 -10 -10 v-32z" fill="${c}"/><rect x="102" y="58" width="36" height="22" rx="2" fill="#fff"/><path d="M110 66 h20 M114 73 h12" stroke="#101418" stroke-width="2.5"/>`,
+  monitor: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M112 78 h16 v12 h14 v5 h-44 v-5 h14z" fill="#101418"/><rect x="72" y="20" width="96" height="60" rx="7" fill="${c}"/><path d="M110 32 l24 14 l-24 14z" fill="#fff"/><path d="M82 71 h76" stroke="#fff" stroke-width="3" opacity=".5"/><path d="M82 71 h30" stroke="#fff" stroke-width="3"/><circle cx="112" cy="71" r="4" fill="#fff"/>`,
+  room: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M148 8 v18" stroke="#101418" stroke-width="3"/><path d="M134 40 a14 14 0 0 1 28 0z" fill="#8fd0ff" stroke="#101418" stroke-width="2"/><path d="M84 32 a6 6 0 0 1 12 0 v28 h32 a5 5 0 0 1 5 5 v9 h-49z" fill="${c}"/><path d="M89 74 l-5 20 M128 74 l5 20" stroke="#101418" stroke-width="4" stroke-linecap="round"/><path d="M74 95 h92" stroke="#101418" stroke-width="2"/>`,
+  factory: c => `<circle cx="120" cy="58" r="50" fill="var(--th-soft2)"/><path d="M144 24 h14 l4 66 h-22z" fill="#101418"/><path d="M76 90 v-34 l22 -14 v14 l22 -14 v14 l22 -14 v48z" fill="${c}"/><path d="M86 68 h10 v10 h-10z M106 68 h10 v10 h-10z M126 68 h10 v10 h-10z" fill="#fff"/><path d="M150 16 a10 10 0 0 1 20 0 M144 14 a16 16 0 0 1 32 0" stroke="#8fd0ff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
 };
 
-// 학부(과) id → [대표색, 그림, 그림 이름]
-const BY_UNIT = {
-  hum_h: ['#7a4bd1', 'book', '펼친 책'], hum_art: ['#d6336c', 'palette', '팔레트'], soc: ['#0b8a6b', 'talk', '대화 말풍선'],
-  des_f: ['#c2410c', 'hanger', '옷걸이와 드레스'], des_i: ['#e8590c', 'pen', '펜 도구 곡선'], des_b: ['#c2255c', 'mirror', '거울과 립스틱'],
-  cse: ['#2457d6', 'code', '코드 창'], me: ['#0c7ea8', 'gear', '톱니바퀴와 전기'], ise: ['#5c7c0a', 'flow', '공정 흐름도'],
-  cc_free: ['#f59f00', 'bulb', '아이디어 전구'], cc_lit: ['#9c36b5', 'quill', '깃펜과 영상'], cc_ai: ['#4c6ef5', 'nodes', '신경망 노드'],
-  cc_sec: ['#2b8a3e', 'shield', '방패와 자물쇠'], cc_mob: ['#1098ad', 'car', '자동차'], cc_robot: ['#3b5bdb', 'robot', '로봇'],
-};
-// 단과대 그룹 테마 (외국인 유학생 · 성인학습자·계약학과)
-const BY_COL = { glo: ['#e03131', 'globe', '지구본'], fp: ['#495057', 'bag', '서류가방과 시계'] };
-const BASE = ['#101418', 'code', '한걸음'];
-
-export function themeOf(unitId){
-  const u = unitById(unitId);
-  const [c, art, label] = BY_UNIT[unitId] || (u && BY_COL[u.col]) || BASE;
-  return { c, art, label };
-}
+// 학부(과)마다 색·그림·화면 모양이 있어요 → js/data/skins.js
+export function themeOf(unitId){ return SKINS[unitId] || BASE_SKIN; }
 // 장식용 그림 (스크린리더는 건너뛰어요)
 export function artSvg(unitId, cls = ''){
   const t = themeOf(unitId);
@@ -64,4 +67,13 @@ export function applyUnitTheme(unitId){
   const t = themeOf(unitId), r = document.documentElement;
   r.style.setProperty('--th', t.c);
   r.dataset.unit = unitId || '';
+  r.dataset.skin = t.skin;
+}
+// 학과별 8학기 여정. sems: [{label, name, done, total, state:'done'|'cur'|'past'|'next'}]
+export function journey(unitId, sems, cur){
+  const t = themeOf(unitId);
+  return `<section class="jny l-${t.line}" aria-labelledby="jnyH"><div class="row"><h2 id="jnyH">${t.way}</h2><span class="muted">학기를 누르면 그 학기 계획을 볼 수 있어요</span></div>
+    <div class="jw"><svg class="jl" viewBox="0 0 800 100" preserveAspectRatio="none" aria-hidden="true"><path class="all" d="${linePath(t.line, 7)}"/>${cur > 0 ? `<path class="go" d="${linePath(t.line, cur)}"/>` : ''}</svg>
+      <ol>${sems.map((s, i) => `<li style="--y:${yOf(t.line, i)}"><button class="js ${s.state}" data-act="jSem" data-sem="${i}" ${i === cur ? 'aria-current="step"' : ''} aria-label="${s.name}, ${s.total ? `${s.total}개 중 ${s.done}개 완료` : '계획 없음'}${i === cur ? ', 지금 학기' : ''}">
+        <svg viewBox="0 0 40 40" aria-hidden="true">${t.m}</svg><b>${s.label}</b><small>${i === cur ? '지금' : s.total ? `${s.done}/${s.total}` : '–'}</small></button></li>`).join('')}</ol></div></section>`;
 }

@@ -684,3 +684,135 @@ input,select,textarea,button{font-weight:500}
 /* ===== 구글 로그인 버튼 ===== */
 .gbtn{width:100%;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #747775;margin-top:6px}
 .gbtn:hover{background:#f6f8fb}
+
+/* =====================================================================
+   v6: 학과별 화면 (data-skin은 js/data/skins.js가 정해요)
+   바뀌는 것: 첫 배너 배경, 카드 모서리·머리선, 8학기 여정 · 안 바뀌는 것: 배치, 버튼 이름
+   ===================================================================== */
+.uhero{position:relative;overflow:hidden;isolation:isolate}
+.uhero .say{font-weight:700;color:var(--th-ink)}
+.uhero .say+p{margin-top:4px}
+/* 8학기 여정 */
+.jny{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px 14px;margin-bottom:18px}
+.jny h2{margin:0;font-size:19px;letter-spacing:-.3px}
+.jw{position:relative;margin-top:8px}
+.jl{pointer-events:none;position:absolute;left:0;top:26px;width:100%;height:58px;overflow:visible}
+.jl path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.jl .all{stroke:var(--line2);stroke-width:3}.jl .go{stroke:var(--th);stroke-width:4}
+.jw ol{position:relative;z-index:1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.jw li{display:flex;justify-content:center;align-items:flex-start;padding-top:calc(var(--y)*.58px)}
+.js{display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:0;min-width:44px;line-height:1.25;border-radius:10px}
+.js svg{width:52px;height:52px;overflow:visible;transition:transform .15s}
+.js:hover svg{transform:translateY(-3px)}
+.js b{font-size:14px}.js small{font-size:12px;color:var(--sub);font-weight:600}
+.js .f,.utile .ud .f{fill:var(--card);stroke:var(--faint);stroke-width:2.2;stroke-linejoin:round}
+.js :is(.k,.o),.utile .ud :is(.k,.o){fill:none;stroke:var(--faint);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.js :is(.d,.e),.utile .ud :is(.d,.e){fill:var(--faint)}
+.js.past .f{stroke:var(--th);fill:var(--th-soft)}.js.past :is(.k,.o),.js.done .o{stroke:var(--th)}.js.past :is(.d,.e),.js.done .e{fill:var(--th)}
+.js.done .f{fill:var(--th);stroke:var(--th)}.js.done .k{stroke:#fff}.js.done .d{fill:#fff}
+.js.cur .f{fill:var(--hl);stroke:#0f1f3a}.js.cur :is(.k,.o){stroke:#0f1f3a}.js.cur :is(.d,.e){fill:#0f1f3a}
+.js.cur small{background:var(--solid);color:var(--on-solid);border-radius:999px;padding:1px 8px}
+/* 길 모양 */
+.l-thread .jl path{stroke-dasharray:9 8}
+.l-route .jl path{stroke-dasharray:2 9}
+.l-belt .jl .all{stroke-width:16;stroke:var(--track)}.l-belt .jl .go{stroke-width:16;stroke:var(--th-soft2)}
+.l-road .jl .all{stroke-width:18;stroke:var(--track)}.l-road .jl .go{stroke-width:18;stroke:var(--th-soft2)}
+.l-arm .jl path{stroke-width:9}
+.l-net .jl .all{stroke-width:2;stroke-dasharray:4 5}
+/* 학과 고르기 타일 */
+.utile .ud{width:36px;height:36px}
+.utile .ud svg{width:26px;height:26px}.utile .ud::after,.utile[aria-pressed=true] .ud::after{content:none}
+.utile .ud .f{stroke:var(--c)}.utile .ud :is(.k,.o){stroke:var(--c)}.utile .ud :is(.d,.e){fill:var(--c)}
+.uchosen.uhero{display:flex;padding:18px 20px;margin-bottom:0}.uchosen.uhero .uart{display:block;width:104px;flex:none}
+
+/* ---- 배경과 카드 모양 ---- */
+:root{--pt:color-mix(in srgb,var(--th) 17%,transparent)}
+/* 책장: 줄노트 + 여백선 */
+[data-skin=paper]{--radius:6px}
+[data-skin=paper] .uhero{border-radius:6px;padding-left:52px;background:linear-gradient(90deg,transparent 34px,var(--th) 34px 36px,transparent 36px),repeating-linear-gradient(transparent 0 27px,var(--pt) 27px 28px),var(--th-soft)}
+/* 원고지: 네모 칸 */
+[data-skin=manuscript]{--radius:4px}
+[data-skin=manuscript] .uhero{border-radius:4px;border:2px solid var(--th);background:linear-gradient(90deg,var(--th-soft) 45%,transparent),linear-gradient(var(--pt) 1px,transparent 1px) 0 0/30px 30px,linear-gradient(90deg,var(--pt) 1px,transparent 1px) 0 0/30px 30px,var(--th-soft)}
+/* 캔버스: 물감 */
+[data-skin=canvas]{--radius:20px}
+[data-skin=canvas] .uhero{border-radius:32px 14px 38px 18px;background:radial-gradient(circle at 96% 8%,color-mix(in srgb,#ffb02e 45%,var(--card)) 0 90px,transparent 91px),radial-gradient(circle at 74% 112%,color-mix(in srgb,#4dabf7 40%,var(--card)) 0 100px,transparent 101px),var(--th-soft)}
+/* 그래프 용지 */
+[data-skin=chart]{--radius:8px}
+[data-skin=chart] .uhero{border-radius:8px;border-left:6px solid var(--th);background:linear-gradient(90deg,var(--th-soft) 50%,transparent 74%),linear-gradient(var(--pt) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--pt) 1px,transparent 1px) 0 0/22px 22px,var(--th-soft)}
+/* 바느질: 안쪽 점선 */
+[data-skin=stitch]{--radius:16px}
+[data-skin=stitch] .uhero{border-radius:20px;outline:2.5px dashed var(--th);outline-offset:-10px;padding:32px 36px;background:repeating-linear-gradient(45deg,transparent 0 9px,color-mix(in srgb,var(--th) 6%,transparent) 9px 10px),var(--th-soft)}
+[data-skin=stitch] #app .card{outline:1.5px dashed var(--th-soft2);outline-offset:-7px}
+/* 아트보드: 점 격자 + 조절점 */
+[data-skin=artboard]{--radius:2px}
+[data-skin=artboard] .uhero{border-radius:0;border:2px solid var(--th);overflow:visible;background:radial-gradient(var(--pt) 1.500px,transparent 1.600px) 0 0/16px 16px,var(--th-soft)}
+[data-skin=artboard] .uhero::before,[data-skin=artboard] .uhero::after{content:"";position:absolute;width:11px;height:calc(100% + 11px);top:-7px;background:linear-gradient(var(--card),var(--card)) 2px 2px/7px 7px no-repeat,linear-gradient(var(--th),var(--th)) 0 0/11px 11px no-repeat,linear-gradient(var(--card),var(--card)) 2px calc(100% - 2px)/7px 7px no-repeat,linear-gradient(var(--th),var(--th)) 0 100%/11px 11px no-repeat}
+[data-skin=artboard] .uhero::before{left:-7px}[data-skin=artboard] .uhero::after{right:-7px}
+/* 화장품: 둥근 모서리와 색상 칩 */
+[data-skin=gloss]{--radius:24px}
+[data-skin=gloss] .uhero{border-radius:36px;padding-bottom:44px}
+[data-skin=gloss] .uhero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--th) 25%,#fff) 0 20%,color-mix(in srgb,var(--th) 45%,#fff) 0 40%,color-mix(in srgb,var(--th) 70%,#fff) 0 60%,var(--th) 0 80%,color-mix(in srgb,var(--th) 70%,#000) 0)}
+/* 어두운 배너 공통 */
+:is([data-skin=terminal],[data-skin=vault],[data-skin=star],[data-skin=film],[data-skin=blueprint]) .uhero{--sub:#c3cfe2;--card:#1a2740;--text:#fff;--th-soft2:color-mix(in srgb,var(--th) 45%,#fff);--th-ink:#a9d8ff;color:#fff}
+/* 터미널: 창 막대 */
+[data-skin=terminal]{--radius:10px}
+[data-skin=terminal] .uhero{border-radius:12px;padding-top:54px;background:radial-gradient(circle at 20px 16px,#ff6b6b 0 5px,transparent 6px),radial-gradient(circle at 38px 16px,#ffd43b 0 5px,transparent 6px),radial-gradient(circle at 56px 16px,#51cf66 0 5px,transparent 6px),linear-gradient(#22304a 32px,#0e1728 32px)}
+[data-skin=terminal] .uhero .say::before{content:"$ ";color:#51cf66}
+/* 회로 기판 */
+[data-skin=circuit]{--radius:4px}
+[data-skin=circuit] .uhero{border-radius:0;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);background:linear-gradient(90deg,var(--th-soft) 50%,transparent 74%),radial-gradient(circle at 20px 20px,var(--th) 0 3px,transparent 4px) 0 0/80px 40px,linear-gradient(transparent 19px,var(--pt) 19px 21px,transparent 21px) 0 0/80px 40px,var(--th-soft)}
+/* 생산 라인: 안전 줄무늬 */
+[data-skin=belt]{--radius:6px}
+[data-skin=belt] .uhero{border-radius:6px;padding-bottom:42px}
+[data-skin=belt] .uhero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(-45deg,var(--th) 0 14px,var(--th-soft2) 14px 28px)}
+/* 밤하늘 */
+[data-skin=star]{--radius:18px}
+[data-skin=star] .uhero{border-radius:24px;background:radial-gradient(circle at 12% 20%,#fff 0 1.500px,transparent 2px),radial-gradient(circle at 44% 12%,#ffe066 0 2px,transparent 2.500px),radial-gradient(circle at 58% 78%,#fff 0 1.500px,transparent 2px),radial-gradient(circle at 70% 26%,#fff 0 2px,transparent 2.500px),radial-gradient(circle at 93% 16%,#ffe066 0 2.500px,transparent 3px),radial-gradient(circle at 32% 90%,#fff 0 1.500px,transparent 2px),#141c3a}
+/* 신경망 */
+[data-skin=net]{--radius:14px}
+[data-skin=net] .uhero{border-radius:20px;background:linear-gradient(90deg,var(--th-soft) 50%,transparent 74%),radial-gradient(circle,var(--pt) 0 4px,transparent 4.500px) 0 0/56px 56px,linear-gradient(45deg,transparent 49.200%,var(--pt) 49.200% 50.800%,transparent 50.800%) 28px 28px/56px 56px,linear-gradient(-45deg,transparent 49.200%,var(--pt) 49.200% 50.800%,transparent 50.800%) 28px 28px/56px 56px,var(--th-soft)}
+/* 금고 */
+[data-skin=vault]{--radius:8px}
+[data-skin=vault] .uhero{border-radius:8px;border:3px solid var(--th);background:repeating-radial-gradient(circle at 88% 50%,transparent 0 22px,rgba(255,255,255,.08) 22px 24px),#0d1f1a}
+/* 도로 */
+[data-skin=road]{--radius:14px}
+[data-skin=road] .uhero{border-radius:20px;padding-bottom:58px}
+[data-skin=road] .uhero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 48px) 0 13px/100% 4px no-repeat,#2b3547}
+/* 청사진 */
+[data-skin=blueprint]{--radius:4px}
+[data-skin=blueprint] .uhero{border-radius:4px;background:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px) 0 0/24px 24px,#1c3a8a}
+/* 세계 지도: 위선·경선 */
+[data-skin=world]{--radius:12px}
+[data-skin=world] .uhero{border-radius:16px;background:linear-gradient(90deg,var(--th-soft) 50%,transparent 74%),repeating-radial-gradient(ellipse 40% 130% at 85% 50%,transparent 0 30px,var(--pt) 30px 31.500px),repeating-linear-gradient(transparent 0 33px,var(--pt) 33px 34px),var(--th-soft)}
+/* 필름 */
+[data-skin=film]{--radius:4px}
+[data-skin=film] .uhero{border-radius:4px;padding:44px 30px;background:repeating-linear-gradient(90deg,transparent 0 10px,#e8eef8 10px 24px,transparent 24px 34px) 0 9px/100% 12px no-repeat,repeating-linear-gradient(90deg,transparent 0 10px,#e8eef8 10px 24px,transparent 24px 34px) 0 calc(100% - 9px)/100% 12px no-repeat,#16161d}
+/* 결재 서류 */
+[data-skin=ledger]{--radius:3px}
+[data-skin=ledger] .uhero{border-radius:3px;border:1px solid var(--th);border-top:10px solid var(--th);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--th)}
+/* 메뉴판: 겹테두리 */
+[data-skin=menu]{--radius:10px}
+[data-skin=menu] .uhero{border-radius:14px;border:4px double var(--th);padding:32px 34px;background:radial-gradient(ellipse at 50% 0,var(--th-soft2),transparent 65%),var(--th-soft)}
+/* 평면도: 두꺼운 벽 */
+[data-skin=floor]{--radius:0px}
+[data-skin=floor] .uhero{border-radius:0;border:7px solid var(--th);background:linear-gradient(90deg,var(--pt) 1px,transparent 1px) 0 0/44px 100%,linear-gradient(var(--pt) 1px,transparent 1px) 0 0/100% 22px,var(--th-soft)}
+
+@media (max-width:900px){.uhero .uart{display:block;max-width:150px;order:-1}}
+@media (max-width:560px){
+  .jny{padding:16px 12px 10px}.jl{display:none}
+  .jw ol{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px}.jw li{padding-top:0}
+  .js svg{width:46px;height:46px}.js{min-width:60px}
+  .uhero .uart{max-width:120px}.uchosen.uhero .uart{width:76px}
+}
+@media print{.jny{display:none}.uhero{background:none!important;color:#000!important;clip-path:none!important}.uhero::before,.uhero::after{display:none!important}}
+/* 어두운 화면: 학과 색을 밝혀서 글자와 여정이 묻히지 않게 */
+:root{--jc:var(--th)}
+:root[data-ui-theme=dark],:root:not([data-ui-theme])[data-theme=dark]{--jc:color-mix(in srgb,var(--th) 62%,#fff);--th-ink:color-mix(in srgb,var(--th) 38%,#fff);--th-soft2:color-mix(in srgb,var(--th) 38%,var(--card))}
+@media (prefers-color-scheme:dark){:root:not([data-ui-theme]):not([data-theme=light]){--jc:color-mix(in srgb,var(--th) 62%,#fff);--th-ink:color-mix(in srgb,var(--th) 38%,#fff);--th-soft2:color-mix(in srgb,var(--th) 38%,var(--card))}}
+.jl .go{stroke:var(--jc)}
+.js.past .f,.js.past :is(.k,.o),.js.done .o{stroke:var(--jc)}.js.past :is(.d,.e),.js.done .e{fill:var(--jc)}
+.js.done .f{fill:var(--jc);stroke:var(--jc)}
+:root[data-ui-theme=dark] .js.done .k{stroke:#0b1424}:root[data-ui-theme=dark] .js.done .d{fill:#0b1424}
+@media (prefers-color-scheme:dark){:root:not([data-ui-theme]):not([data-theme=light]) .js.done .k{stroke:#0b1424}:root:not([data-ui-theme]):not([data-theme=light]) .js.done .d{fill:#0b1424}}
+nav.steps a.on::before{background:var(--jc)}nav.steps a.on svg{color:var(--jc)}
+@media (max-width:900px){.uhero>.uart{margin-left:-34px}}

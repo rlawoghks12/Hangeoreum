@@ -5,12 +5,18 @@ import { keyName, findCand, pairName } from '../data/units.js';
 import { SEMS, termOf, semLabel, semYear, credits, points, statusFor, capOf, ptGoalOf } from '../planner.js';
 import { stats, rates, cumulative } from '../metrics.js';
 import { esc, act, onInput, rerender, toast, gauge, bar, pct, STATUS, STATUS_CLS } from '../ui.js';
-import { findItem, pastNote } from './roadmap.js';
+import { findItem, pastNote, showYear } from './roadmap.js';
 import { openLater } from './explore.js';
-import { artSvg, themeOf } from '../data/themes.js';
+import { artSvg, themeOf, journey } from '../data/themes.js';
 import { unitById, uname } from '../data/units.js';
 
 let sel = null;   // 보고 있는 학기
+
+// 학과별 8학기 여정: 끝낸 학기 · 지금 · 앞으로를 학과에 맞는 그림으로 보여요
+const myJourney = (rm, cur) => journey(st.profile.unit, rm.sems.map((x, i) => {
+  const total = x.items.length, done = x.items.filter(k => k.status === 'done').length;
+  return { label:`${(i >> 1) + 1}-${(i % 2) + 1}`, name:semLabel(i), total, done, state: i === cur ? 'cur' : total && done === total ? 'done' : i < cur ? 'past' : 'next' };
+}), cur);
 
 // 학사 일정 D-day (관리자가 넣은 일정만 보여요. 없으면 안내만)
 function ddayCard(){
@@ -51,6 +57,7 @@ function detail(){
   return `
   <div class="pagehead">${artSvg(p.unit)}<h1>${p.name ? esc(p.name) + '님의 ' : ''}대시보드</h1><span class="phase">계획실행</span>
     <p>대표 로드맵 <b>★ ${esc(rm.title)}</b> 기준이에요. 학기 중·종강 후에 이수 여부와 성적, 포인트를 체크하면 달성률이 바로 바뀌어요.</p></div>
+  ${myJourney(rm, cur)}
   ${ddayCard()}
   <div class="dtop">
     <div class="tile navy"><h3>${sel === cur ? '재학 중' : sel < cur ? '지난 학기' : '계획 학기'} · ${semLabel(sel)} (${semYear(sel, yr())})</h3>
@@ -65,7 +72,7 @@ function detail(){
       <div class="muted" style="margin-top:6px">평균 평점 <b>${s.gpa ?? '–'}</b> / 4.5</div></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="rmNow">
     <div class="row"><h2 style="margin:0">나의 로드맵 현황</h2>
       <div class="semtabs right" role="tablist" aria-label="학기 선택">${[...Array(SEMS).keys()].map(i =>
         `<button class="${i === sel ? 'on' : ''} ${i === cur ? 'cur' : ''}" data-act="dSel" data-sem="${i}" title="${semLabel(i)}" aria-label="${semLabel(i)}">${(i >> 1) + 1}-${(i % 2) + 1}</button>`).join('')}</div></div>
@@ -126,6 +133,11 @@ function mentorCard(rm, m, i){
 }
 
 /* ---------- 액션 ---------- */
+act('jSem', el => {
+  const i = +el.dataset.sem;
+  if(isSimple()){ showYear(i >> 1); location.hash = '#roadmap'; return; }
+  sel = i; rerender(); document.getElementById('rmNow').scrollIntoView({behavior:'smooth', block:'start'});
+});
 act('dSel', el => { sel = +el.dataset.sem; rerender(); });
 onInput('dGoal', el => { const rm = rep(), i = isSimple() || sel === null ? +st.profile.cur : sel; rm.sems[i].goal = el.value; touch(rm); });
 const ORDER = ['plan', 'apply', 'done', 'fail'];
@@ -160,10 +172,12 @@ function simple(){
   <section class="hello uhero"><div>
     <span class="who">${esc(unitLabel())} · ${yr()}학번 · ${semLabel(cur)}</span>
     <h1>${p.name ? esc(p.name) + '님, ' : ''}${semLabel(cur)}도<br>한 걸음씩 가 볼까요?</h1>
+    <p class="say">${themeOf(p.unit).say}</p>
     <p>★ ${esc(rm.title)} · ${items.length ? (items.length - done ? `할 일 ${items.length - done}개 남았어요` : '이번 학기 할 일을 모두 끝냈어요') : '이번 학기 계획을 채워 볼까요?'}</p>
     <div class="tags2"><span><b>1트랙</b>${esc(keyName(rm.t1, yr()))}</span><span><b>2트랙</b>${esc(pairName(rm.t1, rm.t2, yr()))}</span></div></div>
     ${artSvg(p.unit)}</section>
   ${pastNote(rm)}
+  ${myJourney(rm, cur)}
   <div class="grid2">
     <div class="card nowc">
       ${ring(pct(done, items.length), '이번 학기 완료')}
