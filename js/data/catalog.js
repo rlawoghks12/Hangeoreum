@@ -100,6 +100,23 @@ export function catalogFor(t1, t2){
   return out;
 }
 
+// 다른 학과의 전공 과목: 내 트랙은 아니지만 들을 수 있는 과목이에요. 같은 이름은 한 번만, 여는 학과를 모아 보여요.
+// 유학생·미래플러스대학 과목은 그 대학 학생에게만 보여요.
+export function otherCourses(t1, t2){
+  const mine = new Set(catalogFor(t1, t2).map(c => normName(c.name))), map = new Map();
+  allCourses().forEach(c => {
+    if(!isMajor(c.cat) || c.owner === 'gyo' || c.owner === 'free') return;
+    const u = unitById(c.owner.replace(/^unit:/, '').split(':')[0]), k = normName(c.name);
+    if(!u || mine.has(k) || (['glo', 'fp'].includes(u.col) && u.col !== col())) return;
+    const hit = map.get(k);
+    if(hit){ if(!hit.units.includes(u)) hit.units.push(u); return; }
+    map.set(k, Object.assign({group:'다른 학과', units:[u]}, c));
+  });
+  return [...map.values()].sort(byOrder);
+}
+// 띄어쓰기·가운뎃점(·)을 빼먹어도 찾아요: '안전신뢰' → '안전·신뢰 AI 구현'
+export const nameHas = (name, q) => normName(name).includes(normName(q));
+
 /* ===== 비교과 프로그램 ===== */
 // extra = {id, name, pt, y(권장 학년, 없으면 0), terms, tags}
 export const extras = () => D().extras;

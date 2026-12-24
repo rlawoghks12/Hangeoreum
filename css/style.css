@@ -816,3 +816,4 @@ input,select,textarea,button{font-weight:500}
 @media (prefers-color-scheme:dark){:root:not([data-ui-theme]):not([data-theme=light]) .js.done .k{stroke:#0b1424}:root:not([data-ui-theme]):not([data-theme=light]) .js.done .d{fill:#0b1424}}
 nav.steps a.on::before{background:var(--jc)}nav.steps a.on svg{color:var(--jc)}
 @media (max-width:900px){.uhero>.uart{margin-left:-34px}}
+.cc:disabled .m b{color:var(--text)}

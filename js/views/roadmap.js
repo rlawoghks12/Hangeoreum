@@ -3,9 +3,9 @@ import { artSvg } from '../data/themes.js';
 // 1~4학년 8학기 × (교과목 · 비교과 · 학사제도 · 교외활동) + 졸업 후 5년
 import { st, save, active, rep, uid, touch, createRoadmap, cloneRoadmap, deleteRoadmap, logEvent, isSimple, cloud } from '../store.js';
 import { togglePublic } from '../cloud.js';
-import { REQ, rq, hasReq, CATS, CAT_CLS, ROWS, catalogFor, courseById, extras, extraById, SYSTEMS, OUTSIDES, hasCourses, sameCourse, myGyoTerm, officialOn } from '../data/catalog.js';
+import { REQ, rq, hasReq, isMajor, CATS, CAT_CLS, ROWS, catalogFor, courseById, extras, extraById, SYSTEMS, OUTSIDES, hasCourses, sameCourse, otherCourses, nameHas, myGyoTerm, officialOn } from '../data/catalog.js';
 import { GYO_RULE_YEAR, SOURCES } from '../data/official.js';
-import { keyName, canSingle, pairName } from '../data/units.js';
+import { uname, keyName, canSingle, pairName } from '../data/units.js';
 import './taken.js';
 import { SEMS, termOf, semLabel, semYear, credits, points, courseItem, extraItem, freeItem, autoFill, statusFor, capOf, ptGoalOf, EVS, cleanW, seasonName, seasonCredits, AREAS, SEL_RULE } from '../planner.js';
 import { stats } from '../metrics.js';
@@ -91,15 +91,19 @@ function sumbar(s){
   </div>`;
 }
 
+const deptOf = c => uname(c.units[0], yr()) + (c.units.length > 1 ? ` 외 ${c.units.length - 1}곳` : '');
+
 function catalog(rm){
   const used = new Set(rm.sems.flatMap(s => s.items).map(x => x.cid || x.xid).filter(Boolean));
   let list = '';
   if(ui.tab === 'course'){
-    const all = catalogFor(rm.t1, rm.t2, yr()).filter(c =>
-      (!ui.grp || c.group === ui.grp) && (!ui.cat || c.cat === ui.cat) && (!ui.term || c.terms.includes(+ui.term)) && (!ui.q || c.name.includes(ui.q)));
+    // 다른 학과 과목은 많아서, 검색하거나 '다른 학과'를 골랐을 때만 보여요
+    const others = ui.q.trim() || ui.grp === '다른 학과' ? otherCourses(rm.t1, rm.t2) : [];
+    const all = [...catalogFor(rm.t1, rm.t2, yr()), ...others].filter(c =>
+      (!ui.grp || c.group === ui.grp) && (!ui.cat || c.cat === ui.cat) && (!ui.term || c.terms.includes(+ui.term)) && (!ui.q || nameHas(c.name, ui.q))).slice(0, 200);
     const none = !catalogFor(rm.t1, rm.t2).length;
     list = all.map(c => `<button class="cc ${CAT_CLS[c.cat]} ${used.has(c.id) ? 'used' : ''}" draggable="true" data-drag="c:${c.id}" data-act="pick" data-k="c:${c.id}" title="${esc(c.name)}">
-      <span class="cat">${c.cat}</span><span class="n">${esc(c.name)}</span><span class="m">${c.cr}학점 · ${c.terms.join('·')}학기${c.ev && c.ev.length ? ' · ' + c.ev.join('·') + ' 중요' : ''}</span></button>`).join('')
+      <span class="cat">${c.cat}</span><span class="n">${esc(c.name)}</span><span class="m">${c.units ? esc(deptOf(c)) + ' · ' : ''}${c.cr}학점 · ${c.terms.join('·')}학기${c.ev && c.ev.length ? ' · ' + c.ev.join('·') + ' 중요' : ''}</span></button>`).join('')
       || (none ? '<p class="blank">등록된 교과목이 없어요. 학기 칸의 <b>+</b>로 직접 넣어 주세요.</p>' : '<p class="muted">조건에 맞는 과목이 없어요.</p>');
   } else if(ui.tab === 'extra'){
     list = extras().filter(x => !ui.q || x.name.includes(ui.q)).map(x => `<button class="cc r-extra ${used.has(x.id) ? 'used' : ''}" draggable="true" data-drag="x:${x.id}" data-act="pick" data-k="x:${x.id}">
@@ -112,7 +116,7 @@ function catalog(rm){
   return `<aside class="card catalog" aria-label="항목 목록">
     <div class="tabs">${ROWS.map(r => `<button class="${ui.tab === r.k ? 'on' : ''}" data-act="catTab" data-k="${r.k}">${r.l}</button>`).join('')}</div>
     <div class="flt">
-      ${ui.tab === 'course' ? `<select data-ch="catF" data-k="grp" aria-label="구분"><option value="">전체 구분</option>${['1트랙','2트랙','교양','일반선택'].map(g => `<option ${ui.grp === g ? 'selected' : ''}>${g}</option>`).join('')}</select>
+      ${ui.tab === 'course' ? `<select data-ch="catF" data-k="grp" aria-label="구분"><option value="">전체 구분</option>${['1트랙','2트랙','교양','일반선택','다른 학과'].map(g => `<option ${ui.grp === g ? 'selected' : ''}>${g}</option>`).join('')}</select>
       <select data-ch="catF" data-k="cat" aria-label="이수구분"><option value="">전체 이수구분</option>${CATS.map(c => `<option ${ui.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
       <select data-ch="catF" data-k="term" aria-label="개설학기"><option value="">전체 개설학기</option><option value="1" ${ui.term === '1' ? 'selected' : ''}>1학기 개설</option><option value="2" ${ui.term === '2' ? 'selected' : ''}>2학기 개설</option></select>` : ''}
       <input type="search" data-in="catQ" value="${esc(ui.q)}" placeholder="검색" aria-label="검색">
@@ -319,7 +323,12 @@ function place(rm, key, sem){
   const [kind, ...rest] = key.split(':'); const id = rest.join(':');
   const st0 = statusFor(sem, cur());
   const s = rm.sems[sem];
-  if(kind === 'c') s.items.push(courseItem(courseById(id, yr()), uid(), st0));
+  if(kind === 'c'){
+    const it = courseItem(courseById(id, yr()), uid(), st0);
+    // 다른 학과 전공은 내 전공 학점이 아니라 일반선택으로 넣어요 (항목을 눌러 이수구분을 바꿀 수 있어요)
+    if(isMajor(it.cat) && !catalogFor(rm.t1, rm.t2).some(c => c.id === id)) it.cat = '일반선택';
+    s.items.push(it);
+  }
   else if(kind === 'x') s.items.push(extraItem(extraById(id), uid(), st0));
   else if(kind === 's') s.items.push(freeItem('system', id, uid(), 'plan'));
   else if(kind === 'o') s.items.push(freeItem('outside', id, uid(), 'plan'));
@@ -461,12 +470,13 @@ function openAdd(i, row, grp = ''){
   let opts = '';
   if(row === 'course'){
     const used = new Set(rm.sems.flatMap(s => s.items).map(x => x.cid));
+    pool = {rm, i, all:[...catalogFor(rm.t1, rm.t2, yr()), ...otherCourses(rm.t1, rm.t2)]};
     const list = catalogFor(rm.t1, rm.t2, yr()).filter(c => !used.has(c.id) && c.terms.includes(termOf(i)));
-    const gs = [...new Set(list.map(c => c.group))];
+    const gs = [...new Set(list.map(c => c.group)), '다른 학과'];
     if(!gs.includes(grp)) grp = '';
     opts = `<label class="f" for="ca-q">${termOf(i)}학기 개설 과목</label>
-      ${list.length ? `<input id="ca-q" type="search" data-in="caF" placeholder="과목명 검색"><div class="chips" id="ca-g" style="margin:8px 0">${['', ...gs].map(g => `<button class="chip ${g === grp ? 'on' : ''}" data-act="caG" data-g="${g}" aria-pressed="${g === grp}">${g || '전체'}</button>`).join('')}</div>` : ''}<div class="catlist" id="ca-list" style="max-height:240px">${list.length ? '' : '<p class="blank">이 학기에 넣을 수 있는 등록 과목이 없어요. 아래에 직접 입력해 주세요.</p>'}${list.map(c =>
-      `<button class="cc ${CAT_CLS[c.cat]}" data-g="${c.group}" ${grp && c.group !== grp ? 'hidden' : ''} data-act="pickSel" aria-pressed="false" data-cr="${c.cr}" data-k="c:${c.id}" data-sem="${i}" ${check(rm, 'c:' + c.id, i, row) ? 'disabled' : ''}><span class="cat">${c.cat}</span><span class="n">${esc(c.name)}</span><span class="m">${c.group} · ${c.cr}학점</span></button>`).join('')}</div>
+      ${pool.all.length ? `<input id="ca-q" type="search" data-in="caF" placeholder="과목명 검색 (다른 학과 과목도 찾아요)"><div class="chips" id="ca-g" style="margin:8px 0">${['', ...gs].map(g => `<button class="chip ${g === grp ? 'on' : ''}" data-act="caG" data-g="${g}" aria-pressed="${g === grp}">${g || '전체'}</button>`).join('')}</div>` : ''}<div class="catlist" id="ca-list" style="max-height:240px">${list.length ? '' : '<p class="blank">이 학기에 넣을 수 있는 등록 과목이 없어요. 아래에 직접 입력해 주세요.</p>'}${list.map(c =>
+      ccBtn(rm, c, i, grp)).join('')}</div>
       <div class="sect"><label class="f">직접 입력</label><div class="row"><input id="ca-name" type="text" placeholder="과목명" style="flex:2" data-enter="cellAddGo">
         <select id="ca-cat" style="flex:1">${CATS.map(c => `<option>${c}</option>`).join('')}</select>
         <input id="ca-cr" type="number" min="1" max="6" value="3" style="width:70px" aria-label="학점"></div></div>`;
@@ -483,9 +493,33 @@ function openAdd(i, row, grp = ''){
   openModal(`<h3>${semLabel(i)} · ${ROWS.find(r => r.k === row).l} 추가</h3><div class="meta">${semYear(i, yr())}${row === 'course' ? ` · 현재 ${credits(rm.sems[i])}${capOf(rm.sems[i]) ? '/' + capOf(rm.sems[i]) : ''}학점` : ''}</div>${opts}
     <div class="row"><button class="btn ghost sm" data-act="mClose">닫기</button><button class="btn ghost sm right" data-act="cellAddGo" data-sem="${i}" data-row="${row}">직접 입력한 항목 추가</button>${row === 'course' || row === 'extra' ? `<button class="btn sm" id="ca-add" data-act="pickAdd" data-sem="${i}" data-row="${row}" disabled>여러 개를 골라 한 번에 추가</button>` : ''}</div>`);
 }
+// 추가 창의 과목 버튼. 넣을 수 없으면 이유를 같이 보여요
+let pool = null;   // 지금 열린 추가 창에서 찾을 수 있는 모든 과목
+function ccBtn(rm, c, i, grp = ''){
+  const key = 'c:' + c.id, why = check(rm, key, i, 'course');
+  const at = why ? rm.sems.findIndex(s => s.items.some(y => y.cid === c.id || (y.row === 'course' && sameCourse(y.name, c.name)))) : -1;
+  const no = !why ? '' : at > -1 ? `${semLabel(at)}에 이미 있어요` : !c.terms.includes(termOf(i)) ? `${c.terms.join('·')}학기에 열려요` : '수강 상한을 넘어요';
+  const cat = c.units ? '일반선택' : c.cat;
+  return `<button class="cc ${CAT_CLS[cat]}" data-g="${c.group}" ${grp && c.group !== grp ? 'hidden' : ''} data-act="pickSel" aria-pressed="false" data-cr="${c.cr}" data-k="${key}" data-sem="${i}" ${why ? 'disabled' : ''}><span class="cat">${cat}</span><span class="n">${esc(c.name)}</span><span class="m">${no ? `<b>${no}</b>` : `${c.units ? esc(deptOf(c)) : c.group} · ${c.cr}학점`}</span></button>`;
+}
+const MORE = 40;
+// 처음 목록에 없는 과목(다른 학과 · 다른 학기 · 이미 넣은 과목)은 찾을 때만 붙여요. 이미 고른 건 남겨요
+function caMore(g, q){
+  const box = document.getElementById('ca-list'); if(!box || !pool) return;
+  box.querySelectorAll('.caxt').forEach(n => { if(!n.classList.contains('sel')) n.remove(); });
+  const has = new Set([...box.querySelectorAll('.cc')].map(b => b.dataset.k)), {rm, i} = pool;
+  let hits = q ? pool.all.filter(c => nameHas(c.name, q) && (!g || c.group === g)) : g === '다른 학과' ? pool.all.filter(c => c.units && c.terms.includes(termOf(i))) : [];
+  hits = hits.filter(c => !has.has('c:' + c.id));
+  const t = document.createElement('template');
+  t.innerHTML = hits.slice(0, MORE).map(c => ccBtn(rm, c, i)).join('') + (hits.length > MORE ? `<p class="muted caxt">외 ${hits.length - MORE}개가 더 있어요. 과목명을 검색해 보세요.</p>` : '')
+    + (q && !hits.length && ![...box.querySelectorAll('.cc')].some(b => nameHas(b.querySelector('.n').textContent, q)) ? '<p class="blank caxt">찾는 과목이 없어요. 아래 직접 입력으로 넣을 수 있어요.</p>' : '');
+  t.content.querySelectorAll('.cc').forEach(b => b.classList.add('caxt'));
+  box.append(t.content);
+}
 function caFilter(){
-  const g = document.querySelector('#ca-g .on')?.dataset.g || '', q = (document.getElementById('ca-q')?.value || '').replace(/\s/g, '').toLowerCase();
-  document.querySelectorAll('#ca-list .cc').forEach(b => { b.hidden = !((!g || b.dataset.g === g) && (!q || b.querySelector('.n').textContent.replace(/\s/g, '').toLowerCase().includes(q))); });
+  const g = document.querySelector('#ca-g .on')?.dataset.g || '', q = (document.getElementById('ca-q')?.value || '').trim();
+  caMore(g, q);
+  document.querySelectorAll('#ca-list .cc').forEach(b => { b.hidden = !((!g || b.dataset.g === g) && (!q || nameHas(b.querySelector('.n').textContent, q))); });
 }
 onInput('caF', caFilter);
 act('caG', el => { document.querySelectorAll('#ca-g .chip').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); caFilter(); });
